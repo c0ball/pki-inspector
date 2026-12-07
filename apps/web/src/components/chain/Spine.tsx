@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The chain as a typographic spine (direction C): a continuous line with
- * markers, large names and status labels on the edges. Mockup only; the
- * chain graph with layout is built in S5.
+ * The chain as a typographic spine (direction C, E19): a continuous line with
+ * markers, large names and status labels on the edges. The app's chain and
+ * the mockups render with these components.
  */
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import styles from "./Spine.module.css";
 
 export type Marker =
@@ -21,10 +21,39 @@ export function Spine({
   readonly label?: string;
 }) {
   return (
-    <ol className={styles.spine} data-size={size} aria-label={label}>
+    <ol
+      className={styles.spine}
+      data-size={size}
+      aria-label={label}
+      onKeyDown={moveAlongSpine}
+    >
       {children}
     </ol>
   );
+}
+
+/**
+ * Arrow up and down move the focus between the nodes of the same spine
+ * (S-05-13); a branch inside a box is a spine of its own.
+ */
+function moveAlongSpine(event: KeyboardEvent<HTMLOListElement>): void {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+    return;
+  }
+  const spine = event.currentTarget;
+  const target = event.target as HTMLElement;
+  if (!target.matches("[data-spine-node]") || target.closest("ol") !== spine) {
+    return;
+  }
+  const nodes = Array.from(
+    spine.querySelectorAll<HTMLElement>("[data-spine-node]"),
+  ).filter((node) => node.closest("ol") === spine);
+  const next =
+    nodes[nodes.indexOf(target) + (event.key === "ArrowUp" ? -1 : 1)];
+  if (next !== undefined) {
+    event.preventDefault();
+    next.focus();
+  }
 }
 
 interface SpineNodeProps {
@@ -65,6 +94,7 @@ export function SpineNode({
         type="button"
         className={styles.nodeButton}
         aria-current={selected ? "true" : undefined}
+        data-spine-node=""
         onClick={onSelect}
       >
         <span className={styles.marker} data-marker={marker} aria-hidden />
@@ -84,7 +114,8 @@ export function SpineEdge({
   line = "solid",
   children,
 }: {
-  readonly line?: "solid" | "dashed";
+  /** `none`: a note under or above the spine, e.g. "Issues 3 certificates". */
+  readonly line?: "solid" | "dashed" | "none";
   readonly children: ReactNode;
 }) {
   return (

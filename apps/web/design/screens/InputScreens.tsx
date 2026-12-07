@@ -33,7 +33,11 @@ import { useBilingual, type Bilingual } from "../kit/copy.ts";
 import { FindingsList } from "../kit/FindingsList.tsx";
 import { InputCard } from "../kit/InputCard.tsx";
 import { Screen } from "../kit/Screen.tsx";
-import { Spine, SpineEdge, SpineNode } from "../kit/Spine.tsx";
+import {
+  Spine,
+  SpineEdge,
+  SpineNode,
+} from "../../src/components/chain/Spine.tsx";
 import { inventoryItem } from "../kit/validity.ts";
 import { VaultChain } from "./ReferenceScreen.tsx";
 import styles from "./screens.module.css";

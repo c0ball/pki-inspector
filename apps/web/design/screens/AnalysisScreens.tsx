@@ -47,7 +47,7 @@ import {
   SpineAsideObject,
   SpineEdge,
   SpineNode,
-} from "../kit/Spine.tsx";
+} from "../../src/components/chain/Spine.tsx";
 import { inventoryItem } from "../kit/validity.ts";
 import { VaultChain } from "./ReferenceScreen.tsx";
 import styles from "./screens.module.css";

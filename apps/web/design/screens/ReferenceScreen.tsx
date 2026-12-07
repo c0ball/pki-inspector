@@ -38,7 +38,7 @@ import {
   SpineEdge,
   SpineNode,
   SpineUrl,
-} from "../kit/Spine.tsx";
+} from "../../src/components/chain/Spine.tsx";
 import { referenceCopy } from "./referenceCopy.ts";
 import styles from "./screens.module.css";
 
