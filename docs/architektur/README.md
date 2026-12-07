@@ -236,21 +236,21 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 
 | Bereich | Wahl | Bemerkung |
 | --- | --- | --- |
-| Sprache | TypeScript, `strict` | |
-| Build | Vite | Worker als eigenes Modul, Code-Splitting |
-| Oberfläche | React | |
-| Zustand | kleiner Store (z. B. Zustand) | Festlegung in Sprint 1 |
+| Sprache | TypeScript 6.0.3, `strict`, `erasableSyntaxOnly` | TypeScript 7, sobald typescript-eslint es unterstützt (S-01-5) |
+| Build | Vite 8 | Worker als eigenes Modul, Code-Splitting |
+| Oberfläche | React 19.3, React Aria Components, CSS Modules | zugängliche Bausteine ohne `<style>`-Injection (S-01-9) |
+| Zustand | Zustand 5 | S-01-9 |
 | Parsing | `@peculiar/x509` 3.x (MIT), `asn1js` 4.x (BSD-3-Clause) | PKCS#7 über `X509Certificates` aus `@peculiar/x509`; `pkijs` 4.x (BSD-3-Clause) frühestens ab v2 für PKCS#12 und CRL |
 | Krypto | WebCrypto | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 |
 | Graph-Layout | elkjs 0.12.x (EPL-2.0) | siehe E8 |
-| Tests | Vitest (Kern, Komponenten), Playwright (E2E in Chromium, Firefox, WebKit) | |
-| Lint | ESLint mit Importgrenzen | core darf nichts aus web und kein DOM importieren |
-| Paketmanager | pnpm, per `packageManager` gepinnt | |
-| Node | aktuelle LTS, exakt gepinnt | lokal vorhanden: 24.13.1 |
+| Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container), axe-core | S-01-8, S-01-23, S-01-29 |
+| Lint und Format | ESLint 10 mit typescript-eslint und `eslint-plugin-boundaries`, Prettier 3 | core darf nichts aus web und kein DOM importieren; SPDX-Kopf in jeder Quelldatei |
+| Paketmanager | pnpm 12, per `packageManager` gepinnt | im Image per `npm install -g`, weil Node 26 kein Corepack mehr mitbringt |
+| Node | 26 LTS, exakt gepinnt | S-01-4 |
 | Auslieferung | nginx-unprivileged im Docker-Image, veröffentlicht in `ghcr.io` | siehe [Auslieferung](auslieferung.md) |
 | CI | GitHub Actions | siehe E17 |
 
-Versionen werden in Sprint 1 festgelegt und danach nur bewusst erhöht.
+Die exakten Versionen stehen in [sprint-01-fundament.md](../sprints/sprint-01-fundament.md#versionen) und in `package.json`; sie steigen nur bewusst über Dependabot-PRs.
 
 ## 6. Qualität
 

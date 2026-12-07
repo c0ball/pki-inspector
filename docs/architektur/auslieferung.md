@@ -18,27 +18,33 @@ der empfohlene Betrieb; dieselben Dateien laufen auf jedem anderen Webserver.
 
 ```dockerfile
 # Stufe 1: Build
-FROM node:<lts>-alpine@sha256:<digest> AS build
+FROM node:26-alpine@sha256:<digest> AS build
 WORKDIR /src
-RUN corepack enable
+RUN npm install -g pnpm@<exakt>          # Node 26 bringt kein Corepack mehr mit
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json packages/core/
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm --filter @pki-inspector/web build
+RUN pnpm --filter @pki-inspector/web build   # erzeugt auch security-headers.conf
 
 # Stufe 2: Auslieferung, nur statische Dateien
-FROM nginxinc/nginx-unprivileged:<version>-alpine@sha256:<digest>
+FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:<digest>
 COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY deploy/nginx/security-headers.conf /etc/nginx/security-headers.conf
-COPY --from=build /src/apps/web/dist /usr/share/nginx/html
+COPY --from=build /src/apps/web/dist/security-headers.conf /etc/nginx/security-headers.conf
+COPY --from=build /src/apps/web/dist/site /usr/share/nginx/html
 EXPOSE 8080
+HEALTHCHECK CMD wget -q --spider http://127.0.0.1:8080/ || exit 1
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 ```
 
 - Die Abhängigkeiten werden vor dem Quellcode kopiert, damit Docker die
   Installationsschicht wiederverwendet.
+- Das Image wird für amd64 und arm64 gebaut. Pfade und Ablage des
+  nginx-Snippets im Build legt die Umsetzung von Sprint 1 fest.
+- Tags: Pull Requests bauen nur; `main` veröffentlicht `:main` und
+  `:sha-<kurz>`; ein Git-Tag `vX.Y.Z` veröffentlicht `:X.Y.Z`, `:X.Y` und
+  `:latest` (S-01-15).
 - Das nginx-unprivileged-Image läuft laut Image-Doku ohne Root und lauscht auf
   Port 8080; Sprint 1 prüft das an der gewählten Version.
 - Betrieb auch mit schreibgeschütztem Dateisystem:

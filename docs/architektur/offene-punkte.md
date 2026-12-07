@@ -14,7 +14,7 @@ sinnvollen Zeitpunkt.
 | W3 | `connect-src 'none'` gegen PWA und nachgeladenes zlint | vor v1 | entschieden |
 | W4 | CSP nur per nginx, aber Betrieb auf jedem Webserver | Sprint 1 | entschieden |
 | W5 | Keys nie anzeigen, aber exportieren und speichern | vor v1 | offen |
-| W6 | „Zustand nur im Speicher“ gegen Einstellungen | Sprint 1 | offen |
+| W6 | „Zustand nur im Speicher“ gegen Einstellungen | Sprint 1 | entschieden |
 | W7 | ML-DSA: nächste Ausbaustufe oder v2? | vor v1 | offen |
 | W8 | EKU-Verkettung und Laufzeit-Verschachtelung sind kein RFC 5280 | vor v1 | offen |
 | W9 | elkjs gegen das 2-MB-Budget | Sprint-Schnitt | entschieden |
@@ -109,6 +109,8 @@ Sprache und Dark Mode sind umschaltbar. Dürfen diese Einstellungen in
 
 **Vorschlag:** Ja, nur Sprache und Theme, nie PKI-Daten. Ohne gespeicherte Wahl
 gelten Browsersprache und `prefers-color-scheme`.
+
+**Entscheidung (07.12.2026, Planung Sprint 1, S-01-11):** wie vorgeschlagen.
 
 ### W7 · ML-DSA: nächste Ausbaustufe oder v2?
 
