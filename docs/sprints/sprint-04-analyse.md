@@ -1,6 +1,6 @@
 # Sprint 04: Analyse-Engine
 
-Stand: 07.12.2026 · umgesetzt, Endabnahme offen
+Stand: 07.12.2026 · abgeschlossen
 
 ## Ziel
 
@@ -170,19 +170,19 @@ und [Referenzbildschirm](../design/mockups/reference-light.png); Bausatz
 
 ## Abnahme
 
-- [ ] Alle Fälle in `broken/` ergeben genau die erwarteten Befunde; für Signaturfehler stimmt das Ergebnis mit `openssl verify` überein.
-- [ ] Alle Fälle aus S2, S3 und S4 haben die erwarteten Pfade.
-- [ ] `perf/` (50 Zertifikate) in unter 1 s analysiert.
-- [ ] Katalog-Abdeckung grün für alle Codes bis S4; Abdeckung `packages/core` ≥ 90 %.
-- [ ] E2E in drei Browsern: Signaturen aller Algorithmen des MVP; Vault-Rotation zeigt `VAULT.ISSUING_CA_NOT_ISSUER`; Filter der Befundliste; keine CSP-Verstöße, keine Anfragen nach dem Laden.
-- [ ] Screenshot-Baselines für Befundliste und Details; axe ohne Verstöße.
-- [ ] Haupt-Bundle mit begrenzten Sprachtexten; Kalender und Datumsfeld in beiden Sprachen beschriftet.
-- [ ] Endabnahme durch den Projektinhaber.
+- [x] Alle Fälle in `broken/` ergeben genau die erwarteten Befunde; für Signaturfehler stimmt das Ergebnis mit `openssl verify` überein.
+- [x] Alle Fälle aus S2, S3 und S4 haben die erwarteten Pfade.
+- [x] `perf/` (50 Zertifikate) in unter 1 s analysiert.
+- [x] Katalog-Abdeckung grün für alle Codes bis S4; Abdeckung `packages/core` ≥ 90 %.
+- [x] E2E in drei Browsern: Signaturen aller Algorithmen des MVP; Vault-Rotation zeigt `VAULT.ISSUING_CA_NOT_ISSUER`; Filter der Befundliste; keine CSP-Verstöße, keine Anfragen nach dem Laden.
+- [x] Screenshot-Baselines für Befundliste und Details; axe ohne Verstöße.
+- [x] Haupt-Bundle mit begrenzten Sprachtexten; Kalender und Datumsfeld in beiden Sprachen beschriftet.
+- [x] Endabnahme durch den Projektinhaber (07.12.2026).
 
 ## Ergebnis
 
-Umgesetzt am 07.12.2026 auf `sprint/04-analyse`, PR #12; Endabnahme durch den
-Projektinhaber offen. Lokal und in der CI grün: Lint, Typen, Lint-Probe,
+Umgesetzt am 07.12.2026 auf `sprint/04-analyse`, PR #12. Endabnahme am
+07.12.2026 bestanden; PR #12 ist gemergt. Lokal und in der CI grün: Lint, Typen, Lint-Probe,
 201 Kern- und Korpustests (Abdeckung `packages/core` 94 % der Zeilen),
 161 Web- und Komponententests, E2E in drei Browsern (130 Tests), 60
 Screenshot-Tests. Der Korpus hat 88 Fälle, 14 davon neu; jede Kante eines
