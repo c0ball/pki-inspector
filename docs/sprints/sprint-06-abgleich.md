@@ -1,6 +1,6 @@
 # Sprint 06: Abgleich und MVP-Abnahme
 
-Stand: 07.12.2026 · Planung
+Stand: 07.12.2026 · abgestimmt
 
 ## Ziel
 
