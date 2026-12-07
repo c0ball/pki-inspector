@@ -214,6 +214,9 @@ describe("detection through the engine", () => {
     expect(codes(snapshot)).toEqual([
       "INPUT.ENCRYPTED_KEY",
       "INPUT.ENCRYPTED_KEY",
+      // Without a public key nothing can be compared (S-06-3).
+      "MATCH.KEY_CHECK_UNAVAILABLE",
+      "MATCH.KEY_CHECK_UNAVAILABLE",
     ]);
     expect(snapshot.objects).toMatchObject([
       { format: "pkcs8-encrypted", publicKeySource: "unavailable" },

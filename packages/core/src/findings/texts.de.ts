@@ -172,4 +172,46 @@ export const findingTextsDe = {
     why: "Ohne Erneuerung scheitern Verbindungen, sobald es abläuft.",
     fix: "Das Zertifikat jetzt erneuern und prüfen, ob die Erneuerung automatisch läuft.",
   },
+  "MATCH.CSR_KEY_DIFFERS": {
+    title: "CSR und Zertifikat haben verschiedene Keys",
+    what: "{child} ({csrKey}) und {issuer} ({certificateKey}) werden verglichen, aber ihre Public Keys unterscheiden sich.",
+    why: "Das Zertifikat wurde nicht für diesen CSR ausgestellt; der Private Key des CSR passt nicht dazu.",
+    fix: "Das Zertifikat suchen, das für diesen CSR ausgestellt wurde, oder den CSR einreichen, dessen Key der Server wirklich nutzt.",
+  },
+  "MATCH.SAN_MISSING": {
+    title: "SAN aus dem CSR fehlt im Zertifikat",
+    what: "Der CSR {child} beantragt {value}; das Zertifikat {issuer} enthält ihn nicht.",
+    why: "Clients, die sich unter diesem Namen verbinden, erhalten einen Namensfehler.",
+    fix: "Prüfen, ob die CA den Namen erlaubt (bei Vault allowed_domains der Rolle), dann neu ausstellen.",
+  },
+  "MATCH.SAN_ADDED": {
+    title: "SANs von der CA ergänzt",
+    what: "Das Zertifikat {issuer} enthält Namen, die der CSR {child} nicht beantragt hat: {names}.",
+    why: "Meist harmlos (Vault ergänzt den CN als SAN); unerwartete Namen erweitern, wofür das Zertifikat gilt.",
+    fix: "Gehört ein Name nicht hinein, Rolle oder Profil der CA prüfen.",
+  },
+  "MATCH.SUBJECT_CHANGED": {
+    title: "Die CA hat das Subject verändert",
+    what: "Gegenüber dem CSR {child} fehlt im Subject von {issuer} {removed}, hinzugekommen ist {added}.",
+    why: "CAs übernehmen oft nur den CN. Software, die andere Attribute wie OU liest, sieht andere Werte.",
+    fix: "Sind die Attribute wichtig, Rolle oder Profil der CA prüfen (bei Vault ou und organization).",
+  },
+  "MATCH.EXTENSION_CHANGED": {
+    title: "Erweiterung weicht vom CSR ab",
+    what: "{oid} in {issuer}: {status}.",
+    why: "Über Erweiterungen entscheidet die CA; das Zertifikat erlaubt womöglich mehr oder weniger als beantragt.",
+    fix: "Ist der Unterschied wichtig, Rolle oder Profil der CA prüfen (bei Vault key_usage und ext_key_usage).",
+  },
+  "MATCH.KEY_UNMATCHED": {
+    title: "Private Key passt zu nichts",
+    what: "Kein Zertifikat und kein CSR im Bestand hat den Public Key von {child}.",
+    why: "Key und eingesetztes Zertifikat gehören womöglich nicht zusammen; ein Server mit diesem Paar scheitert beim Handshake.",
+    fix: "Das Zertifikat oder den CSR zum Key laden, oder prüfen, ob die richtige Key-Datei genommen wurde.",
+  },
+  "MATCH.KEY_CHECK_UNAVAILABLE": {
+    title: "Key lässt sich nicht abgleichen",
+    what: "{child} lässt sich nicht abgleichen ({reason}).",
+    why: "Ob er zu einem Zertifikat passt, bleibt offen.",
+    fix: "Den Key unverschlüsselt laden oder mit openssl pkey -pubout gegen den Public Key des Zertifikats vergleichen.",
+  },
 } as const satisfies Record<FindingCode, FindingText>;

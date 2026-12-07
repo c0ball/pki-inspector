@@ -132,6 +132,18 @@ const definitions = [
     source: { kind: "rfc", document: "RFC 5280", section: "4.1.2.5" },
   },
   { code: "VALIDITY.EXPIRES_SOON", severity: "warning", category: "validity" },
+  {
+    code: "MATCH.CSR_KEY_DIFFERS",
+    severity: "error",
+    category: "match",
+    source: { kind: "rfc", document: "RFC 2986", section: "4.1" },
+  },
+  { code: "MATCH.SAN_MISSING", severity: "warning", category: "match" },
+  { code: "MATCH.SAN_ADDED", severity: "info", category: "match" },
+  { code: "MATCH.SUBJECT_CHANGED", severity: "info", category: "match" },
+  { code: "MATCH.EXTENSION_CHANGED", severity: "info", category: "match" },
+  { code: "MATCH.KEY_UNMATCHED", severity: "warning", category: "match" },
+  { code: "MATCH.KEY_CHECK_UNAVAILABLE", severity: "info", category: "match" },
 ] as const satisfies readonly FindingDefinition[];
 
 export type FindingCode = (typeof definitions)[number]["code"];
