@@ -23,6 +23,21 @@
         "role": "certificate"
       }
     ],
-    "findings": []
-  }
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "9402d929d0cd5452e1b13ca6e49bae3cc018ec603ef3b5661475ada05d6fac65",
+        "sha1": "318aeeb3f9867cb4d9756dd3125cea789f701ece",
+        "serial": "0F578E70267D627EF7235855A82574252E45E201",
+        "subject": "CN=v7.example.test",
+        "issuer": "CN=Corpus Vault Intermediate",
+        "sans": [
+          "DNS:v7.example.test"
+        ],
+        "notBefore": "2026-12-07T16:13:01Z",
+        "notAfter": "2031-12-06T16:13:31Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

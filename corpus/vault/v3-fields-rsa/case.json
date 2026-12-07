@@ -49,6 +49,41 @@
         "code": "INPUT.PRIVATE_KEY",
         "ref": "private_key.pem"
       }
+    ],
+    "certificates": [
+      {
+        "sha256": "2853785064ded13d5ff736b191f66899a07fa8bf3428f50cc7151cf73a6e344f",
+        "sha1": "b2dfd97c7ca5c0ce05c51c355fa3cc0c4ebb05fd",
+        "serial": "78C17193778DD4B678F48541AF4DD00DEA887A32",
+        "subject": "CN=v3-certificate.example.test",
+        "issuer": "CN=Corpus Vault Intermediate",
+        "sans": [
+          "DNS:v3-certificate.example.test"
+        ],
+        "notBefore": "2026-12-07T16:12:59Z",
+        "notAfter": "2031-12-06T16:13:29Z"
+      },
+      {
+        "sha256": "fed41ad21112ac0ed3bf964c2f21b7cc8b862d28637ba947b8b6686c7afcbbe2",
+        "sha1": "6bf14bea900832b04a6b240911c6020b4a3e640b",
+        "serial": "6B6FA85BC27A40C84A828EFC70D9FAEE44E2EB6F",
+        "subject": "CN=Corpus Vault Intermediate",
+        "issuer": "CN=Corpus Vault Root",
+        "sans": [],
+        "notBefore": "2026-12-07T16:12:58Z",
+        "notAfter": "2041-12-03T16:13:28Z"
+      },
+      {
+        "sha256": "ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3",
+        "sha1": "2a3c2012f7fb715285a171113eb154e9110f7ac7",
+        "serial": "070A3F82B7EC72C36E170F1DD39067EE2B56E549",
+        "subject": "CN=Corpus Vault Root",
+        "issuer": "CN=Corpus Vault Root",
+        "sans": [],
+        "notBefore": "2026-12-07T16:12:57Z",
+        "notAfter": "2046-12-02T16:13:27Z"
+      }
     ]
-  }
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

@@ -4,7 +4,12 @@
   "title": "PKI Inspector corpus case",
   "description": "One test case of the corpus: input files next to this file and the complete expected analysis result.",
   "type": "object",
-  "required": ["description", "inputs", "validationTime", "expect"],
+  "required": [
+    "description",
+    "inputs",
+    "validationTime",
+    "expect"
+  ],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -47,7 +52,9 @@
     },
     "expect": {
       "type": "object",
-      "required": ["findings"],
+      "required": [
+        "findings"
+      ],
       "additionalProperties": false,
       "properties": {
         "containers": {
@@ -90,7 +97,10 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["ref", "type"],
+            "required": [
+              "ref",
+              "type"
+            ],
             "additionalProperties": false,
             "properties": {
               "ref": {
@@ -150,7 +160,9 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["code"],
+            "required": [
+              "code"
+            ],
             "additionalProperties": false,
             "properties": {
               "code": {
@@ -163,8 +175,62 @@
               }
             }
           }
+        },
+        "certificates": {
+          "type": "array",
+          "description": "Every certificate as OpenSSL reads it (S-03-9), matched by SHA-256 fingerprint",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sha256",
+              "sha1",
+              "serial",
+              "subject",
+              "issuer",
+              "sans",
+              "notBefore",
+              "notAfter"
+            ],
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "sha1": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "serial": {
+                "type": "string",
+                "pattern": "^-?[0-9A-F]+$"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "sans": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notBefore": {
+                "type": "string"
+              },
+              "notAfter": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
+    },
+    "openssl": {
+      "type": "string",
+      "description": "OpenSSL version that produced expect.certificates"
     }
   }
 }

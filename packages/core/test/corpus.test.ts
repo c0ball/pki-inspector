@@ -2,12 +2,19 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { describe, expect, test } from "vitest";
-import { createEngine, type Finding, type Snapshot } from "../src/index.ts";
+import {
+  createEngine,
+  type CertificateObject,
+  type Finding,
+  type GeneralName,
+  type Snapshot,
+} from "../src/index.ts";
 import {
   loadCases,
   localCorpusFiles,
   readCaseInput,
   type LoadedCase,
+  type OpensslCertificate,
 } from "./corpus.ts";
 
 const cases = loadCases();
@@ -30,6 +37,8 @@ export function describeFragment(snapshot: Snapshot, id: string): string {
       return `${name}:${location.path}`;
     case "json-pem-block":
       return `${name}:${location.path}#${String(location.index)}`;
+    case "text-line":
+      return `${name}:line[${String(location.line)}]`;
     case "pkcs7-entry":
       return `${describeFragment(snapshot, location.parent)}/p7[${String(location.index)}]`;
   }
@@ -60,6 +69,66 @@ function describeFinding(
     case "comparison":
       return { code: finding.code, ref: ref.id };
   }
+}
+
+/** RFC 2253 output of OpenSSL: control characters escaped as \\XX. */
+function opensslName(display: string): string {
+  return display.replace(
+    /[\u0000-\u001f\u007f]/gu,
+    (char) =>
+      `\\${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(2, "0")}`,
+  );
+}
+
+function opensslIp(value: string): string {
+  if (!value.includes(":")) {
+    return value;
+  }
+  const [head = "", tail = ""] = value.split("::");
+  const left = head === "" ? [] : head.split(":");
+  const right = tail === "" ? [] : tail.split(":");
+  const groups = value.includes("::")
+    ? [
+        ...left,
+        ...new Array<string>(8 - left.length - right.length).fill("0"),
+        ...right,
+      ]
+    : left;
+  return groups
+    .map((group) => group.replace(/^0+(?=.)/u, "").toUpperCase())
+    .join(":");
+}
+
+function opensslSan(name: GeneralName): string {
+  switch (name.type) {
+    case "dns":
+      return `DNS:${name.value}`;
+    case "ip":
+      return `IP Address:${opensslIp(name.value)}`;
+    case "email":
+      return `email:${name.value}`;
+    case "uri":
+      return `URI:${name.value}`;
+    case "registered-id":
+      return `Registered ID:${name.value}`;
+    default:
+      return `${name.type}:${name.value}`;
+  }
+}
+
+/** The parser's values in the form OpenSSL prints them. */
+function asOpenssl(certificate: CertificateObject): OpensslCertificate {
+  const withoutFraction = (iso: string) => iso.replace(/\.\d+Z$/u, "Z");
+  return {
+    sha256: certificate.fingerprints.sha256,
+    sha1: certificate.fingerprints.sha1,
+    serial: `${certificate.serial.decimal.startsWith("-") ? "-" : ""}${certificate.serial.hex}`,
+    subject: opensslName(certificate.subject.display),
+    issuer: opensslName(certificate.issuer.display),
+    sans: certificate.summary.subjectAltNames.map(opensslSan),
+    notBefore: withoutFraction(certificate.validity.notBefore),
+    notAfter: withoutFraction(certificate.validity.notAfter),
+  };
 }
 
 const byCodeAndRef = (
@@ -140,6 +209,25 @@ describe("corpus", () => {
           };
         });
         expect(actual).toEqual(expected.fragments);
+      }
+
+      const parsedCertificates = snapshot.objects.filter(
+        (object): object is CertificateObject =>
+          object.kind === "certificate" && "validity" in object,
+      );
+      if (parsedCertificates.length > 0) {
+        // Every certificate is checked against OpenSSL (S-03-9).
+        const byFingerprint = new Map(
+          (expected.certificates ?? []).map((entry) => [entry.sha256, entry]),
+        );
+        for (const certificate of parsedCertificates) {
+          const reference = byFingerprint.get(certificate.fingerprints.sha256);
+          expect(
+            reference,
+            `OpenSSL values for ${certificate.subject.display}`,
+          ).toBeDefined();
+          expect(asOpenssl(certificate)).toEqual(reference);
+        }
       }
 
       if (expected.paths !== undefined) {

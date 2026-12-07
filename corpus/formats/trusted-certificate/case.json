@@ -19,6 +19,19 @@
         "type": "certificate"
       }
     ],
-    "findings": []
-  }
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "13bc7ab4dcb0e6868b1da56595b180505426871e3d106504d2ee4a866beb7406",
+        "sha1": "3471e63dd39f9e538eb5ebfe213c15061282f6b2",
+        "serial": "0A01",
+        "subject": "O=PKI Inspector Tests,CN=Example Formats Root",
+        "issuer": "O=PKI Inspector Tests,CN=Example Formats Root",
+        "sans": [],
+        "notBefore": "2025-01-01T00:00:00Z",
+        "notAfter": "2045-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }
