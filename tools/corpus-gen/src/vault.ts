@@ -7,10 +7,14 @@
  *
  *   pnpm --filter @pki-inspector/corpus-gen vault
  *
- * Needs Docker and OpenSSL 3. The expectations in case.json are derived from
+ * V9 copies a certificate and the CA chain out of the web UI with Playwright,
+ * exactly as a person would with the copy buttons (S-02-12).
+ *
+ * Needs Docker, OpenSSL 3 and the Playwright Chromium build. The expectations in case.json are derived from
  * Vault's own structure (field = role, PEM label = type), independently of
  * the app's detection code. Keys in the outputs are dev-server test keys.
  */
+import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -600,6 +604,66 @@ try {
     },
     "vault write -format=json pki/root/sign-intermediate csr=…",
   );
+
+  // V9: copy out of the web UI. A root token is not kept across reloads, so
+  // the whole walk happens in one page without navigating by URL.
+  const v9Serial = serialOf(
+    vault(
+      "write",
+      "-format=json",
+      "pki_int/issue/ec",
+      "common_name=v9.example.test",
+      `ttl=${ttl}`,
+    ),
+  );
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext();
+    await context.grantPermissions(["clipboard-read", "clipboard-write"], {
+      origin: "http://127.0.0.1:8200",
+    });
+    const page = await context.newPage();
+    // The generator compiles without DOM types; the page has the clipboard.
+    const clipboard = async (): Promise<string> =>
+      String(await page.evaluate("navigator.clipboard.readText()"));
+    await page.goto("http://127.0.0.1:8200/ui/vault/auth?with=token");
+    await page.getByLabel("Token", { exact: true }).fill("root");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL(/dashboard/u);
+    await page
+      .getByRole("link", { name: /pki_int/u })
+      .first()
+      .click();
+    await page.getByRole("link", { name: "Certificates", exact: true }).click();
+    await page
+      .locator('[aria-label="certificate serial number"]', {
+        hasText: v9Serial,
+      })
+      .click();
+    await page.getByRole("button", { name: "Copy" }).first().click();
+    const certificate = await clipboard();
+    await page.getByRole("link", { name: "pki_int" }).first().click();
+    await page.getByRole("link", { name: "Issuers", exact: true }).click();
+    await page
+      .locator('[role="link"]')
+      .filter({ hasText: /[0-9a-f-]{36}/u })
+      .first()
+      .click();
+    // Copy buttons on the issuer page: certificate, CA chain, issuer id.
+    await page.getByRole("button", { name: "Copy" }).nth(1).click();
+    const caChain = await clipboard();
+    writeCase(
+      "v9-web-ui",
+      "V9: certificate and CA chain copied out of the Vault web UI with its copy buttons",
+      {
+        "certificate.pem": certificate,
+        "ca_chain.pem": caChain,
+      },
+      "Vault UI: pki_int, Certificates, copy; Issuers, CA Chain, copy",
+    );
+  } finally {
+    await browser.close();
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
