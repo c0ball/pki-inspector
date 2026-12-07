@@ -47,6 +47,22 @@ export const messagesEn = {
   "role.key": "Private key",
   "role.placeholder": "Missing issuer",
 
+  "action.close": "Close",
+  "action.dismiss": "Dismiss",
+  "value.copy": "Copy {what}",
+  "value.copied": "Copied",
+  "value.copyFailed": "Could not copy",
+  "value.numberFormat": "Number format",
+  "value.hex": "Hex",
+  "value.decimal": "Decimal",
+  "value.unsafeChar": "Invisible character {code}, {name}",
+  "value.unsafeSummary": {
+    one: "Contains {count} invisible or direction-changing character. It is shown as a mark, not applied.",
+    other:
+      "Contains {count} invisible or direction-changing characters. They are shown as marks, not applied.",
+  },
+  "state.loading": "Analysing input…",
+
   "about.open": "About",
   "about.title": "About PKI Inspector",
   "about.version": "Version",

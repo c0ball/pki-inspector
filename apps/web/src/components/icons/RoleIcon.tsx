@@ -100,3 +100,14 @@ export function RoleIcon({ role, decorative = false }: RoleIconProps) {
 export function roleLabelKey(role: Role): MessageKey {
   return labelKey[role];
 }
+
+/** Role symbol with its name, e.g. above an object's title. */
+export function RoleBadge({ role }: { readonly role: Role }) {
+  const t = useT();
+  return (
+    <span className={styles.badge} data-role={role}>
+      <RoleIcon role={role} decorative />
+      {t(labelKey[role])}
+    </span>
+  );
+}

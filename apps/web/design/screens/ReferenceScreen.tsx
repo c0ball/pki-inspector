@@ -2,33 +2,41 @@
 /**
  * Reference screen of direction C (S-01b-5): a Vault response after a CA
  * rotation, with an error, warnings, a missing root and a selected leaf.
- * Interim review happens on this screen before the remaining mockups.
+ * Built from the real building blocks; only the chain spine is a mockup
+ * until the chain graph is built (S5).
  */
 import {
   ArrowSquareOutIcon,
   CaretDownIcon,
   CaretRightIcon,
-  CheckIcon,
   CheckCircleIcon,
-  CopyIcon,
   FileTextIcon,
   InfoIcon,
-  KeyIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
-import { Button, ToggleButton, ToggleButtonGroup } from "react-aria-components";
+import { Button } from "react-aria-components";
 import { Signet } from "../../src/components/brand/Signet.tsx";
-import { RoleIcon, type Role } from "../../src/components/icons/RoleIcon.tsx";
+import controls from "../../src/components/controls.module.css";
+import { IconButton } from "../../src/components/IconButton.tsx";
+import { Notice } from "../../src/components/Notice.tsx";
+import { ObjectList } from "../../src/components/ObjectList.tsx";
+import { Panel } from "../../src/components/Panel.tsx";
+import { SegmentedControl } from "../../src/components/SegmentedControl.tsx";
+import { RoleBadge, RoleIcon } from "../../src/components/icons/RoleIcon.tsx";
 import { StatusMark } from "../../src/components/status/StatusMark.tsx";
-import type { StatusState } from "../../src/components/status/status.ts";
 import {
   elapsedShare,
   formatDate,
   formatDateTime,
   formatRelative,
 } from "../../src/components/format/date.ts";
-import { hexLines } from "../../src/components/format/hex.ts";
+import { DateTimeValue } from "../../src/components/values/DateTimeValue.tsx";
+import { DistinguishedName } from "../../src/components/values/DistinguishedName.tsx";
+import { Fields, Section } from "../../src/components/values/Fields.tsx";
+import { HexValue } from "../../src/components/values/HexValue.tsx";
+import { SerialNumber } from "../../src/components/values/SerialNumber.tsx";
+import { UnsafeText } from "../../src/components/values/UnsafeText.tsx";
 import {
   LanguageSwitch,
   ThemeSwitch,
@@ -48,12 +56,15 @@ import {
   type MockFinding,
 } from "../fixtures/vaultRotation.ts";
 import { referenceCopy, type ReferenceCopyKey } from "./referenceCopy.ts";
-import controls from "../../src/components/controls.module.css";
 import styles from "./ReferenceScreen.module.css";
 
 type Selection = "leaf" | "ca2" | "ca1" | "key" | "root";
 
-function useCopy(): {
+function isSelection(value: string): value is Selection {
+  return ["leaf", "ca2", "ca1", "key", "root"].includes(value);
+}
+
+export function useCopy(): {
   readonly locale: Locale;
   readonly c: (
     key: ReferenceCopyKey,
@@ -90,7 +101,7 @@ export function ReferenceScreen() {
   );
 }
 
-function Header() {
+export function Header() {
   const t = useT();
   return (
     <header className={styles.header}>
@@ -101,33 +112,9 @@ function Header() {
       <div className={styles.headerTools}>
         <LanguageSwitch />
         <ThemeSwitch />
-        <Button className={styles.iconButton} aria-label={t("about.open")}>
-          <InfoIcon weight="regular" aria-hidden />
-        </Button>
+        <IconButton label={t("about.open")} icon={<InfoIcon aria-hidden />} />
       </div>
     </header>
-  );
-}
-
-function PaneHeader({
-  title,
-  detail,
-  children,
-}: {
-  readonly title: string;
-  readonly detail?: string;
-  readonly children?: ReactNode;
-}) {
-  return (
-    <div className={styles.paneHeader}>
-      <h2 className={styles.paneTitle}>{title}</h2>
-      {detail !== undefined && (
-        <span className={styles.paneDetail}>{detail}</span>
-      )}
-      {children !== undefined && (
-        <div className={styles.paneTools}>{children}</div>
-      )}
-    </div>
   );
 }
 
@@ -141,59 +128,18 @@ function Inventory({
   readonly onSelect: (selection: Selection) => void;
 }) {
   const { c, locale } = useCopy();
-  const rows: readonly {
-    id: Selection;
-    role: Role;
-    name: string;
-    meta: string;
-    state: StatusState;
-  }[] = [
-    {
-      id: "leaf",
-      role: "leaf",
-      name: leaf.commonName,
-      meta: c("leafMeta"),
-      state: "expiring",
-    },
-    {
-      id: "ca2",
-      role: "intermediate",
-      name: issuingCa2.commonName,
-      meta: c("ca2Meta", {
-        date: formatDate(issuingCa2.validity.notAfter, locale),
-      }),
-      state: "ok",
-    },
-    {
-      id: "ca1",
-      role: "intermediate",
-      name: issuingCa1.commonName,
-      meta: c("ca1Meta"),
-      state: "info",
-    },
-    {
-      id: "key",
-      role: "key",
-      name: c("keyName"),
-      meta: c("keyMeta"),
-      state: "privateKey",
-    },
-    {
-      id: "root",
-      role: "placeholder",
-      name: placeholderRoot.commonName,
-      meta: c("rootMeta"),
-      state: "placeholder",
-    },
-  ];
   return (
-    <aside className={styles.inventory} aria-label={c("inventory")}>
-      <PaneHeader title={c("inventory")}>
-        <Button className={styles.quietButton}>
+    <Panel
+      area="input"
+      tone="window"
+      title={c("inventory")}
+      tools={
+        <Button className={controls.quiet}>
           <PlusIcon weight="bold" aria-hidden />
           {c("addInput")}
         </Button>
-      </PaneHeader>
+      }
+    >
       <div className={styles.inventoryBody}>
         <section className={styles.inputBlock}>
           <div className={styles.inputHead}>
@@ -204,41 +150,61 @@ function Inventory({
             </div>
           </div>
           <p className={styles.inputSummary}>{c("inputSummary")}</p>
-          <div className={styles.keyNotice} role="note">
-            <KeyIcon className={styles.keyIcon} weight="fill" aria-hidden />
-            <div>
-              <p className={styles.keyTitle}>{c("keyTitle")}</p>
-              <p className={styles.keyBody}>{c("keyBody")}</p>
-            </div>
-          </div>
+          <Notice state="privateKey" title={c("keyTitle")}>
+            {c("keyBody")}
+          </Notice>
         </section>
         <h3 className={styles.listTitle}>{c("objects")}</h3>
-        <ul className={styles.objectList}>
-          {rows.map((row) => (
-            <li key={row.id}>
-              <button
-                type="button"
-                className={styles.objectRow}
-                aria-current={selection === row.id ? "true" : undefined}
-                data-placeholder={row.role === "placeholder" || undefined}
-                onClick={() => {
-                  onSelect(row.id);
-                }}
-              >
-                <span className={styles.objectIcon}>
-                  <RoleIcon role={row.role} decorative />
-                </span>
-                <span className={styles.objectText}>
-                  <span className={styles.objectName}>{row.name}</span>
-                  <span className={styles.objectMeta}>{row.meta}</span>
-                </span>
-                <StatusMark state={row.state} variant="symbol" />
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ObjectList
+          aria-label={c("objects")}
+          selected={selection}
+          onSelect={(id) => {
+            if (isSelection(id)) {
+              onSelect(id);
+            }
+          }}
+          items={[
+            {
+              id: "leaf",
+              role: "leaf",
+              name: leaf.commonName,
+              meta: c("leafMeta"),
+              state: "expiring",
+            },
+            {
+              id: "ca2",
+              role: "intermediate",
+              name: issuingCa2.commonName,
+              meta: c("ca2Meta", {
+                date: formatDate(issuingCa2.validity.notAfter, locale),
+              }),
+              state: "ok",
+            },
+            {
+              id: "ca1",
+              role: "intermediate",
+              name: issuingCa1.commonName,
+              meta: c("ca1Meta"),
+              state: "info",
+            },
+            {
+              id: "key",
+              role: "key",
+              name: c("keyName"),
+              meta: c("keyMeta"),
+              state: "privateKey",
+            },
+            {
+              id: "root",
+              role: "placeholder",
+              name: placeholderRoot.commonName,
+              meta: c("rootMeta"),
+              state: "placeholder",
+            },
+          ]}
+        />
       </div>
-    </aside>
+    </Panel>
   );
 }
 
@@ -253,8 +219,7 @@ function Chain({
 }) {
   const { c, locale } = useCopy();
   return (
-    <section className={styles.chainPane} aria-label={c("chain")}>
-      <PaneHeader title={c("chain")} detail={c("chainSummary")} />
+    <Panel area="graph" title={c("chain")} detail={c("chainSummary")}>
       <div className={styles.canvas}>
         <ol className={styles.spine}>
           <li className={styles.node} data-kind="placeholder">
@@ -343,7 +308,7 @@ function Chain({
           </li>
         </ol>
       </div>
-    </section>
+    </Panel>
   );
 }
 
@@ -390,12 +355,11 @@ function Inspector({ selection }: { readonly selection: Selection }) {
       ? certificates[selection]
       : leaf;
   return (
-    <section className={styles.inspector} aria-label={c("details")}>
-      <PaneHeader title={c("details")} />
+    <Panel area="details" title={c("details")}>
       <div className={styles.inspectorBody}>
         <CertificateDetails certificate={certificate} />
       </div>
-    </section>
+    </Panel>
   );
 }
 
@@ -405,7 +369,6 @@ function CertificateDetails({
   readonly certificate: MockCertificate;
 }) {
   const { c, locale } = useCopy();
-  const [serialForm, setSerialForm] = useState<"hex" | "decimal">("hex");
   const share = elapsedShare(
     certificate.validity.notBefore,
     certificate.validity.notAfter,
@@ -420,13 +383,10 @@ function CertificateDetails({
   return (
     <article className={styles.details}>
       <header className={styles.detailsHead}>
-        <span className={styles.detailsKind}>
-          <RoleIcon role={certificate.role} decorative />
-          {certificate.role === "leaf"
-            ? c("leafCertificate")
-            : c("intermediateCertificate")}
-        </span>
-        <h3 className={styles.detailsName}>{certificate.commonName}</h3>
+        <RoleBadge role={certificate.role} />
+        <h3 className={styles.detailsName}>
+          <UnsafeText value={certificate.commonName} />
+        </h3>
         <p className={styles.detailsIssuer}>
           {c("issuedBy", { name: issuerName })}
         </p>
@@ -438,25 +398,32 @@ function CertificateDetails({
               label={c("expiresIn", { relative })}
             />
           )}
-          {certificate.inPath && (
+          {certificate.inPath ? (
             <StatusMark state="ok" variant="badge" label={c("edgeValid")} />
-          )}
-          {!certificate.inPath && (
+          ) : (
             <StatusMark state="info" variant="badge" label={c("ca1Meta")} />
           )}
         </div>
       </header>
 
       <Section title={c("validity")}>
-        <dl className={styles.fields}>
-          <dt>{c("notBefore")}</dt>
-          <dd>{formatDateTime(certificate.validity.notBefore, locale)}</dd>
-          <dt>{c("notAfter")}</dt>
-          <dd>
-            {formatDateTime(certificate.validity.notAfter, locale)}
-            <span className={styles.secondary}> ({relative})</span>
-          </dd>
-        </dl>
+        <Fields
+          fields={[
+            {
+              label: c("notBefore"),
+              value: formatDateTime(certificate.validity.notBefore, locale),
+            },
+            {
+              label: c("notAfter"),
+              value: (
+                <DateTimeValue
+                  value={certificate.validity.notAfter}
+                  checkTime={checkTime}
+                />
+              ),
+            },
+          ]}
+        />
         <div
           className={styles.lifetime}
           data-state={certificate.status === "expiring" ? "warning" : "ok"}
@@ -471,35 +438,43 @@ function CertificateDetails({
       </Section>
 
       <Section title={c("subject")}>
-        <NameFields name={certificate.subject} />
+        <DistinguishedName
+          rdns={certificate.subject.rdns.map(([type, value]) => ({
+            type,
+            value,
+          }))}
+        />
       </Section>
 
       {certificate.sans.length > 0 && (
         <Section title={c("sans")}>
-          <ul className={styles.sanList}>
-            {certificate.sans.map((san) => (
-              <li key={san.value} className={styles.san}>
-                <span className={styles.sanType}>
-                  {san.type === "dns" ? "DNS" : "IP"}
-                </span>
-                <span className={san.type === "ip" ? styles.mono : undefined}>
-                  {san.value}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Fields
+            fields={certificate.sans.map((san) => ({
+              label: san.type === "dns" ? "DNS" : "IP",
+              value:
+                san.type === "ip" ? (
+                  <span className={styles.mono}>{san.value}</span>
+                ) : (
+                  <UnsafeText value={san.value} />
+                ),
+            }))}
+          />
         </Section>
       )}
 
       <Section title={c("issuer")}>
-        <NameFields name={certificate.issuer} />
+        <DistinguishedName
+          rdns={certificate.issuer.rdns.map(([type, value]) => ({
+            type,
+            value,
+          }))}
+        />
       </Section>
 
       <Section title={c("publicKey")}>
-        <dl className={styles.fields}>
-          <dt>{c("algorithm")}</dt>
-          <dd>{certificate.algorithm}</dd>
-        </dl>
+        <Fields
+          fields={[{ label: c("algorithm"), value: certificate.algorithm }]}
+        />
         {certificate.role === "leaf" && (
           <p className={styles.keyMatch}>
             <CheckCircleIcon weight="fill" aria-hidden />
@@ -509,141 +484,17 @@ function CertificateDetails({
       </Section>
 
       <Section title={c("identifiers")}>
-        <div className={styles.identifier}>
-          <div className={styles.identifierHead}>
-            <span className={styles.identifierLabel}>{c("serial")}</span>
-            <ToggleButtonGroup
-              className={styles.miniSegments}
-              aria-label={c("serial")}
-              selectionMode="single"
-              disallowEmptySelection
-              selectedKeys={[serialForm]}
-              onSelectionChange={(keys) => {
-                const key = keys.values().next().value;
-                if (key === "hex" || key === "decimal") {
-                  setSerialForm(key);
-                }
-              }}
-            >
-              <ToggleButton id="hex" className={styles.miniSegment}>
-                {c("hex")}
-              </ToggleButton>
-              <ToggleButton id="decimal" className={styles.miniSegment}>
-                {c("decimal")}
-              </ToggleButton>
-            </ToggleButtonGroup>
-            <CopyButton label={c("copy", { what: c("serial") })} />
-          </div>
-          <HexValue
-            value={
-              serialForm === "hex"
-                ? certificate.serial.hex
-                : certificate.serial.decimal
-            }
-            plain={serialForm === "decimal"}
-          />
-        </div>
-        <Identifier
-          label={c("sha256")}
-          value={certificate.fingerprints.sha256}
+        <SerialNumber
+          label={c("serial")}
+          hex={certificate.serial.hex}
+          decimal={certificate.serial.decimal}
         />
-        <Identifier label={c("sha1")} value={certificate.fingerprints.sha1} />
-        <Identifier label={c("ski")} value={certificate.ski} />
-        <Identifier label={c("aki")} value={certificate.aki} />
+        <HexValue label={c("sha256")} value={certificate.fingerprints.sha256} />
+        <HexValue label={c("sha1")} value={certificate.fingerprints.sha1} />
+        <HexValue label={c("ski")} value={certificate.ski} />
+        <HexValue label={c("aki")} value={certificate.aki} />
       </Section>
     </article>
-  );
-}
-
-function Section({
-  title,
-  children,
-}: {
-  readonly title: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <section className={styles.section}>
-      <h4 className={styles.sectionTitle}>{title}</h4>
-      {children}
-    </section>
-  );
-}
-
-function NameFields({ name }: { readonly name: MockCertificate["subject"] }) {
-  return (
-    <dl className={styles.fields}>
-      {name.rdns.map(([type, value]) => (
-        <div key={`${type}=${value}`} className={styles.fieldRow}>
-          <dt className={styles.rdnType}>{type}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Identifier({
-  label,
-  value,
-}: {
-  readonly label: string;
-  readonly value: string;
-}) {
-  const { c } = useCopy();
-  return (
-    <div className={styles.identifier}>
-      <div className={styles.identifierHead}>
-        <span className={styles.identifierLabel}>{label}</span>
-        <CopyButton label={c("copy", { what: label })} />
-      </div>
-      <HexValue value={value} />
-    </div>
-  );
-}
-
-function HexValue({
-  value,
-  plain = false,
-}: {
-  readonly value: string;
-  readonly plain?: boolean;
-}) {
-  if (plain) {
-    return <p className={styles.hex}>{value}</p>;
-  }
-  return (
-    <p className={styles.hex}>
-      {hexLines(value).map((line) => (
-        <span key={line} className={styles.hexLine}>
-          {line}
-        </span>
-      ))}
-    </p>
-  );
-}
-
-function CopyButton({ label }: { readonly label: string }) {
-  const { c } = useCopy();
-  const [copied, setCopied] = useState(false);
-  return (
-    <Button
-      className={styles.copyButton}
-      aria-label={copied ? c("copied") : label}
-      data-copied={copied || undefined}
-      onPress={() => {
-        setCopied(true);
-        window.setTimeout(() => {
-          setCopied(false);
-        }, 1400);
-      }}
-    >
-      {copied ? (
-        <CheckIcon weight="bold" aria-hidden />
-      ) : (
-        <CopyIcon weight="regular" aria-hidden />
-      )}
-    </Button>
   );
 }
 
@@ -660,67 +511,49 @@ function Findings() {
   const visible = findings.filter(
     (finding) => filter === "all" || finding.severity === filter,
   );
-  const filters = [
-    { id: "all", label: c("filterAll"), count: findings.length },
-    { id: "error", label: c("filterErrors"), count: count("error") },
-    { id: "warning", label: c("filterWarnings"), count: count("warning") },
-    { id: "info", label: c("filterNotes"), count: count("info") },
-  ] as const;
   return (
-    <section className={styles.findings} aria-label={c("findings")}>
-      <PaneHeader title={c("findings")}>
-        <ToggleButtonGroup
-          className={controls.group}
-          aria-label={c("findings")}
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[filter]}
-          onSelectionChange={(keys) => {
-            const key = keys.values().next().value;
-            if (
-              key === "all" ||
-              key === "error" ||
-              key === "warning" ||
-              key === "info"
-            ) {
-              setFilter(key);
-            }
-          }}
-        >
-          {filters.map((entry) => (
-            <ToggleButton
-              key={entry.id}
-              id={entry.id}
-              className={controls.toggle}
-            >
-              {entry.label}
-              <span className={styles.segmentCount}>{entry.count}</span>
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <span className={styles.paneDetail}>
-          {c("checkTime", { time: formatDateTime(checkTime, locale) })}
-        </span>
-      </PaneHeader>
+    <Panel
+      area="findings"
+      title={c("findings")}
+      tools={
+        <>
+          <SegmentedControl
+            aria-label={c("findings")}
+            items={[
+              { id: "all", label: c("filterAll"), count: findings.length },
+              { id: "error", label: c("filterErrors"), count: count("error") },
+              {
+                id: "warning",
+                label: c("filterWarnings"),
+                count: count("warning"),
+              },
+              { id: "info", label: c("filterNotes"), count: count("info") },
+            ]}
+            selected={filter}
+            onChange={setFilter}
+          />
+          <span className={styles.checkTime}>
+            {c("checkTime", { time: formatDateTime(checkTime, locale) })}
+          </span>
+        </>
+      }
+    >
       <ul className={styles.findingList}>
         {visible.map((finding) => {
-          const open = expanded === finding.id && finding.what[locale] !== "";
+          const expandable = finding.what[locale] !== "";
+          const open = expanded === finding.id && expandable;
           return (
-            <li
-              key={finding.id}
-              className={styles.finding}
-              data-open={open || undefined}
-            >
+            <li key={finding.id} className={styles.finding}>
               <button
                 type="button"
                 className={styles.findingRow}
-                aria-expanded={finding.what[locale] === "" ? undefined : open}
+                aria-expanded={expandable ? open : undefined}
                 onClick={() => {
                   setExpanded(open ? null : finding.id);
                 }}
               >
                 <span className={styles.findingCaret} aria-hidden>
-                  {finding.what[locale] === "" ? null : open ? (
+                  {!expandable ? null : open ? (
                     <CaretDownIcon weight="bold" />
                   ) : (
                     <CaretRightIcon weight="bold" />
@@ -753,6 +586,6 @@ function Findings() {
           );
         })}
       </ul>
-    </section>
+    </Panel>
   );
 }

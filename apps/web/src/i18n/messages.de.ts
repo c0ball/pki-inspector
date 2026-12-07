@@ -42,6 +42,22 @@ export const messagesDe = {
   "role.key": "Private Key",
   "role.placeholder": "Fehlender Aussteller",
 
+  "action.close": "Schließen",
+  "action.dismiss": "Ausblenden",
+  "value.copy": "{what} kopieren",
+  "value.copied": "Kopiert",
+  "value.copyFailed": "Kopieren nicht möglich",
+  "value.numberFormat": "Zahlenformat",
+  "value.hex": "Hex",
+  "value.decimal": "Dezimal",
+  "value.unsafeChar": "Unsichtbares Zeichen {code}, {name}",
+  "value.unsafeSummary": {
+    one: "Enthält {count} unsichtbares oder richtungsänderndes Zeichen. Es wird als Marke gezeigt, nicht ausgeführt.",
+    other:
+      "Enthält {count} unsichtbare oder richtungsändernde Zeichen. Sie werden als Marken gezeigt, nicht ausgeführt.",
+  },
+  "state.loading": "Eingabe wird analysiert …",
+
   "about.open": "Über",
   "about.title": "Über PKI Inspector",
   "about.version": "Version",

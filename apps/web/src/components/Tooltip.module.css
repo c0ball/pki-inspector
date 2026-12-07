@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.tooltip {
+  max-width: 18rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+  font-weight: var(--weight-medium);
+  box-shadow: var(--shadow-popover);
+}
+
+.tooltip[data-entering] {
+  animation: appear var(--duration-quick) var(--ease-out);
+}
+
+.tooltip[data-exiting] {
+  animation: appear var(--duration-instant) var(--ease-out) reverse;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.arrow svg {
+  display: block;
+  fill: var(--color-text);
+}
+
+.tooltip[data-placement="top"] .arrow svg {
+  transform: none;
+}
+
+.tooltip[data-placement="bottom"] .arrow svg {
+  transform: rotate(180deg);
+}
+
+.tooltip[data-placement="left"] .arrow svg {
+  transform: rotate(-90deg);
+}
+
+.tooltip[data-placement="right"] .arrow svg {
+  transform: rotate(90deg);
+}
