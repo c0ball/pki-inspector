@@ -58,9 +58,12 @@ export function readPkcs7(
   if (crls !== undefined && crls.children.length > 0) {
     extra.push("crl");
   }
-  const hasContent = encapContentInfo.children.some((node) =>
-    isContext(node, 0),
-  );
+  // An empty eContent ([0] with a zero-length OCTET STRING, as some
+  // libraries write it) is no content, like a missing one.
+  const eContent = encapContentInfo.children.find((node) => isContext(node, 0));
+  const hasContent =
+    eContent?.children.some((node) => node.contentEnd > node.contentStart) ===
+    true;
   if (hasContent || (signerInfos?.children.length ?? 0) > 0) {
     extra.push("signed-data");
   }

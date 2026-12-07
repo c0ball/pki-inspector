@@ -148,6 +148,36 @@ describe("PKCS#7 container", () => {
     expect(content).toMatchObject({ ok: true, extra: ["crl"] });
   });
 
+  test("an empty eContent is no signed content", () => {
+    // ContentInfo { signedData, [0] SignedData { 1, {}, { data, [0] OCTET STRING '' }, {} } }
+    const hex =
+      "3025" +
+      "06092a864886f70d010702" +
+      "a018" +
+      "3016" +
+      "020101" +
+      "3100" +
+      "300f" +
+      "06092a864886f70d010701" +
+      "a002" +
+      "0400" +
+      "3100";
+    const bytes = Uint8Array.from(hex.match(/../gu) ?? [], (pair) =>
+      Number.parseInt(pair, 16),
+    );
+    const identified = identifyDer(bytes);
+    if (identified.type.kind !== "pkcs7") {
+      throw new Error("expected PKCS#7");
+    }
+    expect(
+      readPkcs7(bytes, identified.root, identified.type.contentType),
+    ).toEqual({
+      ok: true,
+      certificates: [],
+      extra: [],
+    });
+  });
+
   test("refuses other content types", () => {
     const bytes = fixture("pkcs7.der");
     const identified = identifyDer(bytes);
