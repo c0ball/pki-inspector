@@ -3,8 +3,9 @@
  * Generates the analysis cases of sprint 4 (S-04-14): broken signatures,
  * names and key identifiers, bundle order, unrelated certificates, a cycle,
  * a CSR with a broken signature, a Vault response after a CA rotation, a key
- * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits and
- * the performance bundle.
+ * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits, a
+ * leaf with four paths, a chain beyond the depth limit and the performance
+ * bundle.
  *
  *   pnpm --filter @pki-inspector/corpus-gen analysis                 # all cases
  *   pnpm --filter @pki-inspector/corpus-gen analysis <case path> ... # only these
@@ -579,6 +580,98 @@ function rsaSizes(): CaseSpec {
   };
 }
 
+/**
+ * One intermediate key certified by four roots (S-05-16): four paths, the one
+ * to the longest-lived root preferred; the chain shows "Show 1 more path".
+ */
+function fourPaths(): CaseSpec {
+  const letters = ["a", "b", "c", "d"] as const;
+  const roots = letters.map((letter, index) =>
+    issue(
+      `root-${letter}`,
+      `Four Paths Root ${letter.toUpperCase()}`,
+      null,
+      true,
+      {
+        notAfter: `${String(46 - index)}0101000000Z`,
+      },
+    ),
+  );
+  const key = newKey();
+  const intermediates = roots.map((root, index) =>
+    issue(
+      `intermediate-${letters[index] ?? ""}`,
+      "Four Paths Intermediate",
+      root,
+      true,
+      { key },
+    ),
+  );
+  const [first] = intermediates;
+  if (first === undefined) {
+    throw new Error("no intermediate");
+  }
+  const leaf = issue("leaf", "four-paths.example.test", first, false);
+  return {
+    ...base(
+      "algorithms/four-paths",
+      "One intermediate key certified by four roots: four paths, the one to the longest-lived root preferred",
+      { "bundle.pem": bundle(leaf, ...intermediates, ...roots) },
+    ),
+    objects: { certificate: 9 },
+    fragments: certFragments("bundle.pem", 9),
+    aliases: aliasesOf(...roots, ...intermediates, leaf),
+    paths: letters.map((letter) => [
+      "leaf",
+      `intermediate-${letter}`,
+      `root-${letter}`,
+    ]),
+    preferred: [["leaf", "intermediate-a", "root-a"]],
+    findings: [{ code: "CHAIN.MULTIPLE_PATHS", ref: "leaf" }],
+  };
+}
+
+/**
+ * Twelve certificates in one line (S-05-16): the path search stops after ten
+ * (MAX_PATH_DEPTH) and ends with `depth-limit`.
+ */
+function depthLimit(): CaseSpec {
+  const root = issue("root", "Depth Root", null, true);
+  const cas: Cert[] = [];
+  let issuer = root;
+  for (let level = 1; level <= 10; level += 1) {
+    issuer = issue(
+      `ca-${String(level)}`,
+      `Depth CA ${String(level)}`,
+      issuer,
+      true,
+    );
+    cas.push(issuer);
+  }
+  const leaf = issue("leaf", "depth.example.test", issuer, false);
+  const below = [...cas].reverse();
+  const path = [leaf, ...below].slice(0, 10);
+  // The two certificates beyond the limit sit in their own file, so the
+  // bundle rule (CHAIN.UNRELATED_IN_BUNDLE) does not judge them.
+  return {
+    ...base(
+      "broken/depth-limit",
+      "A chain of twelve certificates: the path stops at the depth limit of ten",
+      {
+        "chain.pem": bundle(leaf, ...below.slice(0, 9)),
+        "top.pem": bundle(below[9] ?? root, root),
+      },
+    ),
+    objects: { certificate: 12 },
+    fragments: [
+      ...certFragments("chain.pem", 10),
+      ...certFragments("top.pem", 2),
+    ],
+    aliases: aliasesOf(root, ...cas, leaf),
+    paths: [path.map((cert) => cert.alias)],
+  };
+}
+
 function performance(): CaseSpec {
   const leaves: Cert[] = [];
   const middles: Cert[] = [];
@@ -648,6 +741,8 @@ for (const spec of [
   keyRollover(),
   crossSigned(),
   rsaSizes(),
+  fourPaths(),
+  depthLimit(),
   performance(),
 ]) {
   const only = process.argv.slice(2);

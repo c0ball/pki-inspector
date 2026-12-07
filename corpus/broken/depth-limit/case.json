@@ -1,0 +1,268 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A chain of twelve certificates: the path stops at the depth limit of ten",
+  "inputs": [
+    "chain.pem",
+    "top.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:10a67b0cc3bedc2168d87b59de1ec369d0a9def51bd0e6139bdf543fdbad8aff",
+    "ca-1": "sha256:5ae9c2aa1f56b8e1c0e4ab67bff867e81d5a8d28dcc0aae07f63a01b79576035",
+    "ca-2": "sha256:d928f5d8677353aa1115a2d00d209d02945ec6cda83fe786778e9e99d5fcb78c",
+    "ca-3": "sha256:7a08e05fed9985856457f8d19ee79e20c682615c903e7d746f4dde5515580906",
+    "ca-4": "sha256:f3198823d2c5e6310a54b129134f06cf0b8299605133b2d6f981edea2f041086",
+    "ca-5": "sha256:73981cefce7c4b5c7724fb394f3349ecf05b7e3feb74c03c0924e12e25155a7a",
+    "ca-6": "sha256:f93ff77100d6b283562f140f41bd654bb1440a3bd820d98dfc6186dfac41edf3",
+    "ca-7": "sha256:239b08cf61f7102fa272cae17bc4c5cccb5e8b36a656ee4f533123ccfac25989",
+    "ca-8": "sha256:846715b2ae0c1281421d404f5e2d3923f3303303010520b7de8d6f7809f19daa",
+    "ca-9": "sha256:b4e728e1a4cc0ddddf4048cf093e74459d78d3c6a3f8807fc88dd99b1c857016",
+    "ca-10": "sha256:3da9e958223b13edf94dddeb213a223d973a738e6a57376ba3a678e8f0697314",
+    "leaf": "sha256:c117d50eb948fa5cc53862622a537fe05505f4394b4b81a1cda69e1cc93c0e00"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 12
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[3]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[4]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[5]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[6]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[7]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[8]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[9]",
+        "type": "certificate"
+      },
+      {
+        "ref": "top.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "top.pem:pem[1]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "ca-10",
+        "ca-9",
+        "ca-8",
+        "ca-7",
+        "ca-6",
+        "ca-5",
+        "ca-4",
+        "ca-3",
+        "ca-2"
+      ]
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "10a67b0cc3bedc2168d87b59de1ec369d0a9def51bd0e6139bdf543fdbad8aff",
+        "sha1": "27f71b315105177de3fa803df54ded68864db2a0",
+        "serial": "0131",
+        "subject": "CN=Depth Root,O=PKI Inspector Tests",
+        "issuer": "CN=Depth Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "239b08cf61f7102fa272cae17bc4c5cccb5e8b36a656ee4f533123ccfac25989",
+        "sha1": "8256522684e0389da9a34be25cc1a6b5864c3e3d",
+        "serial": "0138",
+        "subject": "CN=Depth CA 7,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 6,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "3da9e958223b13edf94dddeb213a223d973a738e6a57376ba3a678e8f0697314",
+        "sha1": "4ec9fca3f92f18f38fd6dfe5f1a5071168e1d9e0",
+        "serial": "013B",
+        "subject": "CN=Depth CA 10,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 9,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "5ae9c2aa1f56b8e1c0e4ab67bff867e81d5a8d28dcc0aae07f63a01b79576035",
+        "sha1": "556e2bc3ecbfe2e3f72e654b366982c9813d708c",
+        "serial": "0132",
+        "subject": "CN=Depth CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Depth Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "73981cefce7c4b5c7724fb394f3349ecf05b7e3feb74c03c0924e12e25155a7a",
+        "sha1": "17d4c45676a636c7d31f539d66c9469e848130d9",
+        "serial": "0136",
+        "subject": "CN=Depth CA 5,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 4,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "7a08e05fed9985856457f8d19ee79e20c682615c903e7d746f4dde5515580906",
+        "sha1": "5f9c4ceaf324b569a2865191ec6e3eedb3c557d9",
+        "serial": "0134",
+        "subject": "CN=Depth CA 3,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "846715b2ae0c1281421d404f5e2d3923f3303303010520b7de8d6f7809f19daa",
+        "sha1": "c092d0caf69da46ebb1c129a97d9ce1922a63f80",
+        "serial": "0139",
+        "subject": "CN=Depth CA 8,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 7,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "b4e728e1a4cc0ddddf4048cf093e74459d78d3c6a3f8807fc88dd99b1c857016",
+        "sha1": "941cfdf1cfa56174c4fcd6813a386cf0ccc148b7",
+        "serial": "013A",
+        "subject": "CN=Depth CA 9,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 8,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "c117d50eb948fa5cc53862622a537fe05505f4394b4b81a1cda69e1cc93c0e00",
+        "sha1": "b523edf96b996614d8e70369be06feb6d0d16ea0",
+        "serial": "013C",
+        "subject": "CN=depth.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 10,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d928f5d8677353aa1115a2d00d209d02945ec6cda83fe786778e9e99d5fcb78c",
+        "sha1": "652be24ea033f3590172ccec94aa436c6bb3b0af",
+        "serial": "0133",
+        "subject": "CN=Depth CA 2,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "f3198823d2c5e6310a54b129134f06cf0b8299605133b2d6f981edea2f041086",
+        "sha1": "99702d0601e71e91214ccb61a098c5d5d1b63ec9",
+        "serial": "0135",
+        "subject": "CN=Depth CA 4,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 3,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "f93ff77100d6b283562f140f41bd654bb1440a3bd820d98dfc6186dfac41edf3",
+        "sha1": "6310b8edb81af2503ff44de6f9df249a595cbaae",
+        "serial": "0137",
+        "subject": "CN=Depth CA 6,O=PKI Inspector Tests",
+        "issuer": "CN=Depth CA 5,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "ca-10",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-10",
+        "issuer": "ca-9",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-9",
+        "issuer": "ca-8",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-8",
+        "issuer": "ca-7",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-7",
+        "issuer": "ca-6",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-6",
+        "issuer": "ca-5",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-5",
+        "issuer": "ca-4",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-4",
+        "issuer": "ca-3",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-3",
+        "issuer": "ca-2",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

@@ -1,0 +1,236 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "One intermediate key certified by four roots: four paths, the one to the longest-lived root preferred",
+  "inputs": [
+    "bundle.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root-a": "sha256:7bc29b9486bfb9420c970fc2b1d9701ecc0ee0b63769942c225babf0780b3937",
+    "root-b": "sha256:944ac4bb174bec080f173fa9032803b4fabc573d089d77e3b6c6c4876ad3f935",
+    "root-c": "sha256:e7dbbfcf96375e648998d30c6f7d441d56a9dcff9cd25ac89e1265e25f12b64a",
+    "root-d": "sha256:650ebf1abd827983431f6fb9f4782172e76be821d7d25727ff4b4fb46c7afbfb",
+    "intermediate-a": "sha256:4e93ef48852360e1b5a592d43bba820ea1f8ba04349fcb3fac80db7c01840f91",
+    "intermediate-b": "sha256:fb8a2939d6fbf9e8269da6a8a0f2505ac629d4e61b3b57722047d00bc4990f8c",
+    "intermediate-c": "sha256:b0417165566c5457f9b7810eec5b39e0143d62aa93896ca0cc647828a4a18c4a",
+    "intermediate-d": "sha256:49438edb21bfc81238b6c6765228bf6a63e8f9f678326fbd6f5e8fd315a15138",
+    "leaf": "sha256:d6b43d48913c02f9e6731c5d6e7f2df20897f0f280f617d34b829ffa3eced39e"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 9
+    },
+    "fragments": [
+      {
+        "ref": "bundle.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[3]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[4]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[5]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[6]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[7]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[8]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate-a",
+        "root-a"
+      ],
+      [
+        "leaf",
+        "intermediate-b",
+        "root-b"
+      ],
+      [
+        "leaf",
+        "intermediate-c",
+        "root-c"
+      ],
+      [
+        "leaf",
+        "intermediate-d",
+        "root-d"
+      ]
+    ],
+    "preferred": [
+      [
+        "leaf",
+        "intermediate-a",
+        "root-a"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.MULTIPLE_PATHS",
+        "ref": "leaf"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "49438edb21bfc81238b6c6765228bf6a63e8f9f678326fbd6f5e8fd315a15138",
+        "sha1": "6beebc3f465739e82ee9d393421404364461561b",
+        "serial": "012F",
+        "subject": "CN=Four Paths Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root D,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "4e93ef48852360e1b5a592d43bba820ea1f8ba04349fcb3fac80db7c01840f91",
+        "sha1": "5e8f96e6b1cb28deeef93ea9dc3fd634e8411bd4",
+        "serial": "012C",
+        "subject": "CN=Four Paths Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root A,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "650ebf1abd827983431f6fb9f4782172e76be821d7d25727ff4b4fb46c7afbfb",
+        "sha1": "5e5effac2e29a9e8f320bed65dcdb6fb63c9a403",
+        "serial": "012B",
+        "subject": "CN=Four Paths Root D,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root D,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2043-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "7bc29b9486bfb9420c970fc2b1d9701ecc0ee0b63769942c225babf0780b3937",
+        "sha1": "e9b6e9b5600cde0c1842f7a4cc2268a2ae256528",
+        "serial": "0128",
+        "subject": "CN=Four Paths Root A,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root A,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2046-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "944ac4bb174bec080f173fa9032803b4fabc573d089d77e3b6c6c4876ad3f935",
+        "sha1": "7d86b648830e1a43696c94040d91cd68abc47cf6",
+        "serial": "0129",
+        "subject": "CN=Four Paths Root B,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root B,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2045-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "b0417165566c5457f9b7810eec5b39e0143d62aa93896ca0cc647828a4a18c4a",
+        "sha1": "413fe3180da97e898355c0eb108c0de46adda073",
+        "serial": "012E",
+        "subject": "CN=Four Paths Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root C,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "d6b43d48913c02f9e6731c5d6e7f2df20897f0f280f617d34b829ffa3eced39e",
+        "sha1": "72e2fbe2abcc62929245e414a827cd20005a09fe",
+        "serial": "0130",
+        "subject": "CN=four-paths.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "e7dbbfcf96375e648998d30c6f7d441d56a9dcff9cd25ac89e1265e25f12b64a",
+        "sha1": "280581dc5b3643e41209aa031770932df373536a",
+        "serial": "012A",
+        "subject": "CN=Four Paths Root C,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root C,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2044-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "fb8a2939d6fbf9e8269da6a8a0f2505ac629d4e61b3b57722047d00bc4990f8c",
+        "sha1": "b10f80716001285f0705bf26e817a2cf09f97193",
+        "serial": "012D",
+        "subject": "CN=Four Paths Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Four Paths Root B,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate-a",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate-a",
+        "issuer": "root-a",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "intermediate-b",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate-b",
+        "issuer": "root-b",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "intermediate-c",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate-c",
+        "issuer": "root-c",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "intermediate-d",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate-d",
+        "issuer": "root-d",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
