@@ -10,8 +10,14 @@ export interface Comparison {
   /** Certificate, or certificate or CSR for key comparisons. */
   readonly right: ObjectId;
   readonly sameKey: boolean | "unknown";
-  readonly method?: "structural" | "probe";
+  /** How the pair came about (S-06-2). */
+  readonly origin: "same-key" | "single-pair" | "manual";
   readonly subject?: "same" | "changed";
+  /** Attributes as `OU=Platform` that the CA removed or added. */
+  readonly subjectChanges?: {
+    readonly removed: readonly string[];
+    readonly added: readonly string[];
+  };
   readonly subjectAltNames?: {
     readonly kept: readonly GeneralName[];
     readonly missing: readonly GeneralName[];

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { analyseGraph, type SignatureCache } from "./analysis/graph.ts";
 import { analysisFindings } from "./analysis/rules.ts";
+import { buildComparisons, comparisonFindings } from "./analysis/comparison.ts";
 import { validityAt } from "./analysis/validity.ts";
 import type { CryptoBackend, KeyHandle } from "./crypto/types.ts";
 import {
@@ -74,6 +75,11 @@ export interface Engine {
   clear(): Snapshot;
   /** `null` returns to "now". */
   setValidationTime(time: string | null): Promise<Snapshot>;
+  /**
+   * Compares a CSR with a certificate by hand (S-06-2 c); `null` removes the
+   * pairing. It lasts until one of the two objects leaves the inventory.
+   */
+  setPairing(csr: ObjectId, certificate: ObjectId | null): Promise<Snapshot>;
   snapshot(): Snapshot;
   /** Number of readable private keys held for matching (never their bytes). */
   keyVaultSize(): number;
@@ -128,6 +134,7 @@ export function createEngine(options: EngineOptions): Engine {
   const subtle = options.crypto.subtle;
   const inputs = new Map<InputId, StoredInput>();
   let validationTime: string | null = null;
+  const pairings = new Map<ObjectId, ObjectId>();
   let nextInputNumber = 1;
   let current = emptySnapshot(now());
 
@@ -244,9 +251,22 @@ export function createEngine(options: EngineOptions): Engine {
       time,
       digestText,
     );
+    // A pairing ends when one of its objects leaves the inventory.
+    const present = new Set(base.objects.map((object) => object.id));
+    for (const [csr, certificate] of pairings) {
+      if (!present.has(csr) || !present.has(certificate)) {
+        pairings.delete(csr);
+      }
+    }
+    const comparisons = buildComparisons(
+      base.objects,
+      analysis.graph,
+      pairings,
+    );
     current = {
       ...base,
       graph: analysis.graph,
+      comparisons,
       findings: [
         ...base.findings,
         ...analysisFindings({
@@ -255,6 +275,7 @@ export function createEngine(options: EngineOptions): Engine {
           inputs: base.inputs,
           fragments: base.fragments,
         }),
+        ...comparisonFindings(base.objects, comparisons),
       ],
       validationTime: time,
       revision: current.revision + 1,
@@ -312,6 +333,7 @@ export function createEngine(options: EngineOptions): Engine {
     clear() {
       inputs.clear();
       signatureCache.clear();
+      pairings.clear();
       // An empty inventory has no graph; no signature to wait for.
       const time = new Date(
         validationTime ?? now().toISOString(),
@@ -331,6 +353,15 @@ export function createEngine(options: EngineOptions): Engine {
         );
       }
       validationTime = time === null ? null : new Date(time).toISOString();
+      return recompute();
+    },
+
+    setPairing(csr, certificate) {
+      if (certificate === null) {
+        pairings.delete(csr);
+      } else {
+        pairings.set(csr, certificate);
+      }
       return recompute();
     },
 

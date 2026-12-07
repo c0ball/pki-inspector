@@ -175,4 +175,46 @@ export const findingTextsEn = {
     why: "Without renewal, connections fail once it expires.",
     fix: "Renew the certificate now and check that the renewal is automated.",
   },
+  "MATCH.CSR_KEY_DIFFERS": {
+    title: "CSR and certificate have different keys",
+    what: "{child} ({csrKey}) and {issuer} ({certificateKey}) are compared, but their public keys differ.",
+    why: "The certificate was not issued for this CSR; the private key of the CSR does not work with it.",
+    fix: "Find the certificate issued for this CSR, or submit the CSR whose key the server really uses.",
+  },
+  "MATCH.SAN_MISSING": {
+    title: "SAN from the CSR missing in the certificate",
+    what: "The CSR {child} asks for {value}; the certificate {issuer} does not contain it.",
+    why: "Clients that connect under this name get a name mismatch.",
+    fix: "Check whether the CA allows the name (for Vault, allowed_domains of the role), then issue again.",
+  },
+  "MATCH.SAN_ADDED": {
+    title: "SANs added by the CA",
+    what: "The certificate {issuer} contains names the CSR {child} did not ask for: {names}.",
+    why: "Usually harmless (Vault adds the CN as SAN); unexpected names widen where the certificate is valid.",
+    fix: "If a name should not be there, check the role or profile of the CA.",
+  },
+  "MATCH.SUBJECT_CHANGED": {
+    title: "The CA changed the subject",
+    what: "Compared with the CSR {child}, the subject of {issuer} lost {removed} and gained {added}.",
+    why: "CAs often keep only the CN. Software that reads other attributes, such as OU, sees different values.",
+    fix: "If the attributes matter, check the role or profile of the CA (for Vault, ou and organization).",
+  },
+  "MATCH.EXTENSION_CHANGED": {
+    title: "Extension differs from the CSR",
+    what: "{oid} in {issuer}: {status}.",
+    why: "The CA decides on extensions; the certificate may allow more or less than the CSR asked for.",
+    fix: "If the difference matters, check the role or profile of the CA (for Vault, key_usage and ext_key_usage).",
+  },
+  "MATCH.KEY_UNMATCHED": {
+    title: "Private key matches nothing",
+    what: "No certificate and no CSR in the inventory has the public key of {child}.",
+    why: "The key and the certificate in use may not belong together; a server with this pair fails the handshake.",
+    fix: "Load the certificate or CSR that belongs to the key, or check that the right key file was taken.",
+  },
+  "MATCH.KEY_CHECK_UNAVAILABLE": {
+    title: "Key cannot be compared",
+    what: "{child} cannot be compared ({reason}).",
+    why: "Whether it matches a certificate stays open.",
+    fix: "Load the key without encryption, or compare it with openssl pkey -pubout and the certificate's public key.",
+  },
 } as const satisfies Record<FindingCode, FindingText>;
