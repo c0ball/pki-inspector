@@ -174,11 +174,12 @@ deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
 
 ### 2.4 Oberfläche
 
-- **Aufbau:** links Eingabe und Bestand, in der Mitte der Chain-Graph, rechts
+- **Aufbau:** links Eingabe und Bestand, in der Mitte die Chain, rechts
   Details oder Abgleich, unten die Befunde. Die Auswahl ist gekoppelt: Ein Klick
   auf Knoten, Befund oder Bestandseintrag zeigt dasselbe Objekt überall.
-- **Chain-Graph:** geschichtetes Layout mit elkjs (Root oben, Leaf unten), als
-  SVG in React gezeichnet, per Tastatur durchlaufbar.
+- **Chain:** die Pfade des gewählten Objekts als Rückgrat (Root oben, Leaf
+  unten), weitere Pfade als Zweige, in HTML und CSS aus den Bausteinen `Spine`
+  (E19); per Tastatur durchlaufbar.
 - **Fremde Strings:** Namen und SANs stammen aus fremden Dateien. React escaped
   sie; `dangerouslySetInnerHTML` ist verboten; Steuer- und Bidi-Zeichen werden
   sichtbar gemacht statt ausgeführt.
@@ -199,7 +200,7 @@ deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
 | E5 | Generischer JSON-Walker plus Vault-Adapter | Vault in allen Varianten, Kubernetes und andere JSON-Quellen mit einem Mechanismus | fester Parser nur für Vault-Felder |
 | E6 | Eigener Graph-Aufbau statt `X509ChainBuilder` | Der Builder liefert laut Doku genau eine Kette; gebraucht werden alle Kandidaten, gescheiterte Kanten, Platzhalter und mehrere Pfade. Signaturen prüft WebCrypto direkt (S-03-2) | Builder nutzen und ergänzen |
 | E7 | Befunde als Daten (Code und Parameter), Texte nur im Katalog | Zweisprachigkeit, Tests über Codes, Berichte und JSON-Export später ohne Umbau | Texte in den Regeln |
-| E8 | elkjs für das Graph-Layout, in einem eigenen Worker | wie in den Anforderungen vorgeschlagen; gutes Schichtenlayout mit Kantenführung, auch bei Cross-Zertifikaten und mehreren Pfaden. Das harte Größenbudget entfällt (W9). `elk.bundled.js` (0.12.2) hat minifiziert 1,65 MB. Lizenz EPL-2.0 oder GPL-3.0; wir nutzen EPL-2.0 und nennen die Bezugsquelle des Quelltexts in den Drittlizenzen. Ob elkjs erst mit dem ersten Graph nachgeladen wird, entscheidet Sprint 5 | eigenes Schichtenlayout; `@dagrejs/dagre` |
+| E8 | ~~elkjs für das Graph-Layout, in einem eigenen Worker~~ **abgelöst durch E19 (Sprint 5)** | ursprünglich: wie in den Anforderungen vorgeschlagen, Schichtenlayout mit Kantenführung, `elk.bundled.js` (0.12.2) 1,65 MB, EPL-2.0. Die Mockups nach E18 zeigen die Chain als Rückgrat der Auswahl; dafür braucht es kein Layout | eigenes Schichtenlayout; `@dagrejs/dagre` |
 | E9 | Key-Abgleich strukturell über den Public Key; fehlt er im EC- oder Ed25519-Key, wird er mit `@noble/curves` abgeleitet (ab Sprint 3, S-03-3); Signatur-Probe nur als letzte Prüfung | RSA-Keys enthalten n und e, EC- und Ed25519-Keys oft den Public Key. WebKit auf macOS importiert EC-Keys ohne Public Key nicht (R1, Sprint 1), die Probe allein reicht also nicht | nur Signatur-Probe |
 | E10 | Algorithmen als Verzeichnis je OID | „nicht prüfbar“ statt „ungültig“; ML-DSA kommt später als Eintrag dazu | feste Fallunterscheidung |
 | E11 | Prüfzeitpunkt als Parameter | deterministische Tests; „prüfen zum Zeitpunkt X“ später | immer `Date.now()` |
@@ -210,6 +211,7 @@ deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
 | E16 | pnpm-Workspace, eingefrorenes Lockfile, exakte Node-Version und Image-Digests gepinnt | reproduzierbarer Build | npm-Workspaces |
 | E17 | GitHub: Repository, GitHub Actions als CI, Image in der GitHub Container Registry (`ghcr.io`) | Entscheidung U10; alles an einem Ort, öffentlich nachvollziehbar | GitLab |
 | E18 | Gestaltung nach Richtung C „Präzisionswerkzeug“ (Sprint 1b): Hierarchie über Schrift statt Rahmen, Farbe nur für Status, Auswahl und Fokus, Status immer mit Symbol und Text, die Chain als typografisches Rückgrat, selbst gehostete Schriften (Instrument Sans, Fragment Mono), Tokens und Bausteine aus `apps/web/src/components`, Screenshot-Tests im gepinnten Playwright-Container | eigene, ruhige Gestalt für Arbeit unter Zeitdruck; Kontraste und Farbfehlsichtigkeit per Test abgesichert; Mockups und Code laufen nicht auseinander. Details in der [Gestaltungsreferenz](../design/README.md) | Systemschriften und neutrale Palette aus Sprint 1; Richtungen A „Sicherheitsdruck“ und B „Leitstand“ |
+| E19 | Die Chain zeigt die Pfade des **gewählten Objekts** als typografisches Rückgrat (E18): der bevorzugte Pfad als Linie mit großen Namen, weitere Pfade als Zweige, Objekte außerhalb des Pfads als Kästen daneben. Gebaut mit HTML und CSS aus den Bausteinen `Spine`, ohne Layout-Bibliothek, Layout-Worker und SVG; gescrollt statt verschoben und gezoomt (Sprint 5, S-05-2) | die Mockups aller Hauptansichten zeigen genau das; ein Rückgrat hat feste Spalten und braucht kein Schichtenlayout. Alle Objekte stehen im Bestand, die Chain erklärt die Auswahl (W10). Spart 1,65 MB und eine EPL-2.0-Abhängigkeit | Gesamtgraph aller Objekte mit elkjs (E8) oder `@dagrejs/dagre` |
 
 ## 4. Projektstruktur
 
@@ -285,7 +287,6 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 | Zustand | Zustand 5 | S-01-9 |
 | Parsing | eigener DER-Leser und eigene Parser im Kern; `@noble/curves` 2.x (MIT) zum Ableiten fehlender Public Keys | E3, S-03-2, S-03-3; `@peculiar/x509` nur als Dev-Abhängigkeit des Korpus-Generators. Für PKCS#12 und CRL in v2 wird neu entschieden |
 | Krypto | WebCrypto, im Kern als `CryptoBackend` übergeben | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521 (DER → r‖s), Ed25519; RSA 2048–4096 Bit zugesichert, andere Größen je Browser (WebKit auf macOS lehnt 8192 ab → nicht prüfbar); SHA-1 wird geprüft, ohne eigenen Befund (S-04-2, R4) |
-| Graph-Layout | elkjs 0.12.x (EPL-2.0) | siehe E8 |
 | Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container; Screenshot-Tests in Chromium im Playwright-Container), axe-core | S-01-8, S-01-23, S-01-29, S-01b-9 |
 | Lint und Format | ESLint 10 mit typescript-eslint und `eslint-plugin-boundaries`, Prettier 3 | core darf nichts aus web und kein DOM importieren; SPDX-Kopf in jeder Quelldatei |
 | Paketmanager | pnpm 12, per `packageManager` gepinnt | im Image per `npm install -g`, weil Node 26 kein Corepack mehr mitbringt |
