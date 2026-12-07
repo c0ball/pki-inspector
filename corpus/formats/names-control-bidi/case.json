@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Subject with a right-to-left override, a zero-width space and a control character, which must be shown, never applied",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "8eed5c8a6fc33f3a5b7bb077f5b189d2f258f48be3dedaf80cdda58598e37962",
+        "sha1": "4f58e18b947d83a0588e5b310ab7d661156e3738",
+        "serial": "30",
+        "subject": "CN=secure​-‮fdp.exe,O=Invoice\\07 Team",
+        "issuer": "CN=secure​-‮fdp.exe,O=Invoice\\07 Team",
+        "sans": [
+          "DNS:names-control-bidi.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

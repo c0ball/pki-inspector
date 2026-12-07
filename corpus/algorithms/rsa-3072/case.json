@@ -1,0 +1,96 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "RSA 3072 with PKCS#1 v1.5 and SHA-384: root, intermediate and leaf, a CSR, the leaf key in every format",
+  "inputs": [
+    "chain.pem",
+    "leaf.csr",
+    "key-pkcs8.pem",
+    "key-pkcs1.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "leaf.csr:pem[0]",
+        "type": "csr"
+      },
+      {
+        "ref": "key-pkcs8.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "key-pkcs1.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-pkcs8.pem"
+      },
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-pkcs1.pem"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "04455df3b29795aaef27b92237ef7f381af3412a9440da427856b8a05747ebc6",
+        "sha1": "90bd2c7ac8aaeb5b8065364a2d51caf0bf0af53c",
+        "serial": "02",
+        "subject": "CN=Algorithms RSA-3072 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "6074f68ef21a6284cd4f3a0155605c2445d1716e21edeb57eb00c4df5945cbb3",
+        "sha1": "f348509f16140cb6cf112d86d86dd9d3a3fd201c",
+        "serial": "01",
+        "subject": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "7362dde606577553e4aad69285cc4d921f07e30d43130d7da28c6aea691124b0",
+        "sha1": "8dc910048de73113286bbcc9b61070657ffff205",
+        "serial": "03",
+        "subject": "CN=rsa-3072.algorithms.example.test",
+        "issuer": "CN=Algorithms RSA-3072 Intermediate,O=PKI Inspector Tests",
+        "sans": [
+          "DNS:rsa-3072.algorithms.example.test"
+        ],
+        "notBefore": "2026-06-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

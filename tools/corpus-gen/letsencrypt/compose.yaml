@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Pebble (ACME test server of Let's Encrypt) and certbot for corpus/letsencrypt
+# (S-03-21). Nothing is published to the host; certbot reaches Pebble inside
+# the compose network. Pebble accepts every challenge (PEBBLE_VA_ALWAYS_VALID),
+# so no challenge test server is needed. Driven by src/letsencrypt.ts.
+services:
+  pebble:
+    # Pebble 2, revision 5caaab384f267491d407b1ecaf2286cb69078fc4 (2026-11-11)
+    image: ghcr.io/letsencrypt/pebble:latest@sha256:0c81f05db371f436c97fb894bd6d2ab8fc9c8e2ce40f8bef8a8e15941bcd75ef
+    platform: linux/amd64
+    command: -config test/config/pebble-config.json
+    environment:
+      PEBBLE_VA_ALWAYS_VALID: "1"
+      PEBBLE_VA_NOSLEEP: "1"
+  certbot:
+    # certbot 5.10.0 (2026-11-10)
+    image: certbot/certbot:latest@sha256:c5698da859429ccee0fcc299a8000368198222d1f9e789ab6e388b491e8ce06d
+    platform: linux/amd64
+    depends_on: [pebble]
+    profiles: [run]
+    volumes:
+      - ${CERTBOT_OUT:?set by src/letsencrypt.ts}:/etc/letsencrypt

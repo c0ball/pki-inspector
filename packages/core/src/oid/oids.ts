@@ -197,7 +197,7 @@ const entries: readonly (readonly [string, OidEntry])[] = [
   ],
   [
     "1.2.840.113549.1.9.1",
-    { name: "emailAddress", group: "attribute", short: "E" },
+    { name: "emailAddress", group: "attribute", short: "emailAddress" },
   ],
   [
     "0.9.2342.19200300.100.1.25",

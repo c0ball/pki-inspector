@@ -120,6 +120,8 @@ export function locationOf(
           });
     case "json":
       return location.path;
+    case "text-line":
+      return t("location.line", { line: location.line });
     case "json-pem-block":
       return t("location.block", {
         path: location.path,

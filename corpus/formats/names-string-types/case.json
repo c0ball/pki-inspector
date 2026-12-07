@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Subject with PrintableString, TeletexString, BMPString, UTF8String and IA5String values",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "fe6862b2cb95d56bf683c9ab30bd7d1c86dcdccf91cd080e4fb352d811ac767c",
+        "sha1": "a04d2b3208a7535800610bffe10d351a2d356f5c",
+        "serial": "30",
+        "subject": "CN=Grüße aus Köln,emailAddress=pki@example.test,DC=example,OU=Zürich €,O=Müller & Söhne,C=DE",
+        "issuer": "CN=Grüße aus Köln,emailAddress=pki@example.test,DC=example,OU=Zürich €,O=Müller & Söhne,C=DE",
+        "sans": [
+          "DNS:names-string-types.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

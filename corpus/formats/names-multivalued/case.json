@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Subject with a multi-valued RDN (CN + UID) and a comma inside a value",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "e3a1dfc9534c30f56e80cf1cead10666f2fe3726343b94799b864850615b1a2b",
+        "sha1": "a2b00dd22fd0ca1732a14a702f385d4e7fc401bb",
+        "serial": "30",
+        "subject": "UID=u-1001+CN=multi.example.test,O=Example\\, Inc.",
+        "issuer": "UID=u-1001+CN=multi.example.test,O=Example\\, Inc.",
+        "sans": [
+          "DNS:names-multivalued.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

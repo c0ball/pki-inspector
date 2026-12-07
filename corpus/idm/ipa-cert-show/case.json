@@ -1,0 +1,40 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Output of ipa cert-show: the certificate as one Base64 line behind Certificate:",
+  "inputs": [
+    "cert-show.txt"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/idm.ts",
+  "crossCheck": "format of ipa cert-show 13 (FreeIPA 4.12)",
+  "expect": {
+    "containers": [
+      "ipa"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "cert-show.txt:line[2]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "ff0cb6d361c9d726768e6963cceeb0593f2c3703c17832b7e1a80656522351d5",
+        "sha1": "e2c9db16458427cd041f98401910fbc23748175b",
+        "serial": "0D",
+        "subject": "CN=host1.ipa.example.test,O=IPA.EXAMPLE.TEST",
+        "issuer": "CN=Certificate Authority,O=IPA.EXAMPLE.TEST",
+        "sans": [
+          "DNS:host1.ipa.example.test"
+        ],
+        "notBefore": "2026-12-07T10:00:00Z",
+        "notAfter": "2028-12-07T10:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A certificate whose notBefore names month 13: valid DER, unreadable structure",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.UNREADABLE",
+        "ref": "leaf.pem:pem[0]"
+      }
+    ]
+  }
+}

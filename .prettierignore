@@ -9,3 +9,7 @@ corpus/keys/
 # Generated corpus cases: inputs must stay byte for byte as produced.
 corpus/formats/
 corpus/vault/
+corpus/algorithms/
+corpus/broken/
+corpus/idm/
+corpus/letsencrypt/
