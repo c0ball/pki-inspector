@@ -1,6 +1,6 @@
 # Befundkatalog (MVP)
 
-Stand: 07.12.2026 · umgesetzt bis Sprint 4, `MATCH.*` folgt in Sprint 6
+Stand: 07.12.2026 · umgesetzt bis Sprint 4, `MATCH.*` in Sprint 6 geplant
 
 Jeder Befund hat einen festen Code, einen festen Schweregrad und im Code-Katalog
 Texte auf Deutsch und Englisch: was gefunden wurde, warum das ein Problem ist,
@@ -137,7 +137,7 @@ U13). Die Oberfläche formatiert die Zeitpunkte in UTC.
 
 | Code | Schweregrad | Befund | Quelle |
 | --- | --- | --- | --- |
-| `MATCH.CSR_KEY_DIFFERS` | Fehler | Gegenübergestellte CSR und Zertifikat haben verschiedene Public Keys (nur falls Gegenüberstellung ohne gleichen Key möglich wird, siehe U5) | – |
+| `MATCH.CSR_KEY_DIFFERS` | Fehler | Gegenübergestellte CSR und Zertifikat haben verschiedene Public Keys: genau ein CSR und ein Leaf ohne Partner im Bestand, oder von Hand zugeordnet (U5, S-06-2) | RFC 2986, 4.1 |
 | `MATCH.SAN_MISSING` | Warnung | SAN aus dem CSR fehlt im Zertifikat | – |
 | `MATCH.SAN_ADDED` | Hinweis | Zertifikat enthält SANs, die nicht im CSR standen | – |
 | `MATCH.SUBJECT_CHANGED` | Hinweis | Die CA hat das Subject gegenüber dem CSR verändert | – |

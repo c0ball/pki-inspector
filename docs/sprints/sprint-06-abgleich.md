@@ -1,0 +1,163 @@
+# Sprint 06: Abgleich und MVP-Abnahme
+
+Stand: 07.12.2026 · Planung
+
+## Ziel
+
+Nach diesem Sprint lassen sich CSR, Zertifikat und Private Key abgleichen (U3,
+U7 der Anforderungen): gleicher Public Key, Subject, SANs und beantragte
+Erweiterungen, als Tabelle nach Mockup 07 und mit den sieben `MATCH.*`-Befunden.
+Das MVP ist abgenommen, auch mit echten Vault-Ausgaben des Projektinhabers, und
+erscheint als erstes versioniertes Image `0.1.0`.
+
+## Scope
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Abgleich CSR ↔ Zertifikat, Key ↔ Zertifikat und Key ↔ CSR; Zuordnung automatisch und von Hand (entscheidet U5) | allgemeine Diff-Ansicht (v1) |
+| Key-Abgleich strukturell über den Public Key, ohne Signatur-Probe (S-06-3) | Export von Keys (W5, v1) |
+| die sieben `MATCH.*`-Codes mit Texten DE/EN | Pfadvalidierung nach RFC 5280 (v1) |
+| Tabs „Details | Comparison“, Abgleichstabelle, breite Anordnung nach Mockup 07; „Compare with …“; Kasten „compared · key differs“ in der Chain | |
+| neue Korpusfälle für den Abgleich; Erwartungen der bestehenden Fälle nachgezogen; Nachweis „keine Key-Bytes“ | |
+| Abnahme mit echten Vault-Ausgaben in `corpus/local/` | |
+| englische README für Betrieb und Bedienung; Version `0.1.0`; Tag und Image nach Freigabe | |
+
+**Befunde:** `MATCH.CSR_KEY_DIFFERS`, `MATCH.SAN_MISSING`, `MATCH.SAN_ADDED`,
+`MATCH.SUBJECT_CHANGED`, `MATCH.EXTENSION_CHANGED`, `MATCH.KEY_UNMATCHED`,
+`MATCH.KEY_CHECK_UNAVAILABLE`. Danach sind alle 34 Codes des Katalogs
+umgesetzt.
+
+**Gestaltungsreferenz:** Mockup [07 CSR-Abgleich](../design/mockups/07-comparison-light.png)
+und der [Referenzbildschirm in 900 px](../design/mockups/reference-narrow-light.png)
+(„Matches the private key in …“); Bausteine `Tabs` und `Table`, Anordnung
+`wideDetails` aus dem Bausatz.
+
+## Vorab geprüft
+
+- **Architektur und Sprint-Schnitt** gelten. E9 sieht eine Signatur-Probe als
+  letzte Prüfung vor; seit S3 hat aber jeder importierbare Key einen Public Key
+  (aus der Struktur oder abgeleitet). Entschieden in S-06-3.
+- **Offene Punkte:** U5 ist fällig und wird hier entschieden (S-06-2). W5, W7,
+  W8, U2 und U11 sind vor v1 fällig.
+- **Datenmodell:** `Comparison` steht im Datenmodell und im Snapshot, die
+  Engine liefert eine leere Liste. `same-key`-Kanten baut der Kern seit S4,
+  die Chain zeigt sie seit S5 als Kasten.
+- **Befundkatalog:** zählt 34 Codes, davon 27 umgesetzt; es fehlen die
+  sieben `MATCH.*`-Codes.
+- **Korpus:** die CSR-Fälle aus V5 (CSR, Zertifikat und Key je RSA, EC,
+  Ed25519) und V8; verschlüsselte Keys in `formats/`. `corpus/local/` gibt es
+  auf dem Rechner des Projektinhabers noch nicht.
+- **Auslieferung:** Die CI veröffentlicht ein Image in `ghcr.io`, sobald ein
+  Tag `v*.*.*` gepusht wird (Tags `0.1.0`, `0.1`, `latest`). Ein Tag gibt es
+  noch nicht; alle `package.json` stehen auf `0.0.0`.
+- **README:** steht noch auf „sprint 1“.
+- **Abhängigkeiten:** keine neuen.
+
+## Entscheidungen
+
+| # | Entscheidung | Begründung |
+| --- | --- | --- |
+| S-06-1 | Scope wie oben in einem Sprint. Branch `sprint/06-abgleich`, Dokument `sprint-06-abgleich.md`, Entscheidungen `S-06-N`; Planungsdokument als erster Commit, Push und Draft-PR nach Freigabe | wie bisher |
+| S-06-2 | **Entscheidet U5:** Ein Abgleich entsteht (a) automatisch bei gleichem Public Key (CSR ↔ Zertifikat, Key ↔ Zertifikat, Key ↔ CSR); (b) automatisch auch bei verschiedenen Keys, wenn im Bestand genau ein CSR und genau ein Leaf ohne Partner liegen, dann mit `MATCH.CSR_KEY_DIFFERS`; (c) von Hand: Hat ein CSR keinen Partner, bietet sein Tab „Comparison“ „Compare with …“ mit den Leafs im Bestand an. Die Wahl geht als Nachricht an den Worker und gilt, bis eines der beiden Objekte entfernt wird | (b) macht den Code im Korpus prüfbar; (c) deckt den Fall „falscher CSR eingereicht“ ab; Befunde kommen weiter nur aus dem Kern |
+| S-06-3 | **Zu E9:** Key-Abgleich nur strukturell über den SHA-256 des SPKI; keine Signatur-Probe. Wo der Public Key fehlt (verschlüsselt, Kurve ohne Ableitung), gilt `MATCH.KEY_CHECK_UNAVAILABLE`. `method` entfällt im Datenmodell | wo der Public Key fehlt, kann WebCrypto den Key auch nicht importieren; die Probe brächte nichts |
+| S-06-4 | Verglichen werden die Erweiterungen, die der CSR beantragt (übernommen, verändert, fehlend); „ergänzt“ nur bei Key Usage, Extended Key Usage und Basic Constraints. SANs getrennt nach Typ und Wert, DNS ohne Groß- und Kleinschreibung, IPs in Normalform. Subject über die Vergleichsform aus S-04-3 | CAs fügen AKI, SKI, AIA, CRL-Verteilpunkte, SCTs und Policies immer hinzu; das wäre Rauschen |
+| S-06-5 | Tabs „Details | Comparison“ bei CSRs, Zertifikaten und Keys mit Abgleich. Ist „Comparison“ aktiv, nutzt die Arbeitsfläche die breite Anordnung aus Mockup 07. Der Key zeigt in seinen Details „Matches <Zertifikat> in <Eingabe>“ | Mockup 07 und Referenzbildschirm |
+| S-06-6 | Tabelle mit Feld, CSR, Zertifikat, Ergebnis: Public key („Same key“, „Key differs“); Subject („Same“ oder „OU removed by the CA“, „O added“ …); SAN (Listen, je fehlendem Namen „… missing“, ergänzte „… added“); je beantragte Erweiterung eine Zeile; ergänzte Key Usage, Extended Key Usage, Basic Constraints mit „added“. Die CSR-Signatur bleibt Abzeichen in den Details | Mockup 07 |
+| S-06-7 | Mehrere Partner: ein Umschalter oben im Tab wählt das Paar. Ein Key zeigt eine Liste der Objekte mit gleichem Key, je mit Link. Hat ein Zertifikat oder CSR einen passenden Key, steht über der Tabelle „Private key: matches the key in <Eingabe>“ | eine Tabelle zeigt immer genau ein Paar |
+| S-06-8 | Bezug der Befunde: Kante CSR → Zertifikat; beim Key der Key. `MATCH.SAN_MISSING` je fehlendem Namen (`type`, `value`); `MATCH.SAN_ADDED` je Paar (`names`); `MATCH.SUBJECT_CHANGED` je Paar (`removed`, `added`); `MATCH.EXTENSION_CHANGED` je Erweiterung (`oid`, `status`); `MATCH.CSR_KEY_DIFFERS` je Paar; `MATCH.KEY_UNMATCHED` und `MATCH.KEY_CHECK_UNAVAILABLE` (`reason`: `encrypted`, `no-public-key`) je Key. Schweregrade wie im Befundkatalog | ein fehlender SAN ist je Name ein Problem; Vault ergänzt fast immer den CN als SAN, das soll nicht n-mal erscheinen |
+| S-06-9 | Chain: Ein Paar mit verschiedenen Keys (S-06-2 b, c) bekommt am Zertifikat einen roten Kasten „compared · key differs“ mit dem CSR; gleicher Key bleibt der Kasten „same key“ aus S5. Keine weiteren Kanten | erfüllt „Abgleichskanten im Graph“ im Rückgrat (E19) |
+| S-06-10 | Neue Fälle in `tools/corpus-gen/src/analysis.ts` mit OpenSSL-Gegenprobe: `broken/csr-mismatch` (Mockup 07: SAN fehlt, OU entfernt, Client Auth ergänzt; mit Key), `broken/csr-key-differs` (genau ein CSR, genau ein Leaf, verschiedene Keys), `broken/key-unmatched` (Key ohne Zertifikat neben einer Chain). Bestehende Fälle bekommen die neuen Befunde; jeder wird einzeln auf Plausibilität geprüft | Katalog-Abdeckung für alle 34 Codes |
+| S-06-11 | Nachweis „keine Key-Bytes“: Kerntest über jeden Korpusfall mit Private Key (der serialisierte Snapshot enthält weder die geheimen Werte in Hex, Base64 oder PEM noch das DER des Keys); E2E-Test, dass der DOM nach dem Laden aller Key-Fälle diese Zeichenfolgen nicht enthält. Einen Export gibt es im MVP nicht | MVP-Abnahme |
+| S-06-12 | Tab beim Wählen: „Comparison“ bei einem CSR mit Abgleich, sonst „Details“; der Tab bleibt stehen, solange Objekte derselben Art gewählt werden | beim CSR geht es um den Abgleich (Mockup 07) |
+| S-06-13 | Abnahme mit echten Vault-Ausgaben: Der Projektinhaber legt sie vor der Endabnahme in `corpus/local/` ab (von Git ignoriert). Der lokale Korpus-Test prüft die Mindesterwartung (lesbar, jedes Zertifikat auf einem Pfad); berichtet werden nur Ergebnisse (Zahl der Dateien, Befundcodes, Abweichungen), keine Inhalte. Abweichungen werden vor dem Sprintende behoben | U6; echte Daten bleiben auf dem Rechner |
+| S-06-14 | Version `0.1.0` in allen `package.json` und im „Über“-Dialog. Den Tag `v0.1.0` auf `main` setzt Claude erst nach der Endabnahme und einer ausdrücklichen Freigabe, weil er das Image veröffentlicht. Die README nennt `:0.1.0` | „v1“ und „v2“ sind Phasen der Roadmap; `1.0.0` würde verwechselt |
+| S-06-15 | README (englisch) für Betreiber und Nutzer: was die App kann; Datenschutz und Sicherheit (nichts verlässt den Browser, CSP, Keys bleiben im Worker); Betrieb (`docker run --read-only`, TLS davor, Image-Tags, Security-Header, andere Webserver, Updates); Bedienung (Eingabe, Auswahl, Tastatur, Prüfzeitpunkt); Grenzen des MVP; Entwicklung. Ohne Abschnitt „Status“ | Abnahme „Betrieb im README beschrieben“ |
+| S-06-16 | Keine Zwischenabnahme; neue Zustände („Compare with …“, „Key differs“) als Screenshots im PR | Mockup 07 gibt die Tabelle vor |
+| S-06-17 | Reihenfolge: Planungsdokument mit U5, E9, Datenmodell und Befundkatalog; Kern (Abgleiche, Regeln, Texte, Nachricht für die Zuordnung von Hand); Korpus und Key-Byte-Test; Oberfläche; Tests (Komponenten, E2E in drei Browsern, Baselines, axe); README und Version; Doku; lokaler Test mit echten Ausgaben; Endabnahme; Tag nach Freigabe | |
+
+### Parameter der Befunde
+
+| Code | Bezug | Parameter |
+| --- | --- | --- |
+| `MATCH.CSR_KEY_DIFFERS` | Kante CSR → Zertifikat | `csrKey`, `certificateKey` (Algorithmus und Größe) |
+| `MATCH.SAN_MISSING` | Kante CSR → Zertifikat | `type`, `value` |
+| `MATCH.SAN_ADDED` | Kante CSR → Zertifikat | `names`: `type:value`, durch Komma getrennt |
+| `MATCH.SUBJECT_CHANGED` | Kante CSR → Zertifikat | `removed`, `added`: Attribute als `OU=…`, durch Komma getrennt |
+| `MATCH.EXTENSION_CHANGED` | Kante CSR → Zertifikat | `oid`, `status` (`changed`, `missing`, `added`) |
+| `MATCH.KEY_UNMATCHED` | Key | – |
+| `MATCH.KEY_CHECK_UNAVAILABLE` | Key | `reason` (`encrypted`, `no-public-key`) |
+
+## Aufgaben
+
+1. **Planungsdokument** als erster Commit; U5 entschieden, E9-Nachtrag,
+   `Comparison` im Datenmodell, Befundkatalog, Statustabelle.
+2. **Kern:** Abgleiche nach S-06-2 bis S-06-4; Regeln und die sieben Codes
+   (S-06-8) mit Texten DE/EN; Worker-Nachricht für die Zuordnung von Hand.
+3. **Korpus:** neue Fälle (S-06-10); Erwartungen der bestehenden Fälle;
+   Key-Byte-Test (S-06-11); Katalog-Abdeckung für alle 34 Codes.
+4. **Oberfläche:** Tabs, Tabelle, breite Anordnung (S-06-5 bis S-06-7,
+   S-06-12); „Compare with …“; Kasten in der Chain (S-06-9); Texte DE/EN.
+5. **Tests der Oberfläche:** Komponententests, E2E in drei Browsern,
+   Screenshot-Baselines, axe.
+6. **README und Version** (S-06-14, S-06-15).
+7. **Doku** nach der Tabelle „Doku-Update-Pflicht“.
+8. **Lokaler Test** mit echten Ausgaben (S-06-13).
+9. **Abnahme** durch den Projektinhaber; „Ergebnis“ in diesem Dokument;
+   Tag `v0.1.0` nach Freigabe.
+
+## Tests und Korpus
+
+- **Unit (Node):** SAN-Vergleich (Groß- und Kleinschreibung, IPv4 und IPv6,
+  Reihenfolge), Subject-Vergleich mit Vergleichsform, Erweiterungen
+  (beantragt, verändert, fehlend, ergänzt nur KU/EKU/BC), Zuordnungsregeln
+  (gleicher Key, genau ein Paar, von Hand, mehrere Partner), Keys ohne Public
+  Key.
+- **Korpus:** neue Fälle; alle bestehenden Fälle mit ihren neuen Befunden;
+  Katalog-Abdeckung für alle 34 Codes; Key-Byte-Test über alle Fälle mit Key.
+- **Komponenten (Browser-Modus):** Tabs und Standard-Tab, Tabelle mit allen
+  Zeilenarten, Umschalter bei mehreren Partnern, Liste beim Key, „Compare
+  with …“, Kasten in der Chain.
+- **E2E (drei Browser):** V5-Abgleich (CSR, Zertifikat, Key); Zuordnung von
+  Hand mit `MATCH.CSR_KEY_DIFFERS`; DOM ohne Key-Bytes; keine CSP-Verstöße,
+  keine Anfragen; axe in hell und dunkel.
+- **Screenshot-Tests hell und dunkel:** Abgleichstabelle (Fall aus Mockup 07),
+  „Compare with …“, „Key differs“.
+- **Lokal:** `corpus/local/` mit der Mindesterwartung (S-06-13).
+
+## Im Sprint zu prüfen
+
+| Prüfung | Ausweg, falls nein |
+| --- | --- |
+| Ergänzt Vault 2.2.2 bei `sign` den CN als SAN, sodass die V5-Fälle `MATCH.SAN_ADDED` bekommen? | Erwartung nach dem tatsächlichen Verhalten; in 3.2 des Testkorpus festhalten |
+| Passt die Tabelle mit vier Spalten in die breite Anordnung bei 1440 px, auch mit langen SAN-Listen? | Spalten untereinander unter 1200 px oder Umbruch je Wert |
+| Hat jeder Key aus dem Korpus, außer verschlüsselten und Brainpool/Ed448 ohne Public Key, einen SPKI-Hash? | `MATCH.KEY_CHECK_UNAVAILABLE` mit `no-public-key` für die übrigen |
+
+## Doku-Update-Pflicht
+
+| Datei | Änderung | Wann |
+| --- | --- | --- |
+| `docs/sprints/README.md` | Stand von S6 | jetzt und nach der Umsetzung |
+| `docs/architektur/offene-punkte.md` | U5 entschieden | mit diesem Planungsdokument |
+| `docs/architektur/README.md` | E9 nachgetragen (keine Probe) | mit diesem Planungsdokument |
+| `docs/architektur/datenmodell.md` | `Comparison` ohne `method`, mit Herkunft der Zuordnung | mit diesem Planungsdokument |
+| `docs/architektur/befundkatalog.md` | `MATCH.CSR_KEY_DIFFERS` nach U5; Parameter der `MATCH.*`-Codes | jetzt und Umsetzung |
+| `docs/architektur/README.md` | Abgleich (2.3, 2.4) nach dem Stand der Umsetzung; Größenbericht | Umsetzung |
+| `docs/architektur/testkorpus.md` | neue Fälle, Key-Byte-Test, Beobachtung zu Vault `sign` | Umsetzung |
+| `docs/design/README.md` | Stand von Mockup 07; „Compare with …“; Kasten „key differs“ | Umsetzung |
+| `README.md`, `corpus/README.md` | Betrieb und Bedienung; neue Fälle (englisch) | Umsetzung |
+| dieses Dokument | Abschnitt „Ergebnis“ | nach der Umsetzung |
+
+## Abnahme (zugleich MVP-Abnahme)
+
+- [ ] Alle Korpusfälle grün, Katalog-Abdeckung für alle 34 Codes.
+- [ ] V1–V9 und die Ausgaben in `corpus/local/` werden korrekt als Chain angezeigt.
+- [ ] Kein Snapshot und keine Ansicht enthält Bytes eines Private Keys (Kern- und E2E-Test).
+- [ ] Der Abgleich aus Mockup 07 zeigt Tabelle und Befunde; die Zuordnung von Hand meldet `MATCH.CSR_KEY_DIFFERS`.
+- [ ] `perf/` weiterhin unter 1 s; Größenbericht dokumentiert.
+- [ ] E2E in drei Browsern, axe ohne Verstöße, keine CSP-Verstöße, keine Anfragen.
+- [ ] Betrieb und Bedienung im README beschrieben; Version `0.1.0`.
+- [ ] Endabnahme durch den Projektinhaber; danach Image `0.1.0` in `ghcr.io`.
+
+## Ergebnis
+
+Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Versionen wandert.
