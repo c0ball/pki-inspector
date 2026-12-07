@@ -8,7 +8,7 @@ Stand: 07.12.2026
 | --- | --- | --- | --- |
 | 1. Gesamtarchitektur planen und abstimmen | abgestimmte Architektur, offene Punkte entschieden | [`../architektur/`](../architektur/README.md) | abgestimmt am 07.12.2026 |
 | 2. Plan in Sprints schneiden, Scope je Sprint festhalten | Sprint-Schnitt mit Ziel, Scope und Abnahme je Sprint | [`sprint-schnitt.md`](sprint-schnitt.md) | geschrieben am 07.12.2026 |
-| 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | S1 und S1b geplant und umgesetzt; S2 steht aus |
+| 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | S1 und S1b geplant und umgesetzt; S2 geplant und abgestimmt |
 | 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | S1 und S1b umgesetzt |
 
 Regeln:
@@ -31,7 +31,7 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 | --- | --- | --- | --- |
 | S1 | Fundament | [sprint-01-fundament.md](sprint-01-fundament.md) | abgeschlossen |
 | S1b | Gestaltung | [sprint-01b-gestaltung.md](sprint-01b-gestaltung.md) | abgeschlossen |
-| S2 | Eingabe und Erkennung | – | Planung steht aus (nächster Schritt) |
+| S2 | Eingabe und Erkennung | [sprint-02-eingabe.md](sprint-02-eingabe.md) | abgestimmt am 07.12.2026, Umsetzung läuft (nächster Schritt) |
 | S3 | Parser und Detailansicht | – | – |
 | S4 | Analyse-Engine | – | – |
 | S5 | Chain-Graph | – | – |
