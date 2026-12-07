@@ -11,11 +11,13 @@ corpus/
 ├── case.schema.json   JSON Schema for case.json
 ├── keys/              fixed test keys, reused by every generator
 ├── smoke/             minimal cases that exercise the runner itself
+├── formats/           encodings, repairs and containers (generated)
+├── vault/             unmodified outputs of a Vault 2.2.2 dev server (generated)
 └── local/             your own real-world samples (git-ignored, never committed)
 ```
 
-Further folders (`formats/`, `vault/`, `algorithms/`, `broken/`, …) arrive with
-the sprints that need them; see `docs/architektur/testkorpus.md` (German).
+Further folders (`algorithms/`, `broken/`, …) arrive with the sprints that need
+them; see `docs/architektur/testkorpus.md` (German).
 
 ## A case
 
@@ -38,8 +40,41 @@ A case is a folder with its input files and a `case.json`:
 ```
 
 - `findings` is the **complete** expected set; any extra finding fails the case.
+- `fragments` is the complete list of expected fragments with `type`, Vault
+  `role` and `repairs`. `ref` names the location: `chain.pem:pem[1]` (second
+  PEM block), `response.json:data.ca_chain[0]` (JSON path),
+  `response.json:data.certificate#1` (second block inside a JSON string),
+  `chain.p7b/p7[0]` (first certificate inside a PKCS#7), `leaf.der` (whole
+  file).
 - Expectations use codes and counts, never translated texts.
 - Every case names its validation time, so results do not change over time.
+
+## Generating cases
+
+Generated cases are committed; CI never regenerates them, because ECDSA
+signatures and Vault serials differ on every run. Each run rewrites the inputs
+and the `case.json` of every case it owns.
+
+```sh
+pnpm --filter @pki-inspector/corpus-gen formats   # corpus/formats from corpus/keys
+pnpm --filter @pki-inspector/corpus-gen vault     # corpus/vault, needs Docker
+```
+
+`vault` starts `hashicorp/vault:2.2.2` (pinned by digest in
+`tools/corpus-gen/vault/compose.yaml`) on `127.0.0.1:8200` with the root token
+`root`, sets up a root mount `pki` and an intermediate mount `pki_int` with
+roles for RSA, EC and Ed25519, and records V1 to V8 through the CLI and the API.
+V9 is copied out of the web UI of the same server with Playwright, using the
+UI's copy buttons. The server keeps running for a look around; stop it with
+`docker compose -f tools/corpus-gen/vault/compose.yaml down`.
+
+If a Vault UI change breaks V9, copy it by hand: start the server with
+`docker compose -f tools/corpus-gen/vault/compose.yaml up -d`, sign in to
+`http://127.0.0.1:8200/ui` with the token `root`, open `pki_int`, then
+Certificates, pick a certificate and press Copy; save the clipboard as
+`corpus/vault/v9-web-ui/certificate.pem`. Under Issuers, open the default issuer
+and copy its CA chain into `ca_chain.pem`. Paste with an editor that keeps the
+text unchanged.
 
 ## Test keys
 

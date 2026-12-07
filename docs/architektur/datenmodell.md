@@ -23,7 +23,7 @@ der Snapshot ohne Umwandlung aus dem Worker kommt.
 ```ts
 interface RawInput {                // nur im Worker
   id: InputId;
-  name: string;                     // Dateiname oder „Einfügen 2“
+  name: string;                     // Dateiname oder „Eingefügter Text 2“
   kind: 'file' | 'paste';
   bytes: Uint8Array;
 }
@@ -42,8 +42,8 @@ interface Fragment {
   inputId: InputId;
   location: Location;
   encoding: 'pem' | 'der' | 'base64';
-  detectedType: ObjectKind | 'pkcs7' | 'pkcs12' | 'crl' | 'unknown';
-  repairs: Repair[];                // z. B. { kind: 'crlf' }, { kind: 'json-escapes' }
+  detectedType: ObjectKind | 'pkcs7' | 'pkcs12' | 'crl' | 'public-key' | 'unknown';
+  repairs: Repair[];                // nur Eingriffe in den Block, siehe unten
   sequence?: { id: SequenceId; index: number };   // Position in einem Bundle
   result:
     | { ok: true; objectId: ObjectId }
@@ -56,9 +56,29 @@ type Location =
   | { kind: 'pem-block'; index: number; lineStart: number; lineEnd: number; label: string;
       vaultRole?: VaultRole }                                     // auch Vault-Tabellenausgabe
   | { kind: 'json'; path: string; vaultRole?: VaultRole }        // 'data.ca_chain[1]'
-  | { kind: 'json-pem-block'; path: string; index: number; label: string }    // pem_bundle
+  | { kind: 'json-pem-block'; path: string; index: number; label: string;
+      vaultRole?: VaultRole }                                     // pem_bundle, ca_chain als String
   | { kind: 'pkcs7-entry'; parent: FragmentId; index: number };   // Zertifikat in PKCS#7
+
+type VaultRole = 'certificate' | 'issuing_ca' | 'ca_chain' | 'private_key' | 'csr';
+
+interface Repair {                  // S-02-9
+  kind: 'escaped-newlines' | 'missing-line-breaks' | 'whitespace' | 'line-length' | 'padding';
+}
+
+type ReasonCode =                   // Grund, warum ein Fragment kein Objekt wurde
+  | 'binary-unknown' | 'pem-label-unknown' | 'openssh-key'     // INPUT.UNRECOGNIZED
+  | 'json-without-pki' | 'text-without-pki' | 'der-unknown'
+  | 'base64-invalid' | 'pem-end-missing'                        // INPUT.UNREADABLE
+  | 'der-truncated' | 'der-invalid'
+  | 'not-yet-supported' | 'encrypted' | 'limit-exceeded';
 ```
+
+- **Reparaturen:** nur Eingriffe in den Block selbst. CRLF, Text um die Blöcke
+  und das Listenformat der Vault-CLI sind keine Reparatur; die Fundstelle hält
+  sie fest. Ein Fragment kann mehrere Reparaturen tragen.
+- **Gründe:** Die Codes von `INPUT.UNRECOGNIZED` und `INPUT.UNREADABLE` stehen
+  auch als Parameter `reason` im Befund (siehe [Befundkatalog](befundkatalog.md#parameter)).
 
 - **Sequenz:** die geordnete Reihe von Fragmenten aus einem Behälter, also einer
   PEM-Datei, einem `ca_chain`-Array oder einem `pem_bundle`-Feld. Nur innerhalb
@@ -75,6 +95,12 @@ type Location =
 
 ```ts
 type PkiObject = CertificateObject | CsrObject | PrivateKeyObject;   // v2: CrlObject
+type InventoryObject = PkiObject | UnparsedObject;
+
+interface UnparsedObject extends ObjectBase {   // nur bis Sprint 3
+  kind: 'certificate' | 'csr';
+  parsed: false;                    // erkannt und per SHA-256 identifiziert, Felder noch nicht gelesen
+}
 
 interface ObjectBase {
   id: ObjectId;                     // siehe 2.5
@@ -187,9 +213,11 @@ interface ExtensionInfo {
 
 - **Zertifikate und CSRs:** `id` = SHA-256 des DER. Dasselbe Zertifikat aus drei
   Quellen ist ein Objekt mit drei Fundstellen.
-- **Private Keys:** `id` = `key:` + Fingerprint des Public Keys, wenn ablesbar,
-  sonst eine Zufalls-ID. Es gibt keinen Hash über die geheimen Bytes. Derselbe Key
-  als PKCS#1 und als PKCS#8 wird so ein Objekt.
+- **Private Keys:** `id` = `key:` + SHA-256 des SPKI, wenn der Public Key offen
+  in der Struktur liegt (RSA immer, SEC1 und PKCS#8-EC meist, Ed25519 in PKCS#8
+  v2). Sonst `key:<InputId>-<n>`, die laufende Nummer des Keys in seiner Eingabe;
+  Sprint 3 leitet den Public Key dann ab (E9). Es gibt keinen Hash über die
+  geheimen Bytes. Derselbe Key als PKCS#1 und als PKCS#8 wird so ein Objekt.
 - **Platzhalter:** `missing:` + AKI oder Hash des Issuer-Namens, damit zwei
   Zertifikate mit demselben fehlenden Aussteller auf denselben Platzhalter zeigen.
 
@@ -317,7 +345,7 @@ interface Snapshot {
   validationTime: string;                    // Prüfzeitpunkt, ISO 8601
   inputs: InputInfo[];
   fragments: Fragment[];
-  objects: PkiObject[];                      // Private Keys ohne geheime Bytes
+  objects: InventoryObject[];                // Private Keys ohne geheime Bytes; bis S3 auch ungelesene
   graph: Graph;
   comparisons: Comparison[];
   findings: Finding[];
