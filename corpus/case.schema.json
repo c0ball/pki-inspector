@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/c0ball/pki-inspector/blob/main/corpus/case.schema.json",
+  "title": "PKI Inspector corpus case",
+  "description": "One test case of the corpus: input files next to this file and the complete expected analysis result.",
+  "type": "object",
+  "required": ["description", "inputs", "validationTime", "expect"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "description": {
+      "description": "What the case covers, in English.",
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "description": "Input files relative to the case directory, in the order they are added.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "validationTime": {
+      "description": "Point in time the analysis refers to (UTC).",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "generator": {
+      "description": "Script that produced the inputs, relative to the repository root.",
+      "type": "string"
+    },
+    "crossCheck": {
+      "description": "What an independent tool (e.g. openssl verify) reports for the inputs.",
+      "type": "string"
+    },
+    "aliases": {
+      "description": "Readable names for objects, mapped to their SHA-256 fingerprint.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "expect": {
+      "type": "object",
+      "required": ["findings"],
+      "additionalProperties": false,
+      "properties": {
+        "containers": {
+          "description": "Detected container of every input, sorted.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "pem",
+              "der",
+              "base64",
+              "json",
+              "vault-json",
+              "vault-table",
+              "pkcs7",
+              "unknown"
+            ]
+          }
+        },
+        "objects": {
+          "description": "Number of objects per kind after deduplication.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "certificate": { "type": "integer", "minimum": 0 },
+            "csr": { "type": "integer", "minimum": 0 },
+            "privateKey": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "paths": {
+          "description": "Chain paths from leaf to top, as aliases.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1
+          }
+        },
+        "findings": {
+          "description": "The complete set of expected findings. Any extra finding fails the case.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code"],
+            "additionalProperties": false,
+            "properties": {
+              "code": { "type": "string", "pattern": "^[A-Z]+\\.[A-Z0-9_]+$" },
+              "ref": {
+                "description": "Input file name or object alias the finding refers to.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
