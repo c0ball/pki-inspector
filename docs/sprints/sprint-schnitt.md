@@ -144,7 +144,7 @@ verständlich gezeigt (U1).
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
 | zweistufiges Parsen: ASN.1 mit Byte-Positionen, dann Typ (E3) | Signaturen und Beziehungen (S4) |
-| Zertifikate und CSRs mit `@peculiar/x509`; Namen mit String-Typen; Erweiterungen typisiert | ASN.1-Ansicht (v1) |
+| Zertifikate und CSRs mit eigenem Parser (S-03-2, statt `@peculiar/x509`); Namen mit String-Typen; Erweiterungen typisiert | ASN.1-Ansicht (v1) |
 | Keys: PKCS#1 und SEC1 nach PKCS#8, nicht extrahierbarer Import, Public Key ablesen (`publicKeySource`) | |
 | OID-Verzeichnis mit Namen und Erklärungen DE/EN für die Erweiterungen und Algorithmen des MVP | |
 | Fingerprints (SHA-1, SHA-256), Seriennummer hex und dezimal | |
