@@ -10,6 +10,7 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+.vitest/
 *.tsbuildinfo
 
 # Own real-world inputs for local acceptance tests; never commit them
