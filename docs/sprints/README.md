@@ -29,7 +29,7 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 
 | Sprint | Thema | Planungsdokument | Stand |
 | --- | --- | --- | --- |
-| S1 | Fundament | [sprint-01-fundament.md](sprint-01-fundament.md) | umgesetzt, PR #1 zur Abnahme |
+| S1 | Fundament | [sprint-01-fundament.md](sprint-01-fundament.md) | abgeschlossen |
 | S2 | Eingabe und Erkennung | – | – |
 | S3 | Parser und Detailansicht | – | – |
 | S4 | Analyse-Engine | – | – |

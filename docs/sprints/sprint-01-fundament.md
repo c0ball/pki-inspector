@@ -1,6 +1,6 @@
 # Sprint 01: Fundament
 
-Stand: 07.12.2026 · umgesetzt, PR #1 zur Abnahme
+Stand: 07.12.2026 · abgeschlossen
 
 ## Ziel
 
@@ -184,9 +184,9 @@ Stand 07.12.2026; beim Anlegen erneut geprüft und exakt gepinnt.
 - [x] Korpus-Runner mit Schema-Prüfung und Smoke-Fall grün; Test zur Katalog-Abdeckung läuft.
 - [x] ESLint verhindert Imports von Web in den Kern, fehlende SPDX-Köpfe und `dangerouslySetInnerHTML`; `pnpm lint:probe` belegt es in der CI.
 - [x] CI auf dem PR grün.
-- [ ] Nach dem Merge: Image öffentlich in `ghcr.io` mit `:main` und `:sha-<kurz>`, mit SBOM und Provenance.
+- [x] Nach dem Merge: Image öffentlich in `ghcr.io` mit `:main` und `:sha-<kurz>`, für amd64 und arm64, mit SBOM und Provenance; anonym abrufbar.
 - [x] Ruleset für `main`, Secret Scanning mit Push Protection, Dependabot-Alerts und Private Vulnerability Reporting sind aktiv.
-- [ ] Nach dem Merge: CodeQL-Standardeinrichtung (GitHub lehnt sie ab, solange `main` keinen Code enthält).
+- [x] Nach dem Merge: CodeQL-Standardeinrichtung für JavaScript/TypeScript und Actions.
 
 ## Ergebnis
 
@@ -200,7 +200,7 @@ E2E in drei Browsern gegen den schreibgeschützten Container.
 | --- | --- |
 | `rollup-plugin-license` mit Vite 8 | läuft, erfasst aber nur ein Bundle. Ein Sammler führt Haupt- und Worker-Bundle zu einer `THIRD-PARTY-NOTICES.txt` zusammen; eine Lizenz außerhalb der erlaubten Liste bricht den Build ab |
 | `paths-ignore` und Push Protection | ohne Befund: Secret Scanning meldet 0 Alerts, und generische Private Keys gehören zu den „non-provider patterns“, die nicht aktiv sind. Neu prüfen, falls diese Muster eingeschaltet werden |
-| `ghcr.io`-Paket öffentlich | offen bis nach dem Merge, weil erst dann `publish` läuft |
+| `ghcr.io`-Paket öffentlich | ja, ohne Klick: Das von `publish` veröffentlichte Paket übernimmt die Sichtbarkeit des öffentlichen Repositorys |
 | R1 | siehe unten |
 | `@axe-core/playwright` 4.14 mit Playwright 1.65 | verträglich |
 
@@ -240,8 +240,11 @@ Fehlschlag fest.
   102,4 KiB).
 - Abdeckung `packages/core`: 87,9 % der Zeilen (nur berichtet).
 
-### Offen nach dem Merge
+### Nach dem Merge erledigt
 
-1. Lauf von `publish` prüfen: Tags `:main` und `:sha-<kurz>`, SBOM, Provenance,
-   Paket öffentlich.
-2. CodeQL-Standardeinrichtung einschalten.
+1. `publish` hat `ghcr.io/c0ball/pki-inspector` mit `:main` und `:sha-794fc4c`
+   veröffentlicht (amd64, arm64, SBOM- und Provenance-Attestierung).
+2. CodeQL-Standardeinrichtung eingeschaltet.
+3. Dependabot schlug als Erstes nginx 1.31.7 (Mainline) vor. Die Konfiguration
+   bleibt jetzt bei Patch-Updates der stabilen Linie 1.30.x und schlägt für das
+   Node-Image keine neue Hauptversion vor; beides wird bewusst von Hand gehoben.

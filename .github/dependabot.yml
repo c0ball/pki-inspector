@@ -19,6 +19,14 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      # Stay on the stable nginx line (even minor versions); moving to the next
+      # stable line is a deliberate, manual change.
+      - dependency-name: nginxinc/nginx-unprivileged
+        update-types: [version-update:semver-minor, version-update:semver-major]
+      # Node: only LTS lines; a new major version is chosen by hand.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
