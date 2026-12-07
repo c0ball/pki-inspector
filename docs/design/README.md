@@ -155,7 +155,7 @@ Galerie in allen Zuständen zu sehen.
 | SegmentedControl | `SegmentedControl.tsx` | eine Wahl aus wenigen (Sprache, Theme, Filter), optional mit Zähler |
 | Tabs | `Tabs.tsx` | Ansichten desselben Objekts (Details, Abgleich) |
 | Tooltip, IconButton | `Tooltip.tsx`, `IconButton.tsx` | Symbol-Schaltfläche, deren Name zugleich Tooltip ist |
-| Dialog | `Dialog.tsx` | modal, dimmt das Fenster, Escape schließt |
+| Dialog | `Dialog.tsx` | modal, dimmt das Fenster, Escape schließt; mit `primary` wird Schließen zu „Abbrechen“ und die Hauptaktion steht am Ende |
 | Notice | `Notice.tsx` | Hinweis an der Eingabe oder über der Arbeitsfläche |
 | Loading | `Loading.tsx` | Ladezustand mit Verzögerung |
 | ObjectList | `ObjectList.tsx` | Bestand mit Einfachauswahl, Pfeiltasten bewegen die Auswahl |
@@ -166,12 +166,15 @@ Galerie in allen Zuständen zu sehen.
 | UnsafeText | `values/UnsafeText.tsx` | jeder fremde Text |
 | CopyButton | `values/CopyButton.tsx` | Kopieren mit Bestätigung, auch für Screenreader |
 
-Das Rückgrat der Chain und die Detailansicht gibt es bisher nur als
-Mockup-Bausatz in [`apps/web/design/kit/`](../../apps/web/design/kit/); S3 bis
-S5 übernehmen sie von dort in `src/features/`. Eingabe, Eingabekarte und eine
-einfache Befundliste stehen seit S2 in `src/features/input`,
-`src/features/inventory` und `src/features/findings`. `RoleIcon` kennt seit S2
-die Rolle `certificate` für Zertifikate, deren Rolle noch nicht bestimmt ist.
+Das Rückgrat der Chain gibt es bisher nur als Mockup-Bausatz in
+[`apps/web/design/kit/`](../../apps/web/design/kit/); S5 übernimmt es von dort.
+Eingabe, Eingabekarte und eine einfache Befundliste stehen seit S2 in
+`src/features/input`, `src/features/inventory` und `src/features/findings`; seit
+S3 die Detailansichten in `src/features/details` und Bestand und Prüfzeitpunkt in
+`src/features/inventory`. `RoleIcon` kennt seit S2 die Rolle `certificate` für
+Zertifikate, deren Rolle noch nicht bestimmt ist. Die App gibt React Aria ihre
+Sprache über `I18nProvider` weiter (de-DE, en-GB), damit Kalender und Zeitfelder
+die Sprache und den Wochenbeginn der Oberfläche haben.
 
 ## Mockups
 
@@ -215,6 +218,26 @@ S3 (S-02-21); S2 zeigt davon die Eingabe:
 
 Die Screenshot-Tests halten das gefüllte Inventar dieses Stands fest
 (`app-inventory-*.png`).
+
+### Stand nach Sprint 3
+
+Mockup 03, 04, 10 und 11 sind umgesetzt bis auf Signatur-Abzeichen, Rollen und
+Chain (S4, S5). Abweichungen:
+
+| Teil | Mockup | Stand S3 |
+| --- | --- | --- |
+| Kopf des Bestands | Textlink „Add input“ | Symbol-Schaltflächen „Add files“ und „Clear all“ wie in S2 |
+| Eingabezeilen | Name und Zahl der Teile | dazu Key-Symbol und Entfernen; aufklappbar zur Eingabekarte. Eine einzelne neue Eingabe öffnet sich einmal (Mockup 02), mehrere bleiben zu, damit die Objektliste sichtbar bleibt |
+| Objektliste | Rolle und Laufzeit | vorläufige Typangabe (Zertifikat, CA-Zertifikat, selbstsignierte CA) bis S4 Rollen kennt; Keys mit Format und Import |
+| Einfügefeld | – | unten im Bestand, unter dem Prüfzeitpunkt |
+| Prüfzeitpunkt | nur die Schaltfläche | Dialog mit Kalender und Uhrzeitfeld (UTC) im Dialog selbst, ohne Popover; „Jetzt“ und „Abbrechen“ |
+| Details: Kennungen | 16 Bytes je Zeile | 11 Bytes je Zeile für SHA-256, weil die Detailspalte der Arbeitsfläche schmaler ist als in den Mockups |
+| Details: Hex | Großbuchstaben | der Kern liefert Kleinbuchstaben, die Ansicht schreibt sie groß |
+| Erweiterungen | Name, OID, Werte | dazu die Erklärung aus dem OID-Verzeichnis; nicht ausgewertete Erweiterungen mit Rohwert |
+| Befunde | Bezug wählt das Objekt | Aufklappen eines Befunds wählt sein Objekt; Befunde zum gewählten Objekt tragen den Balken links |
+
+Screenshot-Tests: `app-details-certificate|csr|key-*.png` und
+`app-check-time-*.png`, alle zum festen Prüfzeitpunkt 15.06.2027, 10:00 UTC.
 
 ## Galerie und Screenshot-Tests
 

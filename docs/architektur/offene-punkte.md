@@ -30,6 +30,7 @@ sinnvollen Zeitpunkt.
 | U10 | Repository-Plattform, CI, Image-Registry | Sprint 1 | entschieden |
 | U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | offen |
 | U12 | Gegenprobe der Vault-Metadaten | vor v1 | offen |
+| U13 | Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten | Sprint-Planung Analyse | offen |
 | R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | entschieden |
 | R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | offen |
 | R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | entschieden |
@@ -306,6 +307,16 @@ Regeln aus S4 stehen. Im MVP liest der Vault-Adapter nur PEM-Felder und Rollen
 (S-02-10).
 
 ## Technische Risiken
+
+### U13 · Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten
+
+`VALIDITY.EXPIRES_SOON` warnt fest 30 Tage vor Ablauf (S-03-5). Let’s Encrypt
+und Pebble stellen auch Zertifikate für wenige Tage aus; beim Erzeugen des Korpus gab Pebble einem ECDSA-Zertifikat 6 Tage. Für
+sie ist die Warnung vom ersten Tag an da und damit Rauschen.
+
+**Vorschlag:** Schwelle relativ zur Laufzeit, z. B. das letzte Drittel, höchstens
+30 Tage; oder eine eigene Stufe für Kurzzeit-Zertifikate. Entscheidung in der
+Planung von Sprint 4 zusammen mit den Rollen.
 
 ### R1 · Ed25519 und EC-Key-Import in den Zielbrowsern
 

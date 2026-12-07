@@ -11,13 +11,17 @@ corpus/
 ├── case.schema.json   JSON Schema for case.json
 ├── keys/              fixed test keys, reused by every generator
 ├── smoke/             minimal cases that exercise the runner itself
-├── formats/           encodings, repairs and containers (generated)
+├── formats/           encodings, repairs, containers and names (generated)
 ├── vault/             unmodified outputs of a Vault 2.2.2 dev server (generated)
+├── algorithms/        every MVP algorithm and key format, foreign algorithms (generated)
+├── broken/            unreadable extensions and structures, validity (generated)
+├── idm/               ipa cert-show and certmonger formats from an own test CA (generated)
+├── letsencrypt/       certbot layout issued by Pebble (generated)
 └── local/             your own real-world samples (git-ignored, never committed)
 ```
 
-Further folders (`algorithms/`, `broken/`, …) arrive with the sprints that need
-them; see `docs/architektur/testkorpus.md` (German).
+`perf/` and more `broken/` cases arrive with the analysis in sprint 4; see
+`docs/architektur/testkorpus.md` (German).
 
 ## A case
 
@@ -40,6 +44,9 @@ A case is a folder with its input files and a `case.json`:
 ```
 
 - `findings` is the **complete** expected set; any extra finding fails the case.
+- `certificates` lists what OpenSSL reads from every certificate (fingerprints,
+  serial, subject, issuer, SANs, validity), matched by SHA-256; the corpus test
+  compares it with the own parser and requires it for every parsed certificate.
 - `fragments` is the complete list of expected fragments with `type`, Vault
   `role` and `repairs`. `ref` names the location: `chain.pem:pem[1]` (second
   PEM block), `response.json:data.ca_chain[0]` (JSON path),
@@ -56,9 +63,28 @@ signatures and Vault serials differ on every run. Each run rewrites the inputs
 and the `case.json` of every case it owns.
 
 ```sh
-pnpm --filter @pki-inspector/corpus-gen formats   # corpus/formats from corpus/keys
-pnpm --filter @pki-inspector/corpus-gen vault     # corpus/vault, needs Docker
+pnpm --filter @pki-inspector/corpus-gen formats      # corpus/formats from corpus/keys
+pnpm --filter @pki-inspector/corpus-gen vault        # corpus/vault, needs Docker
+pnpm --filter @pki-inspector/corpus-gen parsing      # algorithms, broken, formats/names-*
+pnpm --filter @pki-inspector/corpus-gen idm          # corpus/idm
+pnpm --filter @pki-inspector/corpus-gen letsencrypt  # corpus/letsencrypt, needs Docker
+pnpm --filter @pki-inspector/corpus-gen crosscheck   # expect.certificates from OpenSSL, all or named cases
 ```
+
+Run `crosscheck` after every generator. It needs OpenSSL 3 or later on `PATH`
+and records the version in each `case.json`.
+
+`parsing` builds certificates byte by byte (`src/x509build.ts`) and signs them
+with `node:crypto`, so names can use every string type and algorithms outside
+WebCrypto (Ed448, brainpoolP256r1, DSA) get real signatures. Root and
+intermediate keys are made per run and never written; leaf keys come from
+`keys/`.
+
+`letsencrypt` starts Pebble and certbot (pinned by digest in
+`tools/corpus-gen/letsencrypt/compose.yaml`) without publishing any port. Pebble
+accepts every challenge; certbot fetches an RSA and an ECDSA certificate in
+`standalone` mode. Pebble decides the lifetime, so each case checks one day after
+issuance.
 
 `vault` starts `hashicorp/vault:2.2.2` (pinned by digest in
 `tools/corpus-gen/vault/compose.yaml`) on `127.0.0.1:8200` with the root token

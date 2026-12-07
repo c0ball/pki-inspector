@@ -56,6 +56,13 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
   lässt den Test scheitern; so fallen Regressionen und Fehlalarme auf.
 - `aliases` macht Pfade und Verweise lesbar, ohne Fingerprints im Test zu
   wiederholen.
+- `certificates` (seit Sprint 3) hält für jedes Zertifikat fest, was OpenSSL
+  daraus liest: SHA-1, SHA-256, Seriennummer, Subject und Issuer
+  (`-nameopt RFC2253,-esc_msb`), SANs, `notBefore` und `notAfter`; zugeordnet
+  über den SHA-256-Fingerprint, die OpenSSL-Version steht unter `openssl`. Der
+  Korpus-Test verlangt die Werte für jedes gelesene Zertifikat und vergleicht sie
+  mit dem eigenen Parser (S-03-9). Ist eine Erweiterung laut Parser unlesbar,
+  entfallen ihre Werte im Vergleich; OpenSSL gibt für ein kaputtes SAN Unsinn aus.
 - `fragments` (seit Sprint 2) ist die vollständige Liste der erwarteten
   Fragmente mit Typ, Vault-Rolle (`role`) und Reparaturen (`repairs`). `ref`
   nennt die Fundstelle: `chain.pem:pem[1]` (zweiter PEM-Block),
@@ -71,10 +78,10 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
 | --- | --- | --- |
 | `vault/` | alle Ausgaben aus dem Abnahmeumfang (3.1), je Ausgabe ein Fall `v<n>-<thema>` (22 Fälle) | Vault-Dev-Server im Container, der Generator ruft CLI und API auf und speichert die Ausgaben unverändert; V9 kopiert er per Playwright aus der Weboberfläche |
 | `letsencrypt/` | `cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem` im certbot-Layout | certbot gegen Pebble (ACME-Testserver von Let’s Encrypt) im Container; keine echten LE-Chains (S-03-1) |
-| `idm/` | `ipa cert-show`-Ausgabe (einzeiliges Base64-DER ohne Header), certmonger-PEM | synthetisch aus einer eigenen Test-CA; echte Beispiele nur, wenn bereinigt (U6) |
+| `idm/` | `ipa cert-show`-Ausgabe (Base64-DER hinter `Certificate:`), certmonger-PEM mit CA und Key | synthetisch aus einer eigenen Test-CA (`src/idm.ts`); echte Beispiele nur, wenn bereinigt (U6) |
 | `formats/` | (27 Fälle) CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
-| `algorithms/` | RSA 2048/3072/4096 mit PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519; zusätzlich je ein CSR und ein Key in PKCS#1, PKCS#8 und SEC1 | Generator |
-| `broken/` | falsche Signatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, Duplikat, fehlendes Intermediate, abgelaufen, CSR mit kaputter Signatur, Key passt nicht, abgeschnittenes DER, `issuing_ca` passt nicht | Generator |
+| `algorithms/` | (10 Fälle) RSA 2048/3072/4096 mit PKCS#1 v1.5, RSA-PSS, ECDSA P-256/384/521, Ed25519 je als Root → Intermediate → Leaf mit CSR und dem Leaf-Key in jedem passenden Format, SEC1 auch ohne Public Key; Ed448, brainpoolP256r1 und DSA (`foreign`); ein `id-RSASSA-PSS`-Key mit Parametern | `src/parsing.ts` |
+| `broken/` | seit Sprint 3: unlesbare Erweiterung, unlesbare Struktur, abgelaufen, noch nicht gültig, läuft bald ab (`src/parsing.ts`); ab Sprint 4: falsche Signatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, Duplikat, fehlendes Intermediate, abgelaufen, CSR mit kaputter Signatur, Key passt nicht, abgeschnittenes DER, `issuing_ca` passt nicht | Generator |
 | `perf/` | Bundle aus 50 Zertifikaten in mehreren Chains | Generator |
 
 ### 3.1 Vault-Abnahmeumfang
@@ -128,11 +135,12 @@ sie reproduzierbar neu.
 
 Unter `tools/corpus-gen/`:
 
-- **Generator in TypeScript** (Node, `@peculiar/x509`, `asn1js`, WebCrypto) für
-  `formats/` (seit Sprint 2: `pnpm --filter @pki-inspector/corpus-gen formats`),
-  `algorithms/`, `broken/`, `idm/` und `perf/`. Er braucht volle
-  Kontrolle über die Bytes: TBS nach dem Signieren ändern, Namen mit anderem
-  String-Typ kodieren, ein Bit der Signatur kippen, AKI absichtlich falsch setzen.
+- **Generatoren in TypeScript** (Node, `@peculiar/x509` und `node:crypto`):
+  `formats/` (`pnpm --filter @pki-inspector/corpus-gen formats`, Sprint 2), die
+  Parser-Fälle (`parsing`), `idm/` (`idm`), später `broken/` für die Analyse und
+  `perf/`. Sie brauchen volle Kontrolle über die Bytes: TBS nach dem Signieren
+  ändern, Namen mit anderem String-Typ kodieren, ein Bit der Signatur kippen, AKI
+  absichtlich falsch setzen.
 - **Vault:** `tools/corpus-gen/vault/compose.yaml` startet den gepinnten
   Dev-Server, `tools/corpus-gen/src/vault.ts` (`pnpm --filter
   @pki-inspector/corpus-gen vault`) legt Root- und Intermediate-Mount an und ruft
@@ -141,7 +149,25 @@ Unter `tools/corpus-gen/`:
   Die TTL ist lang, damit der Prüfzeitpunkt im Gültigkeitsfenster liegt. V9
   kopiert Playwright über die Kopier-Schaltflächen der Weboberfläche desselben
   Servers. Jeder Lauf erzeugt alle Vault-Fälle neu, samt `case.json`.
-- **Let’s Encrypt:** Docker-Setup mit Pebble und certbot.
+- **Parser-Fälle** (`src/parsing.ts`, Sprint 3): ein kleiner Baukasten
+  (`src/x509build.ts`) kodiert TBS und Namen selbst und signiert mit
+  `node:crypto`. So entstehen jeder String-Typ, Steuer- und Bidi-Zeichen,
+  kaputte Erweiterungen und Algorithmen außerhalb von WebCrypto (Ed448,
+  Brainpool, DSA) mit echten Signaturen. Root- und Intermediate-Keys entstehen
+  je Lauf und werden nicht gespeichert; Leaf-Keys sind die festen Testschlüssel.
+  Namensfälle liegen unter `formats/names-*`.
+- **IdM** (`src/idm.ts`): eigene Test-CA, daraus `ipa cert-show` und certmonger.
+- **Let’s Encrypt** (`src/letsencrypt.ts`): `tools/corpus-gen/letsencrypt/compose.yaml`
+  startet Pebble 2 und certbot 5.10.0, beide per Digest gepinnt. Pebble nimmt jede
+  Challenge an (`PEBBLE_VA_ALWAYS_VALID`), ein Challenge-Testserver und Ports
+  nach außen entfallen. certbot holt im Modus `standalone` je ein RSA- und ein
+  ECDSA-Zertifikat. Die Laufzeit bestimmt Pebble; der Prüfzeitpunkt der Fälle
+  liegt einen Tag nach der Ausstellung.
+- **Abgleich mit OpenSSL** (`src/crosscheck.ts`, `pnpm --filter
+  @pki-inspector/corpus-gen crosscheck [Fall …]`): schreibt `expect.certificates`.
+  Das DER liefert die Erkennung, jeder Wert kommt aus OpenSSL. Nach jedem
+  Generatorlauf auszuführen. In OpenSSL 4.1.1 verändert `-ext` im selben Aufruf
+  den ausgegebenen Fingerprint; die SANs kommen deshalb aus einem eigenen Aufruf.
 - **Gegenprobe (optional):** Für fehlerhafte Fälle hält `case.json` fest, was
   `openssl verify` dazu sagt. So ist belegt, dass der Fehler wirklich im
   Zertifikat steckt und nicht im eigenen Parser.
@@ -159,7 +185,7 @@ seinen Prüfzeitpunkt.
 
 | Test | Ort | Prüft |
 | --- | --- | --- |
-| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Fragmente, Objekte, Pfade, vollständige Befundmenge |
+| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Fragmente, Objekte, Werte jedes Zertifikats gegen OpenSSL, Pfade, vollständige Befundmenge |
 | Katalog-Abdeckung | `packages/core/test` | jeder Code aus dem Befundkatalog kommt in mindestens einem `expect.findings` vor |
 | Leistung | `packages/core/test` | `perf/` wird in unter 1 s analysiert (Node, in der CI mit Spielraum) |
 | Lokaler Korpus | `packages/core/test` | Fälle in `corpus/local/` ohne `case.json` mit Mindesterwartung: kein `INPUT.UNREADABLE`, kein `INPUT.UNRECOGNIZED`, jedes Zertifikat liegt auf einem Pfad |
