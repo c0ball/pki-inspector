@@ -24,4 +24,12 @@ describe("visual test image", () => {
     );
     expect(workflow).toContain(`image: ${visualImage}`);
   });
+
+  test("is the image the end-to-end tests run in", () => {
+    const workflow = readFileSync(
+      join(repoRoot, ".github", "workflows", "ci.yml"),
+      "utf8",
+    );
+    expect(workflow).toContain(`PLAYWRIGHT_IMAGE: ${visualImage}`);
+  });
 });
