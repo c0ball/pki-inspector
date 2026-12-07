@@ -1,0 +1,13 @@
+# Only what the build needs goes into the context.
+**/node_modules
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+**/.vitest
+.git
+.github
+docs
+corpus/local
+*.log
+.DS_Store
