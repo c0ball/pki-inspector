@@ -36,3 +36,4 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 | S4 | Analyse-Engine | [sprint-04-analyse.md](sprint-04-analyse.md) | abgeschlossen |
 | S5 | Chain | [sprint-05-chain.md](sprint-05-chain.md) | abgeschlossen |
 | S6 | Abgleich und MVP-Abnahme | [sprint-06-abgleich.md](sprint-06-abgleich.md) | umgesetzt am 07.12.2026 (PR #16); lokaler Test mit echten Vault-Ausgaben und Endabnahme (nächster Schritt) |
+| S7 | Quellen-Links und CSR aus Zertifikat (0.2.0) | – | vorentschieden im [Sprint-Schnitt](sprint-schnitt.md#s7--quellen-links-und-csr-aus-zertifikat-nach-dem-mvp); Planung nach dem Abschluss von S6 |

@@ -8,7 +8,7 @@ eine eigene Session im Dokument `sprint-NN-<thema>.md`.
 
 ```
 S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain
-                                                                                                                 └─► S6 Abgleich und MVP-Abnahme
+                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0)
 ```
 
 S5 und S6 hängen beide nur an S4. Geplant ist S5 vor S6, damit S6 die Abgleiche
@@ -252,6 +252,25 @@ verändert); die CSR-Fälle aus V5.
 - [ ] Kein Snapshot, kein Export und keine Ansicht enthält Bytes eines Private Keys.
 - [ ] `perf/` weiterhin unter 1 s; Größenbericht dokumentiert.
 - [ ] Versioniertes Image in `ghcr.io`, Betrieb im README beschrieben.
+
+## S7 · Quellen-Links und CSR aus Zertifikat (nach dem MVP)
+
+**Ziel:** Version `0.2.0`. Befunde verlinken ihre Quelle zum Nachschlagen, und
+aus einem Zertifikat lässt sich ein CSR mit denselben Eigenschaften gewinnen.
+Vorentschieden im Gespräch am 07.12.2026, während S6 auf die Endabnahme
+wartete; die Planungssession von S7 baut darauf auf und klärt die Details.
+
+**Vorentscheidungen:**
+
+| # | Vorentscheidung |
+| --- | --- |
+| V-07-1 | S6 und `0.1.0` werden unverändert abgeschlossen; beide Funktionen kommen in S7 (`0.2.0`) |
+| V-07-2 | Quellen-Links nur in der Zeile „Source“ der Befunde: RFCs auf `https://www.rfc-editor.org/rfc/rfcNNNN.html#section-X.Y`, Zusätze wie `(a)(2)` als Text dahinter, mehrere Abschnitte je ein Link; X.690 auf `https://www.itu.int/rec/T-REC-X.690`. Neuer Tab mit `rel="noopener noreferrer"` und Symbol für „extern“. Die App selbst stellt weiter keine Anfrage (Navigation, CSP unverändert); README und Leitprinzipien sagen das |
+| V-07-3 | „Extract CSR“ bei jedem lesbaren Zertifikat. (a) Liegt der passende Private Key im Bestand und ist importierbar, baut der Worker einen PKCS#10-CSR und signiert ihn; heraus geht nur der CSR (Kopieren, Download `request.csr`). (b) Sonst eine Konfigurationsdatei `request.cnf` für `openssl req` (Download, Kopieren) und der Befehl `openssl req -new -key key.pem -config request.cnf -out request.csr`. Ein neues Schlüsselpaar im Browser gibt es nicht (W5) |
+| V-07-4 | Übernommen werden Subject (Reihenfolge wie im Zertifikat), alle SANs, Key Usage, Extended Key Usage, Basic Constraints; nie AKI, SKI, AIA, CRL-Verteilpunkte, Policies, SCTs, Name Constraints, `challengePassword`. Der Dialog zeigt vorher die Liste |
+| V-07-5 | `request.cnf`: `[req]` mit `prompt = no`, `[dn]`, `[v3_req]`, `[alt_names]`; Werte für OpenSSL maskiert (`\`, `"`, `#`, `;`, `$`), Steuerzeichen abgelehnt |
+| V-07-6 | Signatur bei (a): RSA PKCS#1 v1.5 mit SHA-256, `id-RSASSA-PSS`-Keys mit PSS, ECDSA P-256/384/521 mit SHA-256/384/512, Ed25519. Nicht importierbarer Key → (b) mit Begründung. Der Kern bekommt einen DER-Schreiber für PKCS#10 |
+| V-07-7 | Nachweis: Rundlauf im Kern (erzeugter CSR ohne `SIG.CSR_INVALID`, Abgleich mit dem Zertifikat ohne unerwartete Befunde) für jeden Korpusfall mit Zertifikat und Key; Gegenprobe mit `openssl req -verify` und `openssl req -config` im Korpus-Werkzeug. Im Sprint zu prüfen: Download über eine `blob:`-URL in drei Browsern ohne CSP-Verstoß |
 
 ## Offene Punkte nach Sprint
 
