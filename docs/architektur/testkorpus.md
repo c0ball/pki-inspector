@@ -1,0 +1,161 @@
+# Testkorpus
+
+Stand: 07.12.2026 · Entwurf zur Abstimmung
+
+Der Korpus ist die gemeinsame Grundlage für Unit-, Korpus- und E2E-Tests. Er
+enthält echte Ausgaben der Referenzquellen und absichtlich fehlerhafte Fälle.
+
+## 1. Ziele
+
+- Jeder Befundcode hat mindestens einen Fall; ein Test erzwingt das.
+- Jede Must-Eingabeform aus den Anforderungen hat mindestens einen Fall.
+- Tests sind deterministisch: fester Prüfzeitpunkt je Fall, keine Netzwerkzugriffe.
+- Keine echten Geheimnisse und keine internen Namen im Repository.
+
+## 2. Aufbau
+
+```
+corpus/
+├── README.md               Regeln, Aufbau, Anleitung zum Ergänzen
+├── vault/                  echte Ausgaben eines Vault-Dev-Servers
+├── letsencrypt/            certbot-Layout gegen Pebble; öffentliche LE-Chains
+├── idm/                    Formate von Red Hat IdM/FreeIPA
+├── formats/                Kodierungsvarianten und Reparaturfälle
+├── algorithms/             je Algorithmus eine Chain Root → Intermediate → Leaf
+├── broken/                 absichtlich fehlerhafte Fälle, je Befund mindestens einer
+├── perf/                   Bundle mit 50 Zertifikaten für den Leistungstest
+└── local/                  (per .gitignore ausgeschlossen) eigene echte Ausgaben
+```
+
+Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
+
+```json
+{
+  "description": "Vault pki/issue via API, with data wrapper, intermediate mount, EC key",
+  "inputs": ["response.json"],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/vault/issue.sh",
+  "expect": {
+    "containers": ["vault-json"],
+    "objects": { "certificate": 3, "csr": 0, "privateKey": 1 },
+    "paths": [["leaf", "intermediate", "root"]],
+    "findings": [
+      { "code": "INPUT.PRIVATE_KEY", "ref": "response.json" }
+    ]
+  },
+  "aliases": { "leaf": "sha256:…", "intermediate": "sha256:…", "root": "sha256:…" }
+}
+```
+
+- `case.json` und `corpus/README.md` sind englisch, wie aller Code (siehe
+  [Konventionen](../README.md#konventionen)).
+- `findings` ist die **vollständige** erwartete Menge. Ein zusätzlicher Befund
+  lässt den Test scheitern; so fallen Regressionen und Fehlalarme auf.
+- `aliases` macht Pfade und Verweise lesbar, ohne Fingerprints im Test zu
+  wiederholen.
+- Erwartet werden Codes und Zählungen, keine übersetzten Texte.
+
+## 3. Inhalte je Ordner
+
+| Ordner | Inhalt | Herkunft |
+| --- | --- | --- |
+| `vault/` | alle Ausgaben aus dem Abnahmeumfang (3.1), je Ausgabe ein Fall `V<n>-<thema>` | Vault-Dev-Server im Container, Skript ruft CLI und API auf und speichert die Ausgaben unverändert; V9 einmalig von Hand |
+| `letsencrypt/` | `cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem` im certbot-Layout | certbot gegen Pebble (ACME-Testserver von Let’s Encrypt) im Container; dazu öffentliche Chains echter LE-Zertifikate, nur Zertifikate |
+| `idm/` | `ipa cert-show`-Ausgabe (einzeiliges Base64-DER ohne Header), certmonger-PEM | synthetisch aus einer eigenen Test-CA; echte Beispiele nur, wenn bereinigt (U6) |
+| `formats/` | CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
+| `algorithms/` | RSA 2048/3072/4096 mit PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519; zusätzlich je ein CSR und ein Key in PKCS#1, PKCS#8 und SEC1 | Generator |
+| `broken/` | falsche Signatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, Duplikat, fehlendes Intermediate, abgelaufen, CSR mit kaputter Signatur, Key passt nicht, abgeschnittenes DER, `issuing_ca` passt nicht | Generator |
+| `perf/` | Bundle aus 50 Zertifikaten in mehreren Chains | Generator |
+
+### 3.1 Vault-Abnahmeumfang
+
+Das MVP ist fertig, wenn alle diese Fälle grün sind und die eigenen Ausgaben in
+`corpus/local/` die Mindesterwartung erfüllen (Entscheidung U6). Aufbau im
+Dev-Server: Root-Mount `pki`, Intermediate-Mount `pki_int`, je eine Rolle für
+RSA, EC und Ed25519.
+
+| # | Ausgabe | Varianten |
+| --- | --- | --- |
+| V1 | `vault write pki_int/issue/<rolle>` mit `-format=json` | RSA, EC, Ed25519; zusätzlich ein Leaf direkt aus dem Root-Mount |
+| V2 | dasselbe in der Standardausgabe als Tabelle | RSA, EC |
+| V3 | einzelne Felder per `-field=certificate`, `-field=issuing_ca`, `-field=ca_chain`, `-field=private_key` | RSA |
+| V4 | `format=der` und `format=pem_bundle` | je als JSON; `pem_bundle` auch als Tabelle |
+| V5 | `vault write pki_int/sign/<rolle> csr=@…` | RSA, EC, Ed25519; dazu der eingereichte CSR und der passende Key |
+| V6 | API-Antworten per curl, mit `data`-Hülle | `issue` und `sign` |
+| V7 | `vault read pki_int/cert/<serial>` und `pki_int/cert/ca_chain` | JSON und Tabelle |
+| V8 | CSR aus `pki_int/intermediate/generate/internal`, Ergebnis von `pki/root/sign-intermediate` | JSON |
+| V9 | Kopie aus der Vault-Weboberfläche | Zertifikat und CA-Chain, von Hand aus dem Dev-Server kopiert |
+
+**Vault-Version:** 2.2.2, wie im Arbeitsalltag. Das Docker-Setup pinnt
+`hashicorp/vault:2.2.2@sha256:dfa48c2fa2b0099ccb47681ec5c4804bf5aec9d6879ecfee07ad4b92a5427ad6`;
+die Version steht in jeder `case.json`.
+
+### 3.2 Beobachtungen an Vault 2.2.2
+
+Am 07.12.2026 mit einer lokalen Dev-Instanz erhoben (V1 bis V8, alle Key-Typen).
+
+| Beobachtung | Folge für die App |
+| --- | --- |
+| CLI mit `-format=json` und API liefern dieselbe Struktur, beide mit `data`-Hülle (dazu `request_id`, `lease_id`, `warnings`; die API zusätzlich `auth`, `wrap_info`). Ohne Hülle entsteht JSON erst, wenn man `.data` herausschneidet, z. B. mit `jq .data` | beide Formen erkennen; die Hülle ist der Normalfall |
+| `ca_chain` ist bei `issue` und `sign` ein Array, bei `read pki_int/cert/ca_chain` ein einzelner String mit mehreren PEM-Blöcken | JSON-Walker behandelt Strings und Arrays gleich |
+| `ca_chain` enthält `issuing_ca` noch einmal und auf dem Intermediate-Mount auch die Root. Bei `root/sign-intermediate` enthält es sogar das gerade ausgestellte Zertifikat selbst | dasselbe Zertifikat in mehreren Feldern ist normal und kein Befund (Regel der Sequenz) |
+| `format=pem_bundle`: `certificate` enthält Key, Leaf, Intermediate und Root in dieser Reihenfolge; `private_key`, `issuing_ca` und `ca_chain` stehen zusätzlich da | Reihenfolge Leaf → Root ist korrekt, kein `CHAIN.ORDER`; Key-Warnung je Fundstelle nur einmal |
+| `format=der`: alle Felder als Base64-DER ohne Header, auch `ca_chain` und der Private Key | Base64-Erkennung auch für Keys |
+| Key-Formate: RSA als `RSA PRIVATE KEY` (PKCS#1), EC als `EC PRIVATE KEY` (SEC1), Ed25519 als `PRIVATE KEY` (PKCS#8) | alle drei Must-Formate kommen aus Vault selbst |
+| Tabelle und `-field=ca_chain` geben Listen im Go-Format aus: `[` direkt vor dem ersten `-----BEGIN`, END und nächstes BEGIN in **einer** Zeile mit Leerzeichen dazwischen, `]` direkt nach dem letzten `-----END` | PEM-Scanner muss das lesen; strenge PEM-Parser scheitern hier. Bekannte Vault-Form, keine Reparatur, also kein `INPUT.REPAIRED` |
+| Tabelle: Die erste PEM-Zeile steht in derselben Zeile wie der Feldname, die Base64-Zeilen danach ohne Einrückung; die Breite der Schlüsselspalte hängt vom längsten Feldnamen ab | Vault-Adapter erkennt die Spalten über die Kopfzeilen `Key`/`Value` und `---`/`-----`, nicht über feste Breiten |
+| `-field=…` endet ohne abschließenden Zeilenumbruch | tolerieren, kein Befund |
+| Metadaten `serial_number` und `authority_key_id` (hex mit Doppelpunkten), `expiration` (Unix-Zeit) | Vault-Adapter kann sie gegen das gelesene Zertifikat prüfen (Umfang klärt die Planung von Sprint 2) |
+
+Die Rohausgaben dieser Erkundung sind nicht im Repository; der Generator in
+Sprint 2 erzeugt sie reproduzierbar neu.
+
+## 4. Erzeugung
+
+Unter `tools/corpus-gen/`:
+
+- **Generator in TypeScript** (Node, `@peculiar/x509`, `asn1js`, WebCrypto) für
+  `formats/`, `algorithms/`, `broken/`, `idm/` und `perf/`. Er braucht volle
+  Kontrolle über die Bytes: TBS nach dem Signieren ändern, Namen mit anderem
+  String-Typ kodieren, ein Bit der Signatur kippen, AKI absichtlich falsch setzen.
+- **Vault:** Docker-Setup mit `vault server -dev` und einem Skript, das Root- und
+  Intermediate-Mount anlegt und die Ausgaben V1 bis V8 per CLI und curl abruft.
+  Die Ausgaben werden unverändert gespeichert, auch die Tabellenform, damit das
+  echte Vault-Format getestet wird. Lange TTL wählen, damit der Prüfzeitpunkt im
+  Gültigkeitsfenster liegt. V9 wird einmalig aus der Weboberfläche desselben
+  Dev-Servers kopiert; die Anleitung steht im Korpus-README.
+- **Let’s Encrypt:** Docker-Setup mit Pebble und certbot.
+- **Gegenprobe (optional):** Für fehlerhafte Fälle hält `case.json` fest, was
+  `openssl verify` dazu sagt. So ist belegt, dass der Fehler wirklich im
+  Zertifikat steckt und nicht im eigenen Parser.
+
+Die erzeugten Dateien werden committet. ECDSA-Signaturen sind zufällig, ein
+erneuter Lauf erzeugt also andere Bytes; die CI erzeugt den Korpus deshalb nicht
+neu, sondern testet gegen den committeten Stand. Der Generator bleibt jederzeit
+lauffähig, um Fälle zu ergänzen.
+
+**Gültigkeitszeiträume:** feste Daten, z. B. 2025 bis 2045 für gültige
+Zertifikate und klar vergangene Zeiträume für abgelaufene. Jeder Fall nennt
+seinen Prüfzeitpunkt.
+
+## 5. Testarten auf dem Korpus
+
+| Test | Ort | Prüft |
+| --- | --- | --- |
+| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Objekte, Pfade, vollständige Befundmenge |
+| Katalog-Abdeckung | `packages/core/test` | jeder Code aus dem Befundkatalog kommt in mindestens einem `expect.findings` vor |
+| Leistung | `packages/core/test` | `perf/` wird in unter 1 s analysiert (Node, in der CI mit Spielraum) |
+| Lokaler Korpus | `packages/core/test` | Fälle in `corpus/local/` ohne `case.json` mit Mindesterwartung: kein `INPUT.UNREADABLE`, kein `INPUT.UNRECOGNIZED`, jedes Zertifikat liegt auf einem Pfad |
+| E2E | `apps/web/e2e` | einige Fälle durch die echte Oberfläche in Chromium, Firefox und WebKit |
+
+## 6. Sicherheit
+
+- Private Keys im Korpus sind ausschließlich für den Korpus erzeugte
+  Testschlüssel. Der Korpus-README sagt das deutlich.
+- Das Secret Scanning von GitHub würde die Testschlüssel melden. Eine Ausnahme
+  gilt nur für die Korpusordner (`.github/secret_scanning.yml`, `paths-ignore`)
+  und ist dort begründet. Sprint 1 prüft, ob die Ausnahme auch für Push
+  Protection greift.
+- Echte Ausgaben aus dem Arbeitsalltag gehören nach `corpus/local/` und werden
+  nie committet. Das ist auch der Weg, das MVP-Abnahmekriterium mit echten
+  Vault-Ausgaben zu prüfen (U6).

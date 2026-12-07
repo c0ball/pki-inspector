@@ -1,0 +1,87 @@
+# Befundkatalog (MVP)
+
+Stand: 07.12.2026 · Entwurf zur Abstimmung
+
+Jeder Befund hat einen festen Code, einen festen Schweregrad und im Code-Katalog
+Texte auf Deutsch und Englisch: was gefunden wurde, warum das ein Problem ist,
+wie man es behebt. Jeder Code braucht mindestens einen Korpusfall; ein Test
+erzwingt das (siehe [Testkorpus](testkorpus.md)).
+
+**Codes:** `BEREICH.NAME`, englisch und in Großbuchstaben. Sie sind stabil, weil
+sie später in JSON-Berichten und Tickets stehen. Ein Code wird nicht umbenannt,
+sondern höchstens abgelöst.
+
+**Schweregrade:** Fehler (bricht die Verwendung), Warnung (bricht sie
+wahrscheinlich oder in manchen Clients), Hinweis (gut zu wissen).
+
+Diese Liste ist der Entwurf; endgültig wird sie in der Planung des jeweiligen
+Sprints.
+
+## Eingabe
+
+| Code | Schweregrad | Befund | Quelle |
+| --- | --- | --- | --- |
+| `INPUT.REPAIRED` | Hinweis | Eingabe wurde repariert: CRLF, `\n`-Escapes, Leerzeichen, fehlende Umbrüche, Text um PEM-Blöcke | RFC 7468 |
+| `INPUT.UNRECOGNIZED` | Warnung | Datei oder Block nicht erkannt; mit Grund und den ersten Bytes | – |
+| `INPUT.UNREADABLE` | Fehler | Typ erkannt, Inhalt nicht lesbar, z. B. abgeschnittenes DER oder ungültiges Base64 | X.690 |
+| `INPUT.EXTENSION_UNREADABLE` | Warnung | Eine Erweiterung lässt sich nicht lesen; das übrige Objekt schon | RFC 5280, 4.2 |
+| `INPUT.NOT_YET_SUPPORTED` | Hinweis | PKCS#12 oder CRL erkannt; Unterstützung folgt in v2 | – |
+| `INPUT.PKCS7_EXTRA_CONTENT` | Hinweis | PKCS#7 enthält außer Zertifikaten auch CRLs oder signierte Daten; im MVP werden nur die Zertifikate gelesen | RFC 5652, 5.1 |
+| `INPUT.LABEL_MISMATCH` | Hinweis | PEM-Label passt nicht zum Inhalt, z. B. PKCS#7 unter `BEGIN CERTIFICATE`; gelesen wird nach Inhalt | RFC 7468 |
+| `INPUT.PRIVATE_KEY` | Warnung | Eingabe enthält einen Private Key; er wird nur für den Abgleich genutzt und nie angezeigt | – |
+| `INPUT.ENCRYPTED_KEY` | Hinweis | Verschlüsselter Private Key; ohne Passwort kein Abgleich möglich | RFC 5958 |
+| `INPUT.LIMIT_EXCEEDED` | Fehler | Eingabe zu groß oder zu tief verschachtelt, oder die Analyse wurde nach dem Timeout abgebrochen | – |
+| `VAULT.ISSUING_CA_NOT_ISSUER` | Fehler | `issuing_ca` in der Vault-Antwort hat `certificate` nicht ausgestellt | – |
+
+## Signaturen
+
+| Code | Schweregrad | Befund | Quelle |
+| --- | --- | --- | --- |
+| `SIG.INVALID` | Fehler | Signatur passt nicht zum Key des möglichen Ausstellers, obwohl Name oder AKI passen | RFC 5280, 6.1.3 (a)(1) |
+| `SIG.SELF_INVALID` | Warnung | Selbstsignatur einer Root ist ungültig. Pfadprüfungen prüfen sie meist nicht, sie deutet aber auf eine beschädigte oder falsch gebaute Root hin | RFC 5280, 6.1.1 (d) |
+| `SIG.UNSUPPORTED` | Warnung | Signaturalgorithmus kann nicht geprüft werden, z. B. ML-DSA oder Brainpool | – |
+| `SIG.CSR_INVALID` | Fehler | CSR-Signatur ungültig; der Besitz des Keys ist nicht belegt | RFC 2986, 3 und 4.2 |
+
+## Chain-Aufbau
+
+| Code | Schweregrad | Befund | Quelle |
+| --- | --- | --- | --- |
+| `CHAIN.ISSUER_MISSING` | Warnung | Aussteller nicht im Bestand; mit erwartetem Subject, AKI und AIA-URL | RFC 5280, 4.2.2.1 |
+| `CHAIN.NAME_MISMATCH` | Fehler | AKI = SKI, aber Issuer des Kindes ≠ Subject des Ausstellers | RFC 5280, 6.1.3 (a)(4) |
+| `CHAIN.KEY_ID_MISMATCH` | Fehler | Namen passen, aber AKI ≠ SKI; viele Clients verwerfen dann den Aussteller | RFC 5280, 4.2.1.1 |
+| `CHAIN.NAME_ENCODING_DIFFERS` | Warnung | Namen gleich, aber anders kodiert (z. B. PrintableString vs. UTF8String); Clients mit Byte-Vergleich finden den Aussteller nicht | RFC 5280, 4.1.2.6 und 7.1 |
+| `CHAIN.ORDER` | Warnung | Reihenfolge in einem Bundle ist nicht Leaf → Intermediates → Root; nicht bei PKCS#7, dort ist keine Reihenfolge definiert | RFC 5246, 7.4.2; RFC 8446, 4.4.2 |
+| `CHAIN.DUPLICATE` | Hinweis | Zertifikat steht mehrfach in einem Bundle | – |
+| `CHAIN.UNRELATED_IN_BUNDLE` | Hinweis | Bundle enthält ein Zertifikat, das zu keinem Pfad seines Leafs gehört | – |
+| `CHAIN.MULTIPLE_PATHS` | Hinweis | Mehrere mögliche Pfade, z. B. durch ein Cross-Zertifikat | RFC 4158 |
+| `CHAIN.CYCLE` | Warnung | Zertifikate bilden einen Zyklus | RFC 4158 |
+
+Offen für Sprint 4: Ob `CHAIN.ISSUER_MISSING` aufgeteilt wird. Eine fehlende Root
+ist in Server-Bundles üblich, ein fehlendes Zwischenzertifikat meist nicht. Ohne
+Vertrauensanker (U2) lässt sich beides aber nicht sicher unterscheiden.
+
+## Laufzeit
+
+| Code | Schweregrad | Befund | Quelle |
+| --- | --- | --- | --- |
+| `VALIDITY.EXPIRED` | Fehler | Zum Prüfzeitpunkt abgelaufen | RFC 5280, 4.1.2.5 und 6.1.3 (a)(2) |
+| `VALIDITY.NOT_YET_VALID` | Fehler | Zum Prüfzeitpunkt noch nicht gültig | RFC 5280, 4.1.2.5 und 6.1.3 (a)(2) |
+| `VALIDITY.EXPIRES_SOON` | Warnung | Läuft in weniger als 30 Tagen ab | – |
+
+## Abgleich
+
+| Code | Schweregrad | Befund | Quelle |
+| --- | --- | --- | --- |
+| `MATCH.CSR_KEY_DIFFERS` | Fehler | Gegenübergestellte CSR und Zertifikat haben verschiedene Public Keys (nur falls Gegenüberstellung ohne gleichen Key möglich wird, siehe U5) | – |
+| `MATCH.SAN_MISSING` | Warnung | SAN aus dem CSR fehlt im Zertifikat | – |
+| `MATCH.SAN_ADDED` | Hinweis | Zertifikat enthält SANs, die nicht im CSR standen | – |
+| `MATCH.SUBJECT_CHANGED` | Hinweis | Die CA hat das Subject gegenüber dem CSR verändert | – |
+| `MATCH.EXTENSION_CHANGED` | Hinweis | Erweiterung aus dem CSR fehlt, wurde verändert oder ergänzt | – |
+| `MATCH.KEY_UNMATCHED` | Warnung | Private Key passt zu keinem Zertifikat und keinem CSR im Bestand | – |
+| `MATCH.KEY_CHECK_UNAVAILABLE` | Hinweis | Key-Abgleich nicht möglich (verschlüsselt oder Algorithmus nicht unterstützt) | – |
+
+## Nicht im MVP
+
+Pfadvalidierung (Basic Constraints, pathLen, keyCertSign, Name Constraints,
+EKU-Verkettung), Verwendung, Best Practices und Sperrung folgen ab v1 als
+weitere Bereiche (`PATH.*`, `USAGE.*`, `BP.*`, `CRL.*`).

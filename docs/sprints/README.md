@@ -1,0 +1,37 @@
+# Sprints
+
+Stand: 07.12.2026
+
+## Arbeitsweise
+
+| Schritt | Ergebnis | Ablage | Stand |
+| --- | --- | --- | --- |
+| 1. Gesamtarchitektur planen und abstimmen | abgestimmte Architektur, offene Punkte entschieden | [`../architektur/`](../architektur/README.md) | abgestimmt am 07.12.2026 |
+| 2. Plan in Sprints schneiden, Scope je Sprint festhalten | Sprint-Schnitt mit Ziel, Scope und Abnahme je Sprint | [`sprint-schnitt.md`](sprint-schnitt.md) | geschrieben am 07.12.2026 |
+| 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | – |
+| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | – |
+
+Regeln:
+
+- Ein Sprint beginnt erst, wenn sein Planungsdokument abgestimmt ist.
+- Die Planungssession prüft zuerst, ob Architektur und Scope noch stimmen;
+  Änderungen fließen in die Architekturdokumente zurück, nicht nur ins
+  Sprintdokument.
+- Was ein Sprint an Entscheidungen trifft, steht in seinem Dokument und, wenn es
+  über den Sprint hinaus gilt, in der Architektur.
+- Nach der Umsetzung hält das Sprintdokument fest, was abweicht und was offen
+  bleibt.
+- Vorlage für neue Sprintdokumente: [`_vorlage.md`](_vorlage.md).
+
+## Sprint-Schnitt
+
+Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.md).
+
+| Sprint | Thema | Planungsdokument | Stand |
+| --- | --- | --- | --- |
+| S1 | Fundament | – | Planung steht aus |
+| S2 | Eingabe und Erkennung | – | – |
+| S3 | Parser und Detailansicht | – | – |
+| S4 | Analyse-Engine | – | – |
+| S5 | Chain-Graph | – | – |
+| S6 | Abgleich und MVP-Abnahme | – | – |

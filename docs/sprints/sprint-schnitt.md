@@ -1,0 +1,218 @@
+# Sprint-Schnitt MVP
+
+Stand: 07.12.2026 · Grundlage: abgestimmte [Architektur](../architektur/README.md)
+
+Sechs Sprints bis zum MVP. Jeder Sprint endet mit etwas Sichtbarem und
+Getestetem. Hier stehen Ziel, Scope und Abnahme; die Details plant je Sprint
+eine eigene Session im Dokument `sprint-NN-<thema>.md`.
+
+```
+S1 Fundament ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain-Graph
+                                                                                              └─► S6 Abgleich und MVP-Abnahme
+```
+
+S5 und S6 hängen beide nur an S4. Geplant ist S5 vor S6, damit S6 die Abgleiche
+gleich im Graph zeigen kann.
+
+Für alle Sprints gilt: Code und READMEs sind englisch, Sprintdokumente und die
+übrige Doku unter `docs/` deutsch (siehe [Konventionen](../README.md#konventionen)).
+
+## Überblick
+
+| Sprint | Ziel | Befundcodes | Korpus | Zu entscheiden in der Planung |
+| --- | --- | --- | --- | --- |
+| S1 | abgesichertes Gerüst: Build, Tests, CI, Container, Worker, Sprachen, Theme | – | Gerüst, Test-Runner | W6, R1, Versionen, Store, Image-Push |
+| S2 | jede Eingabe wird erkannt, zerlegt und zusammengefasst | 10 (`INPUT.*`, `CHAIN.DUPLICATE`) | `formats/`, `vault/` (V1–V9) | U4, U8, Vault-Gegenprobe |
+| S3 | jedes Objekt wird gelesen und verständlich gezeigt (U1) | 4 (`VALIDITY.*`, `INPUT.EXTENSION_UNREADABLE`) | `algorithms/`, `idm/`, `letsencrypt/` | R3, OID-Umfang |
+| S4 | Kanten, Signaturen und Pfade mit Befunden | 13 (`SIG.*`, `CHAIN.*`, `VAULT.*`) | `broken/`, `perf/` | R2, R4, Rollen, bevorzugter Pfad, Aufteilung `CHAIN.ISSUER_MISSING` |
+| S5 | Chain-Graph (U4) | – | – | Nachladen von elkjs |
+| S6 | CSR- und Key-Abgleich (U3, U7), MVP-Abnahme | 7 (`MATCH.*`) | `broken/` (Abgleich), `corpus/local/` | U5 |
+
+Damit sind alle 34 Codes des [Befundkatalogs](../architektur/befundkatalog.md)
+genau einem Sprint zugeordnet.
+
+## S1 · Fundament
+
+**Ziel:** Ein leeres, aber vollständig abgesichertes Gerüst. Danach arbeitet
+jeder Sprint nur noch fachlich.
+
+**Voraussetzung:** Das GitHub-Repository ist angelegt, entweder von dir oder von
+mir nach deiner Freigabe.
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| pnpm-Workspace mit `packages/core` und `apps/web`, TypeScript `strict`, ESLint mit Importgrenzen (E1), Vitest, Playwright für Chromium, Firefox und WebKit | jede fachliche Erkennung und jedes Parsen |
+| `LICENSE` (Apache 2.0), `NOTICE`, automatisch erzeugte Liste der Drittlizenzen | |
+| App-Rahmen mit den Bereichen Eingabe/Bestand, Graph, Details, Befunde als Platzhalter; i18n DE/EN mit Umschaltung (E15); hell/dunkel mit Design-Tokens; Fokusführung | |
+| Worker mit typisiertem Nachrichtenprotokoll und Platzhalter-Kern; Timeout und Neustart | |
+| Prüfung auf Secure Context mit verständlicher Erklärung | |
+| Kern: Typen des Datenmodells und des Snapshots, Gerüst des Befundkatalogs mit Texten DE/EN, Test zur Katalog-Abdeckung | |
+| CSP aus einer Quelle als Meta-Tag und nginx-Snippet; `default.conf`; mehrstufiges Dockerfile mit gepinnten Digests; `.dockerignore` | |
+| GitHub Actions: Lint, Typprüfung, Unit-Tests, E2E in drei Browsern, Docker-Build, Header-Test am Container, Größenbericht, Image nach `ghcr.io` | |
+| `.gitignore` ergänzt (`corpus/local/`, Build- und Testausgaben), `.github/secret_scanning.yml` | |
+| Korpus-Gerüst: `corpus/README.md`, Schema für `case.json`, Korpus-Test-Runner, Generator-Grundgerüst in `tools/corpus-gen`, ein erster einfacher Fall | |
+| R1: Browser-Test für WebCrypto mit RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 und dem Import von EC-Keys in PKCS#8 | |
+
+**Abnahme:**
+
+- [ ] `docker run` startet die App; sie läuft auch mit `--read-only`.
+- [ ] E2E in allen drei Browsern grün: keine CSP-Verstöße, nach dem Laden keine Netzwerkanfragen.
+- [ ] Alle Sicherheits-Header an `index.html`, an einer Datei unter `/assets/` und am Worker-Skript; Meta-CSP und Header-CSP stimmen überein.
+- [ ] Sprache und Theme lassen sich umschalten, alles ist per Tastatur erreichbar.
+- [ ] CI auf GitHub grün, Image in `ghcr.io`.
+- [ ] Ergebnis von R1 im Sprintdokument festgehalten.
+
+## S2 · Eingabe und Erkennung
+
+**Ziel:** Jede Eingabe aus dem Must-Umfang wird erkannt, in Fragmente zerlegt und
+verständlich zusammengefasst, z. B. „Vault-JSON: 1 Zertifikat, 2 CA-Zertifikate,
+1 Private Key“. „CA-Zertifikat“ ergibt sich hier aus der Vault-Rolle;
+fachliches Parsen folgt in S3.
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Eingabe per Drag & Drop, Dateiauswahl und Paste, mehrere Dateien zugleich; Größenlimit | Felder von Zertifikaten lesen (S3) |
+| Textdekodierung (UTF-8, UTF-16 mit BOM), Unterscheidung Text/binär | |
+| toleranter PEM-Scanner mit Reparaturen und dem Listenformat der Vault-CLI | |
+| Base64 ohne Header, DER-Sniffing für alle Typen der Architektur | |
+| JSON-Walker, Vault-Adapter für JSON und Tabelle, `pem_bundle`, Rollen der Felder | |
+| PKCS#7 als Behälter: enthaltene Zertifikate werden eigene Fragmente | |
+| Fragmente mit Fundstelle, Sequenzen, Reparaturen, Lesefehlern; Duplikate über SHA-256 des DER zusammenlegen | |
+| Private Keys gehen sofort in den Key-Tresor; der Snapshot enthält sie nicht | |
+| Bestand: Eingaben hinzufügen, einzeln entfernen, alles leeren | |
+| Erkennungs-Zusammenfassung je Eingabe, einfache Liste der Eingabe-Befunde, deutlicher Hinweis bei Private Keys | |
+| Vault-Generator: Docker-Setup mit Vault 2.2.2 und Skript für V1–V8; V9 einmalig von Hand | |
+
+**Befunde:** `INPUT.REPAIRED`, `INPUT.UNRECOGNIZED`, `INPUT.UNREADABLE`,
+`INPUT.NOT_YET_SUPPORTED`, `INPUT.PKCS7_EXTRA_CONTENT`, `INPUT.LABEL_MISMATCH`,
+`INPUT.PRIVATE_KEY`, `INPUT.ENCRYPTED_KEY`, `INPUT.LIMIT_EXCEEDED`,
+`CHAIN.DUPLICATE`.
+
+**Korpus:** `formats/` vollständig; `vault/` mit V1–V9.
+
+**Abnahme:**
+
+- [ ] Alle Fälle in `formats/` und `vault/` grün: Behälter, Fragmente, Typen, Vault-Rollen, Reparaturen, Befunde.
+- [ ] Jede Vault-Ausgabe V1–V9 ergibt die richtige Zusammenfassung.
+- [ ] Ein Test belegt, dass kein Snapshot Bytes eines Private Keys enthält.
+- [ ] E2E: Vault-JSON ablegen → Zusammenfassung und Key-Hinweis erscheinen; Eingabe entfernen und Bestand leeren funktionieren.
+
+## S3 · Parser und Detailansicht
+
+**Ziel:** Jedes erkannte Zertifikat, jeder CSR und jeder Key wird gelesen und
+verständlich gezeigt (U1).
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| zweistufiges Parsen: ASN.1 mit Byte-Positionen, dann Typ (E3) | Signaturen und Beziehungen (S4) |
+| Zertifikate und CSRs mit `@peculiar/x509`; Namen mit String-Typen; Erweiterungen typisiert | ASN.1-Ansicht (v1) |
+| Keys: PKCS#1 und SEC1 nach PKCS#8, nicht extrahierbarer Import, Public Key ablesen (`publicKeySource`) | |
+| OID-Verzeichnis mit Namen und Erklärungen DE/EN für die Erweiterungen und Algorithmen des MVP | |
+| Fingerprints (SHA-1, SHA-256), Seriennummer hex und dezimal | |
+| Laufzeit-Ampel relativ zum Prüfzeitpunkt; Prüfzeitpunkt einstellbar | |
+| Bestandsliste mit Typ, Subject und Ampel; Detailansicht mit allen Feldern; fremde Strings sicher dargestellt | |
+| Korpus-Generator für Algorithmen und IdM-Formate; Docker-Setup mit Pebble und certbot | |
+
+**Befunde:** `INPUT.EXTENSION_UNREADABLE`, `VALIDITY.EXPIRED`,
+`VALIDITY.NOT_YET_VALID`, `VALIDITY.EXPIRES_SOON`.
+
+**Korpus:** `algorithms/`, `idm/`, `letsencrypt/`.
+
+**Abnahme:**
+
+- [ ] Für alle Korpus-Zertifikate stimmen Fingerprints, Seriennummer, Subject, Issuer, SANs und Laufzeit mit `openssl x509 -text` überein.
+- [ ] Alle Algorithmen des MVP und alle drei Key-Formate werden gelesen.
+- [ ] Steuer- und Bidi-Zeichen in Namen werden sichtbar gemacht, nicht ausgeführt.
+- [ ] E2E: Zertifikat ablegen → Details in beiden Sprachen, Ampel passend zum Prüfzeitpunkt.
+
+## S4 · Analyse-Engine
+
+**Ziel:** Der Kern baut Kanten, prüft Signaturen, findet alle Pfade und meldet
+die Befunde zu Signaturen und Chain-Aufbau. Die Befundliste in der Oberfläche
+wird vollständig.
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Index, Kantenkandidaten über Name oder AKI/SKI (E6) | Graph-Darstellung (S5) |
+| `crypto`-Adapter mit Prüfer-Verzeichnis (E10): RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 | Pfadvalidierung nach RFC 5280 (v1) |
+| Signatur je Kante, Selbstsignatur, CSR-Signatur; Ergebnisse je Kante zwischengespeichert | |
+| Pfadsuche mit Zyklusschutz und Tiefenlimit, Platzhalter, Rollen, bevorzugter Pfad | |
+| Regel-Framework; Vault-Gegenprobe `issuing_ca` | |
+| Befundliste: Schweregrad, Texte DE/EN (was, warum, wie beheben), Quelle; Klick wählt das Objekt im Bestand und in den Details | |
+| Leistungstest mit `perf/` | |
+
+**Befunde:** `SIG.INVALID`, `SIG.SELF_INVALID`, `SIG.UNSUPPORTED`,
+`SIG.CSR_INVALID`, `CHAIN.ISSUER_MISSING`, `CHAIN.NAME_MISMATCH`,
+`CHAIN.KEY_ID_MISMATCH`, `CHAIN.NAME_ENCODING_DIFFERS`, `CHAIN.ORDER`,
+`CHAIN.UNRELATED_IN_BUNDLE`, `CHAIN.MULTIPLE_PATHS`, `CHAIN.CYCLE`,
+`VAULT.ISSUING_CA_NOT_ISSUER`.
+
+**Korpus:** `broken/` für Signaturen und Chain-Aufbau, ein Fall mit
+Cross-Zertifikat, `perf/`.
+
+**Abnahme:**
+
+- [ ] Alle Fälle in `broken/` ergeben genau die erwarteten Befunde; für Signaturfehler stimmt das Ergebnis mit `openssl verify` überein.
+- [ ] Alle Fälle aus S2 und S3 haben die erwarteten Pfade.
+- [ ] `perf/` (50 Zertifikate) in unter 1 s analysiert.
+- [ ] Katalog-Abdeckung grün für alle Codes bis S4.
+
+## S5 · Chain-Graph
+
+**Ziel:** Der Bestand erscheint als Graph vom Root bis zum Leaf, mit Status je
+Kante und Knoten (U4).
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Layout mit elkjs in einem eigenen Worker (E8) | Zeitachse (v1) |
+| SVG-Darstellung: Knoten mit Rolle, Ampel und Algorithmus; Kanten mit Signatur-, Namens- und AKI/SKI-Status; Status auch ohne Farbe erkennbar | Abgleichskanten CSR ↔ Zertifikat (S6) |
+| Platzhalter mit erwartetem Subject, AKI und AIA-URL | |
+| mehrere Pfade und Cross-Zertifikate; bevorzugter Pfad hervorgehoben | |
+| Keys und CSRs mit gleichem Public Key am Zertifikat (`same-key`, soweit strukturell bekannt) | |
+| Verschieben und Zoomen; Tastatur: Knoten durchlaufen, auswählen | |
+| gekoppelte Auswahl zwischen Graph, Bestand, Details und Befunden | |
+
+**Abnahme:**
+
+- [ ] Für die Vault-, Let’s-Encrypt- und `broken/`-Fälle zeigt der Graph die erwarteten Knoten, Kanten und Platzhalter.
+- [ ] Der Fall mit Cross-Zertifikat zeigt einen verzweigten Graph.
+- [ ] Der Graph ist vollständig per Tastatur bedienbar; Kontraste nach WCAG AA in hell und dunkel.
+
+## S6 · Abgleich und MVP-Abnahme
+
+**Ziel:** CSR, Zertifikat und Key lassen sich abgleichen (U3, U7). Das MVP ist
+abgenommen.
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Abgleich CSR ↔ Zertifikat: gleicher Key, Subject, SANs übernommen/fehlend/ergänzt, Erweiterungen; Zuordnung automatisch und nach U5 | allgemeine Diff-Ansicht (v1) |
+| Key-Abgleich strukturell, sonst per Signatur-Probe im Worker (E9) | Export von Keys (v1) |
+| Abgleichstabelle in der Oberfläche; Abgleichskanten im Graph | |
+| Abnahme mit deinen echten Vault-Ausgaben in `corpus/local/` | |
+| Bedienungs- und Betriebsdoku im englischen README; erstes versioniertes Image | |
+
+**Befunde:** `MATCH.CSR_KEY_DIFFERS`, `MATCH.SAN_MISSING`, `MATCH.SAN_ADDED`,
+`MATCH.SUBJECT_CHANGED`, `MATCH.EXTENSION_CHANGED`, `MATCH.KEY_UNMATCHED`,
+`MATCH.KEY_CHECK_UNAVAILABLE`.
+
+**Korpus:** `broken/` für den Abgleich (SAN fehlt, Key passt nicht, Subject
+verändert); die CSR-Fälle aus V5.
+
+**Abnahme (zugleich MVP-Abnahme):**
+
+- [ ] Alle Korpusfälle grün, Katalog-Abdeckung für alle 34 Codes.
+- [ ] V1–V9 und deine Ausgaben in `corpus/local/` werden korrekt als Chain angezeigt.
+- [ ] Kein Snapshot, kein Export und keine Ansicht enthält Bytes eines Private Keys.
+- [ ] `perf/` weiterhin unter 1 s; Größenbericht dokumentiert.
+- [ ] Versioniertes Image in `ghcr.io`, Betrieb im README beschrieben.
+
+## Offene Punkte nach Sprint
+
+| Sprint | Punkte aus [offene-punkte.md](../architektur/offene-punkte.md) |
+| --- | --- |
+| S1 | W6 Einstellungen in `localStorage`, R1 WebCrypto in den Browsern |
+| S2 | U4 Bestand anhäufen, U8 verschlüsselte Keys |
+| S3 | R3 Byte-Positionen aus `asn1js` |
+| S4 | R2 Namensvergleich, R4 Randfälle bei Algorithmen |
+| S6 | U5 Gegenüberstellung bei verschiedenen Keys |
+| vor v1 | W5 Export und Speichern von Keys, W7 ML-DSA, W8 Quellen der Befunde, U2 Vertrauensanker, U11 Zielgruppe |

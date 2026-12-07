@@ -1,0 +1,283 @@
+# Architektur des PKI Inspectors (MVP)
+
+Stand: 07.12.2026 · abgestimmt
+
+Dieses Dokument plant die Umsetzung des MVP aus der
+[Roadmap](../PKI-Inspector-Anforderungen.md#roadmap). Spätere Phasen kommen nur
+vor, wo die Architektur sie nicht verbauen darf. Details stehen in eigenen
+Dokumenten:
+
+- [Datenmodell](datenmodell.md): Eingaben, Objekte, Beziehungen, Befunde
+- [Befundkatalog](befundkatalog.md): alle Befunde des MVP mit Code und Schweregrad
+- [Testkorpus](testkorpus.md): Aufbau, Erzeugung, Testarten
+- [Auslieferung](auslieferung.md): Dockerfile, nginx, CSP und Sicherheits-Header
+- [Offene Punkte](offene-punkte.md): Unklarheiten und Widersprüche in den Anforderungen
+
+## 1. Umfang des MVP
+
+Fertig, wenn jede Vault-Ausgabe aus dem Arbeitsalltag korrekt als Chain
+angezeigt wird. Welche Ausgaben das sind, legt der
+[Vault-Abnahmeumfang](testkorpus.md#31-vault-abnahmeumfang) fest (V1 bis V9).
+
+| Im MVP | Nicht im MVP |
+| --- | --- |
+| Eingabe per Drag & Drop, Datei und Paste, mehrere Dateien zugleich; der Bestand wächst mit jeder Eingabe | PKCS#12, CRL: werden erkannt und als „ab v2“ gemeldet |
+| Must-Formate: PEM (auch mehrere und gemischte Blöcke), DER, Base64 ohne Header, Vault-JSON mit und ohne `data`-Hülle, Vault-CLI als Tabelle und Einzelfeld, Kopie aus der Vault-Weboberfläche, `pem_bundle`, CSR, Private Keys (PKCS#1, PKCS#8, SEC1) | Pfadvalidierung nach RFC 5280 (v1) |
+| PKCS#7 / `.p7b`, vorgezogen aus v2: die enthaltenen Zertifikate (U9) | Konvertierung PKCS#7 → PEM (v1, mit dem Export) |
+| Reparatur von kaputtem PEM, Erkennungs-Zusammenfassung je Eingabe | ASN.1-Ansicht, Diff-Ansicht, Zeitachse (v1) |
+| Detailansicht mit Klartextnamen, Erklärungen, Fingerprints, Seriennummer hex/dezimal | Export, Konvertierung, openssl-Äquivalente (v1) |
+| Chain-Graph: Signatur, Namen und AKI/SKI je Kante; Rolle, Laufzeit-Ampel und Algorithmus je Knoten; Platzhalter für fehlende Glieder; mehrere Pfade | PWA und Offline-Betrieb (v1) |
+| Befunde zu Eingabe, Signaturen, Chain-Aufbau, Laufzeit und Abgleich | Verwendung (Hostname, EKU), Best Practices, Profile (v1/v2) |
+| CSR ↔ Zertifikat-Abgleich inkl. CSR-Signatur; Key-Abgleich, ohne den Key anzuzeigen | ML-DSA, Brainpool, Ed448 |
+| Querschnitt: Deutsch und Englisch, Dark Mode, Tastatur, CSP, Docker-Image | |
+
+Die Abgrenzung folgt den Entscheidungen W1, W2, U7 und U9 in den
+[offenen Punkten](offene-punkte.md).
+
+## 2. Pipeline und Laufzeitmodell
+
+Die Pipeline aus den Anforderungen bleibt, verteilt sich aber auf zwei Threads.
+Die Oberfläche liest nur Dateien ein und zeigt Ergebnisse. Alles, was fremde
+Bytes anfasst, läuft im Analyse-Worker.
+
+```
+ Haupt-Thread (Oberfläche)               │  Analyse-Worker (Kern)
+                                         │
+ Eingabe ───── Name + Bytes ────────────►│  Format-Erkennung ─► Parser ─► Objektmodell
+                                         │                                    │
+                                         │                                    ▼
+ Oberfläche ◄── Snapshot ohne Key-Material ◄──────────────────────────  Analyse-Engine
+                                         │
+                                         │  Key-Tresor: Private Keys, verlassen den Worker nie
+```
+
+Nach jeder Änderung schickt der Worker einen vollständigen, unveränderlichen
+Snapshot an die Oberfläche. Bei 50 Zertifikaten ist eine komplette
+Neuberechnung billiger und sicherer als inkrementelle Logik; Ergebnisse der
+Signaturprüfung werden je Kante zwischengespeichert.
+
+### Module
+
+| Modul | Paket | Aufgabe | Eingang → Ausgang |
+| --- | --- | --- | --- |
+| `input` | web | Dateien, Drag & Drop und Paste lesen, Größenlimit | Browser-Ereignis → `RawInput` |
+| `detect` | core | Format erkennen, PEM reparieren, Fundstellen merken | `RawInput` → `Fragment[]` |
+| `parse` | core | Fragmente lesen, zweistufig (ASN.1, dann Typ) | `Fragment` → `PkiObject` oder Lesefehler |
+| `model` | core | Bestand führen, Duplikate zusammenlegen, Herkunft halten | `PkiObject[]` → Bestand |
+| `analysis` | core | Kanten, Signaturen, Pfade, Rollen, Abgleich, Regeln | Bestand → Graph, Abgleiche, Befunde |
+| `findings` | core | Katalog: Code, Schweregrad, Quelle, Texte DE/EN | – |
+| `crypto` | core | WebCrypto-Adapter, Prüfer je Algorithmus, Key-Probe | – |
+| `oid` | core | OID-Verzeichnis mit Namen und Erklärungen DE/EN | – |
+| `worker` | web | Kern hosten, Nachrichtenprotokoll, Key-Tresor, Timeout | – |
+| `features/*` | web | Eingabe, Bestand, Chain-Graph, Details, Abgleich, Befunde | Snapshot → Oberfläche |
+
+### 2.1 Format-Erkennung
+
+Die Erkennung arbeitet in dieser Reihenfolge und ruft sich für eingebettete
+Inhalte selbst wieder auf:
+
+1. **Text oder binär:** BOM und Dekodierbarkeit prüfen (UTF-8, UTF-16 aus
+   Windows-Exporten).
+2. **JSON:** Ein generischer Walker durchläuft alle Strings und merkt sich den
+   Pfad (`data.ca_chain[1]`); jeder String geht erneut in die Erkennung. Ein
+   Vault-Adapter erkennt Vault-Antworten an ihren Feldern und benennt die Rollen
+   (`certificate`, `issuing_ca`, `ca_chain`, `private_key`). Kubernetes-Secrets
+   (`tls.crt` als Base64 von PEM) fallen damit fast kostenlos mit ab. Dieselbe
+   Rollenzuordnung gilt für die Tabellenausgabe der Vault-CLI: Der Adapter
+   erkennt die Spalten `Key` und `Value` und ordnet die PEM-Blöcke den Feldern zu.
+3. **PEM:** Ein eigener toleranter Scanner findet Blöcke auch zwischen fremdem
+   Text (Ausgaben von `openssl s_client -showcerts`, `openssl x509 -text`,
+   „Bag Attributes“, Vault-Tabellen), repariert CRLF, `\n`-Escapes, Leerzeichen
+   und fehlende Umbrüche und hält jede Reparatur fest. Er liest auch das
+   Listenformat der Vault-CLI: `[` vor dem ersten Block, mehrere Blöcke in einer
+   Zeile, `]` nach dem letzten (siehe [Beobachtungen an Vault 2.2.2](testkorpus.md#32-beobachtungen-an-vault-222)).
+4. **Base64 ohne Header** (z. B. `ipa cert-show`): dekodieren, wenn das Ergebnis
+   wie DER aussieht.
+5. **DER:** Struktur prüfen und Typ bestimmen: Zertifikat, CSR, CRL, PKCS#8,
+   PKCS#1, SEC1, SPKI, PKCS#7, PKCS#12. Entscheidend ist der Inhalt, nicht das
+   PEM-Label: Manche Quellen liefern PKCS#7 unter `BEGIN CERTIFICATE`. PKCS#7 ist
+   ein Behälter; seine Zertifikate gehen als eigene Fragmente weiter.
+6. **Sonst:** „nicht erkannt“ mit Grund und den ersten Bytes, nie stilles
+   Verwerfen.
+
+### 2.2 Parser
+
+- **Stufe 1, ASN.1** (`asn1js`): gelingt bei jedem gültigen DER, auch wenn der
+  Inhalt fachlich kaputt ist. Byte-Positionen werden von Anfang an mitgeführt;
+  darauf baut die ASN.1-Ansicht in v1 auf.
+- **Stufe 2, Typ** (`@peculiar/x509` für Zertifikate, CSRs und PKCS#7 über
+  `X509Certificates`, eigene schlanke Parser für Keys): Scheitert sie, bleibt das
+  Objekt mit Fehlergrund im Bestand.
+- **Private Keys:** PKCS#1 und SEC1 werden nach PKCS#8 umgesetzt, damit
+  WebCrypto sie importieren kann. Import nur als nicht extrahierbarer
+  `CryptoKey`.
+
+### 2.3 Analyse-Engine
+
+Feste Stufen, jede arbeitet auf dem Ergebnis der vorigen:
+
+1. **Index:** Subject (normalisiert), SKI, Fingerprint des Public Keys.
+2. **Kantenkandidaten:** Ein Zertifikat ist möglicher Aussteller, wenn der Name
+   passt **oder** AKI = SKI gilt. So entstehen auch Kanten, deren Prüfung
+   scheitert, und der Graph kann erklären: „Namen passen, Signatur nicht.“
+3. **Signaturen:** je Kante, Selbstsignatur je Root, CSR-Signatur. Unbekannte
+   Algorithmen ergeben „nicht prüfbar“, nicht „ungültig“.
+4. **Pfade:** Tiefensuche vom Leaf aufwärts mit Zyklusschutz und Tiefenlimit,
+   alle Pfade (Cross-Zertifikate). Fehlende Aussteller werden Platzhalter mit
+   erwartetem Subject, AKI und AIA-URL.
+5. **Rollen und Laufzeit:** Root, Intermediate, Leaf; Ampel relativ zum
+   Prüfzeitpunkt.
+6. **Abgleich:** CSR ↔ Zertifikat und Key ↔ Zertifikat/CSR über den Fingerprint
+   des Public Keys.
+7. **Regeln:** kleine, reine Funktionen auf dem bisherigen Ergebnis; jede liefert
+   Befunde mit Code aus dem Katalog.
+
+Der Prüfzeitpunkt ist ein Parameter (Standard: jetzt). Das macht Tests
+deterministisch und erlaubt später „prüfen zum Zeitpunkt X“.
+
+### 2.4 Oberfläche
+
+- **Aufbau:** links Eingabe und Bestand, in der Mitte der Chain-Graph, rechts
+  Details oder Abgleich, unten die Befunde. Die Auswahl ist gekoppelt: Ein Klick
+  auf Knoten, Befund oder Bestandseintrag zeigt dasselbe Objekt überall.
+- **Chain-Graph:** geschichtetes Layout mit elkjs (Root oben, Leaf unten), als
+  SVG in React gezeichnet, per Tastatur durchlaufbar.
+- **Fremde Strings:** Namen und SANs stammen aus fremden Dateien. React escaped
+  sie; `dangerouslySetInnerHTML` ist verboten; Steuer- und Bidi-Zeichen werden
+  sichtbar gemacht statt ausgeführt.
+- **Warnung bei Keys:** Enthält eine Eingabe einen Private Key, erscheint ein
+  deutlicher Hinweis an der Eingabe und im Bestand.
+
+## 3. Entscheidungen zur Abstimmung
+
+| # | Entscheidung | Begründung | Alternative |
+| --- | --- | --- | --- |
+| E1 | Monorepo mit zwei Paketen: `packages/core` (reines TypeScript, ohne DOM und React) und `apps/web` | Grenze technisch erzwungen; Kern in Node testbar, das WebCrypto mitbringt; später eine CLI möglich | ein Paket mit Ordnergrenzen |
+| E2 | Ganze Pipeline im Worker, Key-Tresor dort | Keys erreichen die Oberfläche nie; fremde Eingaben isoliert, Worker bei Hängern beendbar; Oberfläche flüssig | nur Signaturprüfung im Worker |
+| E3 | Zweistufiges Parsen (ASN.1 immer, Typ wenn möglich) | „Tolerantes Einlesen“; Grundlage der ASN.1-Ansicht | nur typisiertes Parsen |
+| E4 | Eigener toleranter PEM-Scanner vor `@peculiar/x509` | `PemConverter` erwartet laut Doku die PEM-Grammatik und bricht bei falschen Headern ab | Eingabe vorher per Regex glätten |
+| E5 | Generischer JSON-Walker plus Vault-Adapter | Vault in allen Varianten, Kubernetes und andere JSON-Quellen mit einem Mechanismus | fester Parser nur für Vault-Felder |
+| E6 | Eigener Graph-Aufbau statt `X509ChainBuilder` | Der Builder liefert laut Doku genau eine Kette; gebraucht werden alle Kandidaten, gescheiterte Kanten, Platzhalter und mehrere Pfade. Die Bibliothek dient für Parsen und `verify()` | Builder nutzen und ergänzen |
+| E7 | Befunde als Daten (Code und Parameter), Texte nur im Katalog | Zweisprachigkeit, Tests über Codes, Berichte und JSON-Export später ohne Umbau | Texte in den Regeln |
+| E8 | elkjs für das Graph-Layout, in einem eigenen Worker | wie in den Anforderungen vorgeschlagen; gutes Schichtenlayout mit Kantenführung, auch bei Cross-Zertifikaten und mehreren Pfaden. Das harte Größenbudget entfällt (W9). `elk.bundled.js` (0.12.2) hat minifiziert 1,65 MB. Lizenz EPL-2.0 oder GPL-3.0; wir nutzen EPL-2.0 und nennen die Bezugsquelle des Quelltexts in den Drittlizenzen. Ob elkjs erst mit dem ersten Graph nachgeladen wird, entscheidet Sprint 5 | eigenes Schichtenlayout; `@dagrejs/dagre` |
+| E9 | Key-Abgleich erst strukturell, sonst per Signatur-Probe | RSA-Keys enthalten n und e, EC- und Ed25519-Keys oft den Public Key; sonst signiert der Worker einen Zufallswert und prüft ihn mit dem Key aus Zertifikat oder CSR. Keine Krypto-Zusatzbibliothek | Public Key mit `@noble/curves` ableiten |
+| E10 | Algorithmen als Verzeichnis je OID | „nicht prüfbar“ statt „ungültig“; ML-DSA kommt später als Eintrag dazu | feste Fallunterscheidung |
+| E11 | Prüfzeitpunkt als Parameter | deterministische Tests; „prüfen zum Zeitpunkt X“ später | immer `Date.now()` |
+| E12 | Grenzen für Eingaben (Größe je Eingabe, ASN.1-Tiefe, Objektzahl) und Worker-Timeout | feindliche oder kaputte Dateien dürfen die App nicht aufhängen | keine Grenzen |
+| E13 | Kein Router, keine Daten in der URL, keine Persistenz von PKI-Daten; nur Sprache und Theme in `localStorage` | Datenschutz; siehe W6 | gar keine Persistenz |
+| E14 | Styles als CSS Modules mit CSS-Variablen, kein CSS-in-JS mit Laufzeit-Injection | verträgt sich mit `style-src 'self'` ohne `'unsafe-inline'` | Tailwind (ebenfalls CSP-tauglich) |
+| E15 | Eigene kleine i18n-Lösung: typisierte Kataloge DE/EN und `Intl.PluralRules` | zwei Sprachen, fehlende Übersetzungen fallen beim Typprüfen auf | i18next |
+| E16 | pnpm-Workspace, eingefrorenes Lockfile, exakte Node-Version und Image-Digests gepinnt | reproduzierbarer Build | npm-Workspaces |
+| E17 | GitHub: Repository, GitHub Actions als CI, Image in der GitHub Container Registry (`ghcr.io`) | Entscheidung U10; alles an einem Ort, öffentlich nachvollziehbar | GitLab |
+
+## 4. Projektstruktur
+
+```
+pki-inspector/
+├── README.md
+├── LICENSE, NOTICE                Apache 2.0, Drittlizenzen
+├── .github/
+│   ├── workflows/                 CI: Lint, Tests, E2E, Build, Image
+│   └── secret_scanning.yml        Ausnahme für die Testschlüssel im Korpus
+├── package.json                   Workspace-Wurzel, Skripte, packageManager-Pin
+├── pnpm-workspace.yaml, pnpm-lock.yaml
+├── .nvmrc                         exakte Node-Version
+├── tsconfig.base.json
+├── eslint.config.js               inkl. Importgrenzen zwischen core und web
+├── Dockerfile, .dockerignore
+├── deploy/
+│   └── nginx/
+│       ├── default.conf
+│       └── security-headers.conf  aus derselben Quelle wie das CSP-Meta-Tag erzeugt
+├── packages/
+│   └── core/                      @pki-inspector/core – reines TypeScript, kein DOM
+│       ├── src/
+│       │   ├── detect/            Textdekodierung, PEM-Scanner, Base64, DER-Sniffing, JSON-Walker, Vault-Adapter
+│       │   ├── parse/             ASN.1-Stufe, Zertifikat, CSR, Keys, Namen, Erweiterungen
+│       │   ├── model/             Typen, Bestand, IDs, Fingerprints, Snapshot
+│       │   ├── analysis/          Index, Kanten, Pfade, Rollen, Abgleich
+│       │   │   └── rules/         je Bereich eine Datei: input, signature, chain, validity, match
+│       │   ├── findings/          Katalog (Codes, Schweregrad, Quellen) und Texte de/en
+│       │   ├── crypto/            WebCrypto-Adapter, Prüfer-Verzeichnis, Key-Probe
+│       │   ├── oid/               OID-Verzeichnis mit Erklärungen de/en
+│       │   └── index.ts           öffentliche API
+│       └── test/                  Unit-Tests, Korpus-Test, Leistungstest
+├── apps/
+│   └── web/                       @pki-inspector/web – React-Oberfläche
+│       ├── index.html             mit CSP-Meta-Tag
+│       ├── public/
+│       ├── src/
+│       │   ├── worker/            Worker-Einstieg, Nachrichtenprotokoll, Key-Tresor, Timeout
+│       │   ├── state/             Store: Snapshot und UI-Zustand (Auswahl, Sprache, Theme)
+│       │   ├── i18n/              UI-Texte de/en, Sprachumschaltung
+│       │   ├── features/
+│       │   │   ├── input/         Dropzone, Paste, Erkennungs-Zusammenfassung
+│       │   │   ├── inventory/     Bestandsliste
+│       │   │   ├── chain-graph/   Layout und SVG-Darstellung
+│       │   │   ├── details/       Detailansicht
+│       │   │   ├── compare/       CSR ↔ Zertifikat, Key-Abgleich
+│       │   │   └── findings/      Befundliste
+│       │   ├── components/        gemeinsame Bausteine (Panels, Status-Badges, Tabellen)
+│       │   └── styles/            Design-Tokens, hell und dunkel
+│       └── e2e/                   Playwright-Tests
+├── corpus/                        Testkorpus, siehe testkorpus.md
+├── tools/
+│   └── corpus-gen/                Generator (TypeScript), Docker-Setups für Vault und Pebble
+└── docs/
+    ├── README.md                  Doku-Index und Arbeitsweise
+    ├── PKI-Inspector-Anforderungen.md
+    ├── architektur/               dieses Dokument und die Detaildokumente
+    └── sprints/                   Sprint-Schnitt und je Sprint ein Planungsdokument
+```
+
+Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
+
+## 5. Technologie
+
+| Bereich | Wahl | Bemerkung |
+| --- | --- | --- |
+| Sprache | TypeScript, `strict` | |
+| Build | Vite | Worker als eigenes Modul, Code-Splitting |
+| Oberfläche | React | |
+| Zustand | kleiner Store (z. B. Zustand) | Festlegung in Sprint 1 |
+| Parsing | `@peculiar/x509` 3.x (MIT), `asn1js` 4.x (BSD-3-Clause) | PKCS#7 über `X509Certificates` aus `@peculiar/x509`; `pkijs` 4.x (BSD-3-Clause) frühestens ab v2 für PKCS#12 und CRL |
+| Krypto | WebCrypto | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 |
+| Graph-Layout | elkjs 0.12.x (EPL-2.0) | siehe E8 |
+| Tests | Vitest (Kern, Komponenten), Playwright (E2E in Chromium, Firefox, WebKit) | |
+| Lint | ESLint mit Importgrenzen | core darf nichts aus web und kein DOM importieren |
+| Paketmanager | pnpm, per `packageManager` gepinnt | |
+| Node | aktuelle LTS, exakt gepinnt | lokal vorhanden: 24.13.1 |
+| Auslieferung | nginx-unprivileged im Docker-Image, veröffentlicht in `ghcr.io` | siehe [Auslieferung](auslieferung.md) |
+| CI | GitHub Actions | siehe E17 |
+
+Versionen werden in Sprint 1 festgelegt und danach nur bewusst erhöht.
+
+## 6. Qualität
+
+- **Unit-Tests** im Kern für Erkennung, Parser, Regeln.
+- **Korpus-Test:** ein tabellengetriebener Test lädt jeden Fall aus `corpus/` und
+  vergleicht Objekte, Pfade und Befunde mit der Erwartung.
+- **Katalog-Abdeckung:** ein Test schlägt fehl, wenn ein Befundcode in keinem
+  Korpusfall erwartet wird. So gilt „jeder Befund hat einen Testfall“ technisch.
+- **E2E:** Datei ablegen → Graph und Befunde erscheinen; keine CSP-Verstöße;
+  nach dem Laden keine Netzwerkanfragen; im Container die Sicherheits-Header.
+- **Messungen in der CI:** Die Analysezeit für 50 Zertifikate muss unter 1 s
+  bleiben. Die Größe der beim Start geladenen Dateien wird bei jedem Build
+  berichtet, damit Sprünge auffallen; ein hartes Limit gibt es nicht (W9).
+
+Die CI läuft auf GitHub Actions (E17).
+
+## 7. Vorausschau
+
+Was das MVP vorbereitet, damit spätere Phasen keinen Umbau brauchen:
+
+| Später | Vorbereitung im MVP |
+| --- | --- |
+| Pfadvalidierung RFC 5280 (v1) | weitere Analysestufe auf den gefundenen Pfaden; Vertrauensanker klären (U2) |
+| ASN.1-Ansicht (v1) | DER und Byte-Positionen je Objekt aus Stufe 1 |
+| Diff-Ansicht (v1) | Vergleichsfunktionen im Kern; der CSR-Abgleich nutzt sie schon |
+| Export und Konvertierung (v1) | DER je Objekt im Modell; Keys nur über eine eigene Worker-Aktion |
+| PWA (v1) | Service Worker braucht eine eigene CSP (W3) |
+| PKCS#12 (v2) | Passwort geht direkt in den Worker; alte Exporte mit RC2 oder 3DES brauchen JS-Krypto, weil WebCrypto beide nicht kennt |
+| ML-DSA (v2) | Prüfer-Verzeichnis je OID (E10) |
+| zlint als WebAssembly (später) | braucht `'wasm-unsafe-eval'` und eine Lösung für `connect-src` (W3) |

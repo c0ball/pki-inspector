@@ -1,0 +1,32 @@
+# Dokumentation
+
+| Dokument | Inhalt |
+| --- | --- |
+| [Anforderungen](PKI-Inspector-Anforderungen.md) | Ziel, Anwendungsfälle, Formate, Prüfungen, Roadmap |
+| [Architektur](architektur/README.md) | MVP-Umfang, Pipeline, Module, Entscheidungen, Projektstruktur, Technologie |
+| [Datenmodell](architektur/datenmodell.md) | Eingaben, Objekte, Graph, Abgleich, Befunde, Snapshot |
+| [Befundkatalog](architektur/befundkatalog.md) | alle Befundcodes des MVP mit Schweregrad und Quelle |
+| [Testkorpus](architektur/testkorpus.md) | Aufbau, Erzeugung und Testarten |
+| [Auslieferung](architektur/auslieferung.md) | Dockerfile, nginx, CSP, Sicherheits-Header |
+| [Offene Punkte](architektur/offene-punkte.md) | Unklarheiten und Widersprüche in den Anforderungen |
+| [Sprints](sprints/README.md) | Arbeitsweise, Stand der Sprints, je Sprint ein Planungsdokument |
+| [Sprint-Schnitt](sprints/sprint-schnitt.md) | Ziel, Scope und Abnahme der sechs MVP-Sprints |
+
+## Arbeitsweise
+
+1. Gesamtarchitektur planen und abstimmen.
+2. Plan in Sprints schneiden und den Scope je Sprint festhalten.
+3. Je Sprint eine eigene Planungssession für die Details.
+4. Umsetzung.
+
+Details in [sprints/README.md](sprints/README.md).
+
+## Konventionen
+
+- **Sprache:** Code ist englisch, also Bezeichner, Kommentare, Testnamen und
+  Testdaten wie `case.json`. Englisch sind auch das README im Projektstamm und
+  alle READMEs in Code-Ordnern, z. B. `corpus/README.md`. Die Dokumente unter
+  `docs/` bleiben deutsch; Fachbegriffe (Subject, SAN, AKI) bleiben dort
+  englisch. Texte der Oberfläche und der Befunde gibt es in beiden Sprachen.
+- Jedes Dokument beginnt mit einer Stand-Zeile.
+- Entscheidungen haben IDs: `E…` in der Architektur, `S-NN-…` in Sprintdokumenten.
