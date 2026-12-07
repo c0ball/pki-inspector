@@ -26,6 +26,22 @@ export const messagesDe = {
   "panel.findings.title": "Befunde",
   "panel.findings.empty": "Keine Befunde.",
 
+  "status.error": "Fehler",
+  "status.warning": "Warnung",
+  "status.info": "Hinweis",
+  "status.ok": "Gültig",
+  "status.unverifiable": "Nicht prüfbar",
+  "status.placeholder": "Fehlt",
+  "status.expiring": "Läuft bald ab",
+  "status.privateKey": "Private Key",
+
+  "role.root": "Root",
+  "role.intermediate": "Intermediate",
+  "role.leaf": "Leaf",
+  "role.csr": "CSR",
+  "role.key": "Private Key",
+  "role.placeholder": "Fehlender Aussteller",
+
   "about.open": "Über",
   "about.title": "Über PKI Inspector",
   "about.version": "Version",
