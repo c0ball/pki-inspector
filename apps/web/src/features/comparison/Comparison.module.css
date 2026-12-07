@@ -110,3 +110,28 @@
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: -2px;
 }
+
+/* Fixed shares, so names in the CSR and certificate columns do not break
+   inside a label when the result column is long. */
+.comparison table {
+  table-layout: fixed;
+}
+
+.comparison thead th:nth-child(1) {
+  width: 18%;
+}
+
+.comparison thead th:nth-child(2),
+.comparison thead th:nth-child(3) {
+  width: 28%;
+}
+
+.comparison thead th:nth-child(4) {
+  width: 26%;
+}
+
+/* Long names in a result wrap inside the column. */
+.results * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
