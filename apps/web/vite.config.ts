@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from "node:path";
 import react from "@vitejs/plugin-react";
+import optimizeLocales from "@react-aria/optimize-locales-plugin";
 import { defineConfig } from "vite";
 import { resolveBuildInfo } from "./config/build-info.ts";
 import { securityHeaders } from "./config/security-headers.ts";
@@ -19,6 +20,8 @@ export default defineConfig({
   // Relative asset URLs, so the static files work under any path.
   base: "./",
   plugins: [
+    // React Aria ships its texts in 30+ languages; keep the app's two (S-04-10).
+    optimizeLocales.vite({ locales: ["de-DE", "en-US"] }),
     react(),
     thirdPartyLicensePlugin(thirdParty),
     cssPackageLicensePlugin(thirdParty),
