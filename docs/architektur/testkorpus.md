@@ -17,6 +17,9 @@ enthält echte Ausgaben der Referenzquellen und absichtlich fehlerhafte Fälle.
 ```
 corpus/
 ├── README.md               Regeln, Aufbau, Anleitung zum Ergänzen
+├── case.schema.json        Schema der case.json
+├── keys/                   feste Testschlüssel für alle Generatoren
+├── smoke/                  Minimalfälle für den Runner selbst
 ├── vault/                  echte Ausgaben eines Vault-Dev-Servers
 ├── letsencrypt/            certbot-Layout gegen Pebble; öffentliche LE-Chains
 ├── idm/                    Formate von Red Hat IdM/FreeIPA
@@ -53,16 +56,23 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
   lässt den Test scheitern; so fallen Regressionen und Fehlalarme auf.
 - `aliases` macht Pfade und Verweise lesbar, ohne Fingerprints im Test zu
   wiederholen.
+- `fragments` (seit Sprint 2) ist die vollständige Liste der erwarteten
+  Fragmente mit Typ, Vault-Rolle (`role`) und Reparaturen (`repairs`). `ref`
+  nennt die Fundstelle: `chain.pem:pem[1]` (zweiter PEM-Block),
+  `response.json:data.ca_chain[0]` (JSON-Pfad), `response.json:data.certificate#1`
+  (zweiter Block in einem JSON-String), `chain.p7b/p7[0]` (erstes Zertifikat im
+  PKCS#7), `leaf.der` (ganze Datei). `paths` und `aliases` bleiben optional, bis
+  Sprint 4 Pfade baut.
 - Erwartet werden Codes und Zählungen, keine übersetzten Texte.
 
 ## 3. Inhalte je Ordner
 
 | Ordner | Inhalt | Herkunft |
 | --- | --- | --- |
-| `vault/` | alle Ausgaben aus dem Abnahmeumfang (3.1), je Ausgabe ein Fall `V<n>-<thema>` | Vault-Dev-Server im Container, Skript ruft CLI und API auf und speichert die Ausgaben unverändert; V9 einmalig von Hand |
+| `vault/` | alle Ausgaben aus dem Abnahmeumfang (3.1), je Ausgabe ein Fall `v<n>-<thema>` (22 Fälle) | Vault-Dev-Server im Container, der Generator ruft CLI und API auf und speichert die Ausgaben unverändert; V9 kopiert er per Playwright aus der Weboberfläche |
 | `letsencrypt/` | `cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem` im certbot-Layout | certbot gegen Pebble (ACME-Testserver von Let’s Encrypt) im Container; dazu öffentliche Chains echter LE-Zertifikate, nur Zertifikate |
 | `idm/` | `ipa cert-show`-Ausgabe (einzeiliges Base64-DER ohne Header), certmonger-PEM | synthetisch aus einer eigenen Test-CA; echte Beispiele nur, wenn bereinigt (U6) |
-| `formats/` | CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
+| `formats/` | (27 Fälle) CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
 | `algorithms/` | RSA 2048/3072/4096 mit PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519; zusätzlich je ein CSR und ein Key in PKCS#1, PKCS#8 und SEC1 | Generator |
 | `broken/` | falsche Signatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, Duplikat, fehlendes Intermediate, abgelaufen, CSR mit kaputter Signatur, Key passt nicht, abgeschnittenes DER, `issuing_ca` passt nicht | Generator |
 | `perf/` | Bundle aus 50 Zertifikaten in mehreren Chains | Generator |
@@ -84,7 +94,7 @@ RSA, EC und Ed25519.
 | V6 | API-Antworten per curl, mit `data`-Hülle | `issue` und `sign` |
 | V7 | `vault read pki_int/cert/<serial>` und `pki_int/cert/ca_chain` | JSON und Tabelle |
 | V8 | CSR aus `pki_int/intermediate/generate/internal`, Ergebnis von `pki/root/sign-intermediate` | JSON |
-| V9 | Kopie aus der Vault-Weboberfläche | Zertifikat und CA-Chain, von Hand aus dem Dev-Server kopiert |
+| V9 | Kopie aus der Vault-Weboberfläche | Zertifikat und CA-Chain über die Kopier-Schaltflächen, per Playwright aus dem Dev-Server |
 
 **Vault-Version:** 2.2.2, wie im Arbeitsalltag. Das Docker-Setup pinnt
 `hashicorp/vault:2.2.2@sha256:dfa48c2fa2b0099ccb47681ec5c4804bf5aec9d6879ecfee07ad4b92a5427ad6`;
@@ -105,25 +115,32 @@ Am 07.12.2026 mit einer lokalen Dev-Instanz erhoben (V1 bis V8, alle Key-Typen).
 | Tabelle und `-field=ca_chain` geben Listen im Go-Format aus: `[` direkt vor dem ersten `-----BEGIN`, END und nächstes BEGIN in **einer** Zeile mit Leerzeichen dazwischen, `]` direkt nach dem letzten `-----END` | PEM-Scanner muss das lesen; strenge PEM-Parser scheitern hier. Bekannte Vault-Form, keine Reparatur, also kein `INPUT.REPAIRED` |
 | Tabelle: Die erste PEM-Zeile steht in derselben Zeile wie der Feldname, die Base64-Zeilen danach ohne Einrückung; die Breite der Schlüsselspalte hängt vom längsten Feldnamen ab | Vault-Adapter erkennt die Spalten über die Kopfzeilen `Key`/`Value` und `---`/`-----`, nicht über feste Breiten |
 | `-field=…` endet ohne abschließenden Zeilenumbruch | tolerieren, kein Befund |
-| Metadaten `serial_number` und `authority_key_id` (hex mit Doppelpunkten), `expiration` (Unix-Zeit) | Vault-Adapter kann sie gegen das gelesene Zertifikat prüfen (Umfang klärt die Planung von Sprint 2) |
+| Metadaten `serial_number` und `authority_key_id` (hex mit Doppelpunkten), `expiration` (Unix-Zeit) | im MVP keine Gegenprobe (S-02-10); offen als U12 vor v1 |
+| `read pki_int/cert/<serial>` liefert nur `certificate`, `authority_key_id` und die Felder zur Sperrung (`revocation_time`, `revocation_reason`, `revocation_time_rfc3339`), ohne `serial_number`, `expiration` oder `issuing_ca` | der Adapter erkennt Vault auch an `authority_key_id` und `revocation_time` |
+| Warnungen stehen im JSON unter `warnings`, z. B. bei `sign` mit `common_name` und `use_csr_common_name` oder bei Intermediate-Mounts ohne AIA-URLs (V8). Die CLI schreibt sie in der Tabellenform nach stderr; eine Kopie aus dem Terminal hat sie über der Tabelle | der Adapter findet die Kopfzeilen der Tabelle auch nach fremdem Text; ein Unit-Test belegt das |
+| `ca_chain` enthält, was beim Import des Intermediates (`set-signed`) mitkam. Der Generator importiert wie das Tutorial von HashiCorp Intermediate und Root; ohne Root endet jede `ca_chain` beim Intermediate | eine `ca_chain` ohne Root ist kein Eingabefehler; was dann fehlt, zeigt die Pfadsuche (S4) |
+| Weboberfläche: „Copy“ beim Zertifikat liefert den PEM-Block, „CA Chain“ beim Issuer Intermediate und Root als PEM-Blöcke mit einer Leerzeile dazwischen | V9 liest sich wie eine PEM-Datei, ohne Reparatur |
 
-Die Rohausgaben dieser Erkundung sind nicht im Repository; der Generator in
-Sprint 2 erzeugt sie reproduzierbar neu.
+Die Ausgaben liegen seit Sprint 2 unter `corpus/vault/`; der Generator erzeugt
+sie reproduzierbar neu.
 
 ## 4. Erzeugung
 
 Unter `tools/corpus-gen/`:
 
 - **Generator in TypeScript** (Node, `@peculiar/x509`, `asn1js`, WebCrypto) für
-  `formats/`, `algorithms/`, `broken/`, `idm/` und `perf/`. Er braucht volle
+  `formats/` (seit Sprint 2: `pnpm --filter @pki-inspector/corpus-gen formats`),
+  `algorithms/`, `broken/`, `idm/` und `perf/`. Er braucht volle
   Kontrolle über die Bytes: TBS nach dem Signieren ändern, Namen mit anderem
   String-Typ kodieren, ein Bit der Signatur kippen, AKI absichtlich falsch setzen.
-- **Vault:** Docker-Setup mit `vault server -dev` und einem Skript, das Root- und
-  Intermediate-Mount anlegt und die Ausgaben V1 bis V8 per CLI und curl abruft.
-  Die Ausgaben werden unverändert gespeichert, auch die Tabellenform, damit das
-  echte Vault-Format getestet wird. Lange TTL wählen, damit der Prüfzeitpunkt im
-  Gültigkeitsfenster liegt. V9 wird einmalig aus der Weboberfläche desselben
-  Dev-Servers kopiert; die Anleitung steht im Korpus-README.
+- **Vault:** `tools/corpus-gen/vault/compose.yaml` startet den gepinnten
+  Dev-Server, `tools/corpus-gen/src/vault.ts` (`pnpm --filter
+  @pki-inspector/corpus-gen vault`) legt Root- und Intermediate-Mount an und ruft
+  die Ausgaben V1 bis V8 per CLI und API ab. Die Ausgaben werden unverändert
+  gespeichert, auch die Tabellenform, damit das echte Vault-Format getestet wird.
+  Die TTL ist lang, damit der Prüfzeitpunkt im Gültigkeitsfenster liegt. V9
+  kopiert Playwright über die Kopier-Schaltflächen der Weboberfläche desselben
+  Servers. Jeder Lauf erzeugt alle Vault-Fälle neu, samt `case.json`.
 - **Let’s Encrypt:** Docker-Setup mit Pebble und certbot.
 - **Gegenprobe (optional):** Für fehlerhafte Fälle hält `case.json` fest, was
   `openssl verify` dazu sagt. So ist belegt, dass der Fehler wirklich im
@@ -142,7 +159,7 @@ seinen Prüfzeitpunkt.
 
 | Test | Ort | Prüft |
 | --- | --- | --- |
-| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Objekte, Pfade, vollständige Befundmenge |
+| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Fragmente, Objekte, Pfade, vollständige Befundmenge |
 | Katalog-Abdeckung | `packages/core/test` | jeder Code aus dem Befundkatalog kommt in mindestens einem `expect.findings` vor |
 | Leistung | `packages/core/test` | `perf/` wird in unter 1 s analysiert (Node, in der CI mit Spielraum) |
 | Lokaler Korpus | `packages/core/test` | Fälle in `corpus/local/` ohne `case.json` mit Mindesterwartung: kein `INPUT.UNREADABLE`, kein `INPUT.UNRECOGNIZED`, jedes Zertifikat liegt auf einem Pfad |

@@ -183,14 +183,81 @@ mit Namen; S2 liefert die Fragmentzeilen ohne Namen (S-02-5).
 
 ## Abnahme
 
-- [ ] Alle Fälle in `formats/` und `vault/` grün: Behälter, Fragmente, Typen, Vault-Rollen, Reparaturen, Befunde, jeweils vollständig.
-- [ ] Jede Vault-Ausgabe V1–V9 ergibt die richtige Zusammenfassung.
-- [ ] Ein Test belegt, dass kein Snapshot Bytes eines Private Keys enthält, auch nicht bei verschlüsselten Keys und `pem_bundle`.
-- [ ] Katalog-Abdeckung grün für die 10 Codes von S2; Abdeckung `packages/core` ≥ 90 %.
-- [ ] E2E in drei Browsern: Vault-JSON ablegen → Zusammenfassung und Key-Hinweis; eingefügter Text wird erkannt; UTF-16-Datei wird gelesen; zu große Datei wird abgelehnt, ohne gelesen zu werden; Eingabe entfernen und Bestand leeren; keine CSP-Verstöße, keine Anfragen nach dem Laden.
-- [ ] Screenshot-Baselines für die neuen Ansichten; axe ohne Verstöße.
+- [x] Alle Fälle in `formats/` und `vault/` grün: Behälter, Fragmente, Typen, Vault-Rollen, Reparaturen, Befunde, jeweils vollständig.
+- [x] Jede Vault-Ausgabe V1–V9 ergibt die richtige Zusammenfassung.
+- [x] Ein Test belegt, dass kein Snapshot Bytes eines Private Keys enthält, auch nicht bei verschlüsselten Keys und `pem_bundle`.
+- [x] Katalog-Abdeckung grün für die 10 Codes von S2; Abdeckung `packages/core` ≥ 90 %.
+- [x] E2E in drei Browsern: Vault-JSON ablegen → Zusammenfassung und Key-Hinweis; eingefügter Text wird erkannt; UTF-16-Datei wird gelesen; zu große Datei wird abgelehnt, ohne gelesen zu werden; Eingabe entfernen und Bestand leeren; keine CSP-Verstöße, keine Anfragen nach dem Laden.
+- [x] Screenshot-Baselines für die neuen Ansichten; axe ohne Verstöße.
 - [ ] Der Projektinhaber hat die Eingabe im Browser mit eigenen Vault-Ausgaben ausprobiert.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 07.12.2026 auf `sprint/02-eingabe`, PR #7. Lokal grün: Lint,
+Typen, Lint-Probe, 122 Kern- und Korpustests (Abdeckung `packages/core` 93 %
+der Zeilen), 148 Web- und Komponententests, E2E in drei Browsern (bis auf die
+bekannte R1-Ausnahme von WebKit auf macOS), 43 Screenshot-Tests. Offen ist die
+Abnahme durch den Projektinhaber mit eigenen Vault-Ausgaben.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Lässt sich V9 per Playwright aus der Vault-Weboberfläche kopieren? | ja, über die Kopier-Schaltflächen und die Zwischenablage; der Generator erzeugt V9 mit den übrigen Fällen |
+| Liefern alle drei Browser beim Ablegen von Ordnern ein erkennbares Signal? | automatisch nicht prüfbar: Playwright kann keine echten Ordner ablegen. Ein Komponententest prüft den Hinweis für Ordner-Einträge; die Prüfung von Hand in drei Browsern gehört zur Abnahme |
+| Greift das `paste`-Ereignis in allen drei Browsern auch ohne fokussiertes Feld? | ja; der E2E-Test fügt per Tastatur ein, während kein Feld den Fokus hat. Ein künstliches `ClipboardEvent` taugt nicht als Test: Firefox gibt ihm leere `clipboardData` |
+| Bleiben 5 MB Eingabe mit vielen Blöcken unter dem Timeout von 10 s? | ja; in Node 40 bis 210 ms je nach Inhalt, am langsamsten 5 MB Text ohne PKI-Inhalt |
+
+### Abweichungen vom Plan
+
+- **Vault-Generator in TypeScript** (`tools/corpus-gen/src/vault.ts`) statt
+  `generate.sh` (S-02-11): JSON-Antworten auswerten, Erwartungen berechnen und
+  V9 per Playwright kopieren ging in einer Sprache einfacher. Dafür kamen
+  `@peculiar/asn1-schema`, `reflect-metadata` und `playwright` als
+  Dev-Abhängigkeiten von `tools/corpus-gen` dazu (S-02-20); App und Kern haben
+  keine neue Abhängigkeit.
+- **V9 automatisiert** (erste Option von S-02-12); das Korpus-README beschreibt
+  das Kopieren von Hand nur noch als Ausweg.
+- **Intermediate samt Root importiert**, wie im Tutorial von HashiCorp. Im
+  ersten Lauf endete jede `ca_chain` beim Intermediate; die Beobachtungen aus der
+  Erkundung zeigten die Root mit.
+- **Key-IDs ohne Public Key** sind `key:<InputId>-<n>` statt einer Zufalls-ID
+  (S-02-15), damit Snapshots und Tests reproduzierbar bleiben.
+- **Befund-Parameter sind Codes** (`base64-invalid`, `certificate`), die die
+  Oberfläche übersetzt, statt fertiger Texte. Die Texte DE/EN stellen deshalb
+  keinen Artikel vor einen Parameter; drei Texte wurden dafür umformuliert.
+- **Datenmodell:** `UnparsedObject` und `InventoryObject` für Zertifikate und
+  CSRs, die erkannt, aber noch nicht gelesen sind; `detectedType` kennt
+  `public-key`.
+- **Korpus:** 27 Fälle in `formats/` (geplant etwa 18) und 22 in `vault/`
+  (geplant etwa 25: V3 liegt als ein Fall mit vier Dateien vor). Die
+  Beschreibung von V2 behauptete eine AIA-Warnung über der Tabelle; Vault gibt
+  sie bei `issue` nicht aus und schreibt Warnungen ohnehin nach stderr. Ein
+  Unit-Test belegt jetzt, dass eine Terminal-Kopie mit Warnung erkannt wird.
+- **Oberfläche:** Kopf der Eingabe mit Symbol-Schaltflächen, Fragmentzeilen mit
+  Typ und Kennung, Fundstelle darunter; Einzelheiten im
+  [Zwischenstand der Gestaltungsreferenz](../design/README.md#zwischenstand-nach-sprint-2).
+- **E2E-Grenzen:** Chromium liest Dateien aus einem künstlichen Drop nicht
+  (`webkitGetAsEntry()` gibt `null`, React Aria überspringt sie). Der Datei-Drop
+  läuft deshalb in Firefox und WebKit, ein Text-Drop in allen drei Browsern.
+
+### Unterwegs behobene Fehler
+
+- Reparaturen hingen an Blöcken, die gar nicht gelesen werden (OpenSSH, PGP).
+- Binäre Dateien wie JPEG galten als „nicht lesbar“ statt „nicht erkannt“.
+- `vault read pki_int/cert/<serial>` wurde nicht als Vault erkannt; der Adapter
+  kennt jetzt auch `authority_key_id` und `revocation_time`.
+- Der Text eines Hinweises wurde doppelt vorgelesen, weil das Statussymbol
+  seine eigene Beschriftung trug; das Symbol ist im Hinweis jetzt dekorativ.
+- Playwrights Firefox stürzt ab, wenn ein Skript nach einer Eingabeaktion
+  `ariaLabelledByElements` liest; axe tut das beim versteckten Button der
+  Ablagefläche. Die App liest diese Eigenschaften nicht. Der axe-Test entfernt
+  sie in Firefox, axe liest dann das Attribut.
+
+### Offen
+
+- Abnahme durch den Projektinhaber mit eigenen Vault-Ausgaben, dabei Ordner in
+  Chromium, Firefox und Safari ablegen.
+- Das Haupt-Bundle hat unkomprimiert 546 KB. Ob die Parser-Bibliotheken aus S3
+  in einen eigenen Chunk gehören, entscheidet die Planung von S3.
+- Namen, Laufzeit und Details der Objekte, Graph und Detailansicht: S3 bis S5.

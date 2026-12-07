@@ -77,8 +77,9 @@ Signaturprüfung werden je Kante zwischengespeichert.
 Die Erkennung arbeitet in dieser Reihenfolge und ruft sich für eingebettete
 Inhalte selbst wieder auf:
 
-1. **Text oder binär:** BOM und Dekodierbarkeit prüfen (UTF-8, UTF-16 aus
-   Windows-Exporten).
+1. **Text oder binär:** Text ist gültiges UTF-8 (ein BOM wird entfernt) oder
+   UTF-16 mit BOM (Windows-Exporte); UTF-16 ohne BOM wird nicht erraten. Binäres,
+   das nicht mit einer DER-SEQUENCE beginnt, ist sofort „nicht erkannt“.
 2. **JSON:** Ein generischer Walker durchläuft alle Strings und merkt sich den
    Pfad (`data.ca_chain[1]`); jeder String geht erneut in die Erkennung. Ein
    Vault-Adapter erkennt Vault-Antworten an ihren Feldern und benennt die Rollen
@@ -100,6 +101,29 @@ Inhalte selbst wieder auf:
    ein Behälter; seine Zertifikate gehen als eigene Fragmente weiter.
 6. **Sonst:** „nicht erkannt“ mit Grund und den ersten Bytes, nie stilles
    Verwerfen.
+
+Umgesetzt in `packages/core/src/detect/` (Sprint 2) mit einem eigenen, strengen
+DER-Leser für die Typbestimmung; `asn1js` und `@peculiar/x509` lesen erst ab
+Sprint 3 die Felder. Was erkannt, aber noch nicht gelesen ist, steht als
+`UnparsedObject` im Bestand (siehe [Datenmodell](datenmodell.md#2-objekte)).
+
+#### Grenzen der Erkennung
+
+Entscheidung S-02-7 zu E12. Wird eine Grenze überschritten, bleibt die Eingabe
+mit `INPUT.LIMIT_EXCEEDED` im Bestand und wird nicht weiter zerlegt.
+
+| Grenze | Wert | Folge |
+| --- | --- | --- |
+| Größe je Eingabe | 5 MB | Oberfläche lehnt über `File.size` ab, ohne zu lesen; im Worker Befund |
+| Größe des Bestands | 20 MB | Befund für die Eingabe, die sie überschreitet |
+| Fragmente je Eingabe | 500 | weitere Blöcke werden nicht zerlegt |
+| JSON-Tiefe | 64 | tiefere Teile werden nicht durchlaufen |
+| ASN.1-Tiefe beim Sniffing | 32 | `INPUT.UNREADABLE` (`der-invalid`) |
+| Verschachtelung von Behältern | 4 | z. B. JSON → Base64 → PKCS#7 → Zertifikat |
+| Worker-Timeout | 10 s je Befehl | Worker wird beendet und neu gestartet, Bestand leer (S-01-12) |
+
+5 MB brauchen in Node je nach Inhalt 40 bis 210 ms (gemessen in Sprint 2), weit
+unter dem Timeout.
 
 ### 2.2 Parser
 
@@ -167,7 +191,7 @@ deterministisch und erlaubt später „prüfen zum Zeitpunkt X“.
 | E9 | Key-Abgleich strukturell über den Public Key; fehlt er im EC-Key, wird er mit `@noble/curves` abgeleitet; Signatur-Probe nur als letzte Prüfung | RSA-Keys enthalten n und e, EC- und Ed25519-Keys oft den Public Key. WebKit auf macOS importiert EC-Keys ohne Public Key nicht (R1, Sprint 1), die Probe allein reicht also nicht | nur Signatur-Probe |
 | E10 | Algorithmen als Verzeichnis je OID | „nicht prüfbar“ statt „ungültig“; ML-DSA kommt später als Eintrag dazu | feste Fallunterscheidung |
 | E11 | Prüfzeitpunkt als Parameter | deterministische Tests; „prüfen zum Zeitpunkt X“ später | immer `Date.now()` |
-| E12 | Grenzen für Eingaben (Größe je Eingabe, ASN.1-Tiefe, Objektzahl) und Worker-Timeout | feindliche oder kaputte Dateien dürfen die App nicht aufhängen | keine Grenzen |
+| E12 | Grenzen für Eingaben und Worker-Timeout; Werte seit Sprint 2 in [2.1](#grenzen-der-erkennung) | feindliche oder kaputte Dateien dürfen die App nicht aufhängen | keine Grenzen |
 | E13 | Kein Router, keine Daten in der URL, keine Persistenz von PKI-Daten; nur Sprache und Theme in `localStorage` | Datenschutz; siehe W6 | gar keine Persistenz |
 | E14 | Styles als CSS Modules mit CSS-Variablen, kein CSS-in-JS mit Laufzeit-Injection; Inline-Styles aus Bibliotheken nur per CSP-Hash | verträgt sich mit `style-src 'self'` ohne `'unsafe-inline'`; React Aria braucht zwei Hashes (Sprint 1) | Tailwind (ebenfalls CSP-tauglich) |
 | E15 | Eigene kleine i18n-Lösung: typisierte Kataloge DE/EN und `Intl.PluralRules` | zwei Sprachen, fehlende Übersetzungen fallen beim Typprüfen auf | i18next |

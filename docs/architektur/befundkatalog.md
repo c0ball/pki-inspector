@@ -21,17 +21,38 @@ Sprints.
 
 | Code | Schweregrad | Befund | Quelle |
 | --- | --- | --- | --- |
-| `INPUT.REPAIRED` | Hinweis | Eingabe wurde repariert: CRLF, `\n`-Escapes, Leerzeichen, fehlende Umbrüche, Text um PEM-Blöcke | RFC 7468 |
+| `INPUT.REPAIRED` | Hinweis | Ein Block wurde repariert: `\n`-Escapes, fehlende Umbrüche, Einrückung oder Leerzeichen, falsche Zeilenlänge, fehlendes Padding. CRLF, Text um die Blöcke und das Listenformat der Vault-CLI gelten nicht als Reparatur (S-02-9) | RFC 7468 |
 | `INPUT.UNRECOGNIZED` | Warnung | Datei oder Block nicht erkannt; mit Grund und den ersten Bytes | – |
 | `INPUT.UNREADABLE` | Fehler | Typ erkannt, Inhalt nicht lesbar, z. B. abgeschnittenes DER oder ungültiges Base64 | X.690 |
 | `INPUT.EXTENSION_UNREADABLE` | Warnung | Eine Erweiterung lässt sich nicht lesen; das übrige Objekt schon | RFC 5280, 4.2 |
-| `INPUT.NOT_YET_SUPPORTED` | Hinweis | PKCS#12 oder CRL erkannt; Unterstützung folgt in v2 | – |
+| `INPUT.NOT_YET_SUPPORTED` | Hinweis | PKCS#12, CRL oder einzelner Public Key (SPKI) erkannt; Unterstützung folgt in v2 | – |
 | `INPUT.PKCS7_EXTRA_CONTENT` | Hinweis | PKCS#7 enthält außer Zertifikaten auch CRLs oder signierte Daten; im MVP werden nur die Zertifikate gelesen | RFC 5652, 5.1 |
 | `INPUT.LABEL_MISMATCH` | Hinweis | PEM-Label passt nicht zum Inhalt, z. B. PKCS#7 unter `BEGIN CERTIFICATE`; gelesen wird nach Inhalt | RFC 7468 |
 | `INPUT.PRIVATE_KEY` | Warnung | Eingabe enthält einen Private Key; er wird nur für den Abgleich genutzt und nie angezeigt | – |
 | `INPUT.ENCRYPTED_KEY` | Hinweis | Verschlüsselter Private Key; ohne Passwort kein Abgleich möglich | RFC 5958 |
 | `INPUT.LIMIT_EXCEEDED` | Fehler | Eingabe zu groß oder zu tief verschachtelt, oder die Analyse wurde nach dem Timeout abgebrochen | – |
 | `VAULT.ISSUING_CA_NOT_ISSUER` | Fehler | `issuing_ca` in der Vault-Antwort hat `certificate` nicht ausgestellt | – |
+
+Umgesetzt seit Sprint 2: alle Codes dieses Abschnitts außer
+`INPUT.EXTENSION_UNREADABLE` (Sprint 3), dazu `CHAIN.DUPLICATE`.
+
+### Parameter
+
+Parameter sind Codes oder Zahlen, keine fertigen Texte. Die Oberfläche übersetzt
+Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
+`type.*`, `repair.*`, `content.*`, `limit.*`).
+
+| Code | Bezug | Parameter |
+| --- | --- | --- |
+| `INPUT.REPAIRED` | Fragment | `repairs`: Reparaturen, durch Komma getrennt (`escaped-newlines`, `missing-line-breaks`, `whitespace`, `line-length`, `padding`) |
+| `INPUT.UNRECOGNIZED` | Fragment oder Eingabe | `reason` (`binary-unknown`, `pem-label-unknown`, `openssh-key`, `json-without-pki`, `text-without-pki`, `der-unknown`), `firstBytes` (16 Bytes hex), `label` bei unbekanntem PEM-Label |
+| `INPUT.UNREADABLE` | Fragment | `reason` (`base64-invalid`, `pem-end-missing`, `der-truncated`, `der-invalid`), `firstBytes`, `type` |
+| `INPUT.NOT_YET_SUPPORTED` | Fragment | `type` (`pkcs12`, `crl`, `public-key`) |
+| `INPUT.PKCS7_EXTRA_CONTENT` | Fragment | `content` (`crl`, `signed-data`) |
+| `INPUT.LABEL_MISMATCH` | Fragment | `label`, `detected` |
+| `INPUT.PRIVATE_KEY`, `INPUT.ENCRYPTED_KEY` | Eingabe | `count` |
+| `INPUT.LIMIT_EXCEEDED` | Eingabe | `limit` (`input-size`, `inventory-size`, `fragments`, `json-depth`, `nesting`), `value` |
+| `CHAIN.DUPLICATE` | beide Fragmente, das spätere zuerst | `first`: ID des Fragments mit dem ersten Vorkommen |
 
 ## Signaturen
 

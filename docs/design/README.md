@@ -166,10 +166,12 @@ Galerie in allen Zuständen zu sehen.
 | UnsafeText | `values/UnsafeText.tsx` | jeder fremde Text |
 | CopyButton | `values/CopyButton.tsx` | Kopieren mit Bestätigung, auch für Screenreader |
 
-Das Rückgrat der Chain, die Detailansicht, die Befundliste und die
-Eingabekarte gibt es bisher nur als Mockup-Bausatz in
-[`apps/web/design/kit/`](../../apps/web/design/kit/). S2 bis S6 übernehmen sie
-von dort in `src/features/`.
+Das Rückgrat der Chain und die Detailansicht gibt es bisher nur als
+Mockup-Bausatz in [`apps/web/design/kit/`](../../apps/web/design/kit/); S3 bis
+S5 übernehmen sie von dort in `src/features/`. Eingabe, Eingabekarte und eine
+einfache Befundliste stehen seit S2 in `src/features/input`,
+`src/features/inventory` und `src/features/findings`. `RoleIcon` kennt seit S2
+die Rolle `certificate` für Zertifikate, deren Rolle noch nicht bestimmt ist.
 
 ## Mockups
 
@@ -194,6 +196,23 @@ Was die Mockups zeigen, aber noch nicht festlegen: Texte stehen in
 `apps/web/design/kit/copy.ts` und den Bildschirmdateien, nicht im UI-Katalog;
 jeder Sprint übernimmt die Texte, die er baut. Proportionen der Bereiche dürfen
 je Ansicht variieren (S-01b-4), die Anordnung nicht.
+
+### Zwischenstand nach Sprint 2
+
+Mockup 01 und 08 sind umgesetzt. Mockup 02 und 03 bleiben der Zielzustand nach
+S3 (S-02-21); S2 zeigt davon die Eingabe:
+
+| Teil | Mockup | Stand S2 |
+| --- | --- | --- |
+| Kopf der Eingabe | „Inventory“ mit Textlink „Add input“ | „Input and inventory“ mit den Symbol-Schaltflächen „Add files“ und „Clear all“; zwei Aktionen passten nicht als Text in die schmale Spalte |
+| Fragmentzeilen | Name des Objekts, rechts das Vault-Feld in Mono | Typ und die ersten Bytes des SHA-256 in Mono, die Fundstelle (`data.ca_chain[0]`, `line 2`) darunter. Namen gibt es erst mit dem Parser in S3 |
+| Hinweise der Karte | Reparatur, Key, nicht erkannte Blöcke | Reparatur, Key und verschlüsselter Key; nicht erkannte und unlesbare Blöcke stehen als Zeile mit Statussymbol und in der Befundliste |
+| Einfügefeld | nur beim ersten Start | auch unter den Karten, als „Paste text“ |
+| Befundliste | Filter nach Schweregrad, Prüfzeitpunkt | sortiert nach Schweregrad, aufklappbar mit Was, Warum, Behebung und Quelle; ohne Filter und Prüfzeitpunkt (S4) |
+| Chain und Details | gefüllt | leerer Zustand (S3, S5) |
+
+Die Screenshot-Tests halten das gefüllte Inventar dieses Stands fest
+(`app-inventory-*.png`).
 
 ## Galerie und Screenshot-Tests
 
