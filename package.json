@@ -20,6 +20,8 @@
     "test": "pnpm -r test",
     "build": "pnpm --filter @pki-inspector/web build",
     "design": "pnpm --filter @pki-inspector/web design",
+    "visual": "pnpm --filter @pki-inspector/web visual",
+    "visual:update": "pnpm --filter @pki-inspector/web visual:update",
     "e2e": "pnpm --filter @pki-inspector/web e2e",
     "lint:probe": "node scripts/lint-probe.ts"
   },

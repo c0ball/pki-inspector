@@ -23,10 +23,12 @@
      grows and opens slightly for small text (S-01b-15). */
   --text-caption-size: 0.75rem;
   --text-caption-leading: 1rem;
-  --text-caption-tracking: 0.01em;
-  --text-footnote-size: 0.8125rem;
+  --text-caption-tracking: 0.02em;
+  /* 13.5 px: at 13 px the small full stop of Instrument Sans nearly vanishes
+     without hinting (Linux, Windows), and host names lose their dots. */
+  --text-footnote-size: 0.84375rem;
   --text-footnote-leading: 1.125rem;
-  --text-footnote-tracking: 0.005em;
+  --text-footnote-tracking: 0.01em;
   --text-body-size: 0.875rem;
   --text-body-leading: 1.25rem;
   --text-body-tracking: 0;
@@ -45,7 +47,7 @@
   --text-mono-size: 0.8125rem;
   --text-mono-leading: 1.25rem;
 
-  --weight-regular: 420;
+  --weight-regular: 440;
   --weight-medium: 520;
   --weight-semibold: 610;
   --weight-bold: 680;

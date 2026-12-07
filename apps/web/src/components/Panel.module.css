@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
+/* Positioned, so visually hidden texts (position: absolute) inside stay in
+   the pane's scroll area instead of stretching the page. */
 .panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
