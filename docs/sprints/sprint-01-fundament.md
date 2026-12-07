@@ -1,6 +1,6 @@
 # Sprint 01: Fundament
 
-Stand: 07.12.2026 · Planung, zur Freigabe
+Stand: 07.12.2026 · umgesetzt, PR #1 zur Abnahme
 
 ## Ziel
 
@@ -172,20 +172,76 @@ Stand 07.12.2026; beim Anlegen erneut geprüft und exakt gepinnt.
 
 ## Abnahme
 
-- [ ] `docker run` startet die App, auch mit `--read-only`; das Image gibt es für amd64 und arm64.
-- [ ] E2E in Chromium, Firefox und WebKit gegen den Container grün: keine CSP-Verstöße, keine Netzwerkanfragen nach dem Laden.
-- [ ] Alle Sicherheits-Header an `index.html`, an einer Datei unter `/assets/` und am Worker-Skript; Meta-CSP und Header-CSP stimmen überein.
-- [ ] axe-core findet in hell und dunkel keine Verstöße gegen WCAG AA.
-- [ ] R1 ist in allen drei Browsern grün oder durch den Ersatz abgedeckt; das Ergebnis steht unter „Ergebnis“.
-- [ ] Sprache und Theme lassen sich umschalten und bleiben nach dem Neuladen erhalten; alles ist per Tastatur erreichbar.
-- [ ] Ohne Secure Context erscheint die Erklärungsseite statt der App.
-- [ ] Ein hängender Worker-Befehl führt nach 10 s zu Neustart und verständlicher Meldung.
-- [ ] Der „Über“-Dialog zeigt Version, Commit und Drittlizenzen; `THIRD-PARTY-NOTICES.txt` wird ausgeliefert.
-- [ ] Korpus-Runner mit Schema-Prüfung und Smoke-Fall grün; Test zur Katalog-Abdeckung läuft.
-- [ ] ESLint verhindert Imports von Web in den Kern und fehlende SPDX-Köpfe.
-- [ ] CI auf dem PR grün; nach dem Merge liegt das Image öffentlich in `ghcr.io` mit `:main` und `:sha-<kurz>`, mit SBOM und Provenance.
-- [ ] Ruleset für `main` und die Sicherheitsfunktionen von GitHub sind aktiv.
+- [x] `docker run` startet die App, auch mit `--read-only`; Healthcheck „healthy“, läuft als uid 101. Das Multi-Arch-Image (amd64, arm64) baut der Job `publish` erst nach dem Merge.
+- [x] E2E in Chromium, Firefox und WebKit gegen den Container grün: keine CSP-Verstöße, keine Netzwerkanfragen nach dem Laden (lokal auf macOS und in der CI unter Linux).
+- [x] Alle Sicherheits-Header an `index.html`, an einer Datei unter `/assets/` und am Worker-Skript; Meta-CSP und Header-CSP stimmen überein.
+- [x] axe-core findet in hell und dunkel keine Verstöße gegen WCAG AA, auch nicht im geöffneten „Über“-Dialog.
+- [x] R1: alle Verfahren in allen drei Browsern, mit einer Ausnahme in WebKit auf macOS; der Ausweg ist festgelegt (siehe „Ergebnis“).
+- [x] Sprache und Theme lassen sich umschalten und bleiben nach dem Neuladen erhalten; alles ist per Tastatur erreichbar.
+- [x] Ohne Secure Context erscheint die Erklärungsseite statt der App.
+- [x] Ein hängender Worker-Befehl führt zu Neustart und verständlicher Meldung (Test mit echtem Worker und verkürztem Timeout).
+- [x] Der „Über“-Dialog zeigt Version, Commit und Drittlizenzen; `THIRD-PARTY-NOTICES.txt` wird ausgeliefert.
+- [x] Korpus-Runner mit Schema-Prüfung und Smoke-Fall grün; Test zur Katalog-Abdeckung läuft.
+- [x] ESLint verhindert Imports von Web in den Kern, fehlende SPDX-Köpfe und `dangerouslySetInnerHTML`; `pnpm lint:probe` belegt es in der CI.
+- [x] CI auf dem PR grün.
+- [ ] Nach dem Merge: Image öffentlich in `ghcr.io` mit `:main` und `:sha-<kurz>`, mit SBOM und Provenance.
+- [x] Ruleset für `main`, Secret Scanning mit Push Protection, Dependabot-Alerts und Private Vulnerability Reporting sind aktiv.
+- [ ] Nach dem Merge: CodeQL-Standardeinrichtung (GitHub lehnt sie ab, solange `main` keinen Code enthält).
 
 ## Ergebnis
 
-Wird nach der Umsetzung ergänzt.
+Umgesetzt am 07.12.2026 auf `sprint/01-fundament`, PR #1. Lokal und in der CI
+grün: Lint, Typprüfung, Lint-Probe, 40 Unit-, Korpus- und Komponententests,
+E2E in drei Browsern gegen den schreibgeschützten Container.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| `rollup-plugin-license` mit Vite 8 | läuft, erfasst aber nur ein Bundle. Ein Sammler führt Haupt- und Worker-Bundle zu einer `THIRD-PARTY-NOTICES.txt` zusammen; eine Lizenz außerhalb der erlaubten Liste bricht den Build ab |
+| `paths-ignore` und Push Protection | ohne Befund: Secret Scanning meldet 0 Alerts, und generische Private Keys gehören zu den „non-provider patterns“, die nicht aktiv sind. Neu prüfen, falls diese Muster eingeschaltet werden |
+| `ghcr.io`-Paket öffentlich | offen bis nach dem Merge, weil erst dann `publish` läuft |
+| R1 | siehe unten |
+| `@axe-core/playwright` 4.14 mit Playwright 1.65 | verträglich |
+
+### R1: WebCrypto in den Browsern
+
+Chromium 159, Firefox 159 und WebKit 27.2 prüfen alle Signaturen des MVP (RSA
+PKCS#1 v1.5 mit SHA-256 und SHA-1, RSA-PSS, ECDSA P-256/384/521, Ed25519) und
+importieren RSA-, EC- und Ed25519-Keys (Ed25519 als PKCS#8 v1) für die
+Signatur. **Ausnahme:** WebKit auf macOS lehnt EC-Keys in PKCS#8 ohne
+eingebetteten Public Key ab (`DataError`); unter Linux klappt es. Folge: Der
+Key-Parser in Sprint 3 leitet den Public Key mit `@noble/curves` ab (E9
+angepasst, R1 entschieden). Der E2E-Test hält die Ausnahme als erwarteten
+Fehlschlag fest.
+
+### Abweichungen vom Plan
+
+- **React Aria fügt `<style>`-Elemente ein.** In Q8/S-01-9 stand, React Aria
+  injiziere keine Styles. Das stimmte nicht: `usePress` und (auf mobilem WebKit)
+  `usePreventScroll` fügen je einen `<style>` ein. Die CSP erlaubt genau diese
+  zwei Texte per Hash, nie `'unsafe-inline'`; Unit- und E2E-Tests sichern das ab,
+  auch mit iOS-Emulation.
+- **Worker-Timeout** wird nicht im E2E-Test geprüft, sondern im
+  Komponententest mit echtem Worker in Chromium. Die Produktion enthält keinen
+  Testschalter; der Befehl `debugHang` wirkt nur im Test-Build.
+- **Typprüfung** läuft je Konfiguration mit `tsc -p` statt `tsc -b` (S-01-23),
+  weil Kern, Oberfläche, Worker, Build-Konfiguration und E2E verschiedene
+  `lib`-Einstellungen brauchen.
+- **pnpm lokal:** Der `pnpm`-Befehl aus Homebrew ist ein Corepack-Aufruf, der
+  pnpm 12 nicht starten kann. Lokal und in der README daher
+  `npm install --global pnpm@12.26.0` innerhalb von Node 26.
+- **Lokaler Port:** 8080 war auf dem Entwicklungsrechner belegt; lokale Tests
+  liefen auf 18080. Im Container bleibt es 8080.
+
+### Messwerte
+
+- Beim Start geladen: 326,6 KiB, davon 316,9 KiB JavaScript (gzip zusammen
+  102,4 KiB).
+- Abdeckung `packages/core`: 87,9 % der Zeilen (nur berichtet).
+
+### Offen nach dem Merge
+
+1. Lauf von `publish` prüfen: Tags `:main` und `:sha-<kurz>`, SBOM, Provenance,
+   Paket öffentlich.
+2. CodeQL-Standardeinrichtung einschalten.

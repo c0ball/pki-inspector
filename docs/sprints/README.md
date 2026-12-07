@@ -8,8 +8,8 @@ Stand: 07.12.2026
 | --- | --- | --- | --- |
 | 1. Gesamtarchitektur planen und abstimmen | abgestimmte Architektur, offene Punkte entschieden | [`../architektur/`](../architektur/README.md) | abgestimmt am 07.12.2026 |
 | 2. Plan in Sprints schneiden, Scope je Sprint festhalten | Sprint-Schnitt mit Ziel, Scope und Abnahme je Sprint | [`sprint-schnitt.md`](sprint-schnitt.md) | geschrieben am 07.12.2026 |
-| 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | S1 geplant |
-| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | – |
+| 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | S1 geplant und umgesetzt |
+| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | S1 umgesetzt |
 
 Regeln:
 
@@ -29,7 +29,7 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 
 | Sprint | Thema | Planungsdokument | Stand |
 | --- | --- | --- | --- |
-| S1 | Fundament | [sprint-01-fundament.md](sprint-01-fundament.md) | Planung zur Freigabe |
+| S1 | Fundament | [sprint-01-fundament.md](sprint-01-fundament.md) | umgesetzt, PR #1 zur Abnahme |
 | S2 | Eingabe und Erkennung | – | – |
 | S3 | Parser und Detailansicht | – | – |
 | S4 | Analyse-Engine | – | – |
