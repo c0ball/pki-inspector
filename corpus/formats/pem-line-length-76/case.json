@@ -1,0 +1,54 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PEM with MIME line length 76 instead of 64",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate",
+        "repairs": [
+          "line-length"
+        ]
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate",
+        "repairs": [
+          "line-length"
+        ]
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate",
+        "repairs": [
+          "line-length"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.REPAIRED",
+        "ref": "chain.pem:pem[0]"
+      },
+      {
+        "code": "INPUT.REPAIRED",
+        "ref": "chain.pem:pem[1]"
+      },
+      {
+        "code": "INPUT.REPAIRED",
+        "ref": "chain.pem:pem[2]"
+      }
+    ]
+  }
+}

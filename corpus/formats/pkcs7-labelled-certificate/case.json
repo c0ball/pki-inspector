@@ -1,0 +1,41 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PKCS#7 under BEGIN CERTIFICATE, as some portals deliver it; read by content",
+  "inputs": [
+    "certificate.crt"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "certificate.crt:pem[0]",
+        "type": "pkcs7"
+      },
+      {
+        "ref": "certificate.crt:pem[0]/p7[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "certificate.crt:pem[0]/p7[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "certificate.crt:pem[0]/p7[2]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.LABEL_MISMATCH",
+        "ref": "certificate.crt:pem[0]"
+      }
+    ]
+  }
+}

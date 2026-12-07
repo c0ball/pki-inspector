@@ -8,11 +8,15 @@
   "scripts": {
     "keys": "node src/generate-keys.ts",
     "webcrypto-vectors": "node src/generate-webcrypto-vectors.ts",
+    "formats": "node src/formats.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@peculiar/asn1-schema": "3.1.0",
+    "@peculiar/x509": "3.1.0",
     "@types/node": "26.6.11",
+    "reflect-metadata": "0.2.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

@@ -31,6 +31,12 @@ export interface CorpusCase {
       readonly csr?: number;
       readonly privateKey?: number;
     };
+    readonly fragments?: readonly {
+      readonly ref: string;
+      readonly type: string;
+      readonly role?: string;
+      readonly repairs?: readonly string[];
+    }[];
     readonly paths?: readonly (readonly string[])[];
     readonly findings: readonly {
       readonly code: string;

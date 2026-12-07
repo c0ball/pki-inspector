@@ -1,0 +1,28 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Output of openssl s_client -showcerts with text around the blocks",
+  "inputs": [
+    "s_client.txt"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 2
+    },
+    "fragments": [
+      {
+        "ref": "s_client.txt:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "s_client.txt:pem[1]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

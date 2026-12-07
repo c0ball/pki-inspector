@@ -10,6 +10,8 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.ts"],
       reporter: ["text-summary", "json-summary"],
+      // From sprint 2 on (S-01-28): the core is pure logic with corpus tests.
+      thresholds: { lines: 90 },
     },
   },
 });

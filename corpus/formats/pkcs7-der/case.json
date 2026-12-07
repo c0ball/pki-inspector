@@ -1,0 +1,36 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Certificates-only PKCS#7 as DER .p7b",
+  "inputs": [
+    "chain.p7b"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pkcs7"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.p7b",
+        "type": "pkcs7"
+      },
+      {
+        "ref": "chain.p7b/p7[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.p7b/p7[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.p7b/p7[2]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

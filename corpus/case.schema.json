@@ -7,7 +7,9 @@
   "required": ["description", "inputs", "validationTime", "expect"],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "description": {
       "description": "What the case covers, in English.",
       "type": "string",
@@ -16,7 +18,10 @@
     "inputs": {
       "description": "Input files relative to the case directory, in the order they are added.",
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
       "uniqueItems": true
     },
     "validationTime": {
@@ -66,9 +71,67 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "certificate": { "type": "integer", "minimum": 0 },
-            "csr": { "type": "integer", "minimum": 0 },
-            "privateKey": { "type": "integer", "minimum": 0 }
+            "certificate": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "csr": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "privateKey": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "fragments": {
+          "description": "Every fragment of every input in document order, with its readable location (input name, then :pem[i], :json.path, #block or /p7[i]).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ref", "type"],
+            "additionalProperties": false,
+            "properties": {
+              "ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "enum": [
+                  "certificate",
+                  "csr",
+                  "private-key",
+                  "pkcs7",
+                  "pkcs12",
+                  "crl",
+                  "public-key",
+                  "unknown"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "certificate",
+                  "issuing_ca",
+                  "ca_chain",
+                  "private_key",
+                  "csr"
+                ]
+              },
+              "repairs": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "escaped-newlines",
+                    "missing-line-breaks",
+                    "whitespace",
+                    "line-length",
+                    "padding"
+                  ]
+                },
+                "minItems": 1
+              }
+            }
           }
         },
         "paths": {
@@ -76,7 +139,9 @@
           "type": "array",
           "items": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "minItems": 1
           }
         },
@@ -88,7 +153,10 @@
             "required": ["code"],
             "additionalProperties": false,
             "properties": {
-              "code": { "type": "string", "pattern": "^[A-Z]+\\.[A-Z0-9_]+$" },
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z]+\\.[A-Z0-9_]+$"
+              },
               "ref": {
                 "description": "Input file name or object alias the finding refers to.",
                 "type": "string"

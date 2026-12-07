@@ -6,3 +6,6 @@ pnpm-lock.yaml
 **/playwright-report/
 **/test-results/
 corpus/keys/
+# Generated corpus cases: inputs must stay byte for byte as produced.
+corpus/formats/
+corpus/vault/

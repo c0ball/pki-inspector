@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Certificate, EC parameters, SEC1 key and CSR in one file; EC PARAMETERS are skipped",
+  "inputs": [
+    "mixed.pem"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "mixed.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "mixed.pem:pem[2]",
+        "type": "private-key"
+      },
+      {
+        "ref": "mixed.pem:pem[3]",
+        "type": "csr"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "mixed.pem"
+      }
+    ]
+  }
+}

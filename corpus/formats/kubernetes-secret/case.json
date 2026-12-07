@@ -1,0 +1,32 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Kubernetes TLS secret: Base64 of PEM in data[\"tls.crt\"]",
+  "inputs": [
+    "secret.json"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "json"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "secret.json:data[\"tls.crt\"]#0",
+        "type": "certificate"
+      },
+      {
+        "ref": "secret.json:data[\"tls.crt\"]#1",
+        "type": "certificate"
+      },
+      {
+        "ref": "secret.json:data[\"tls.crt\"]#2",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

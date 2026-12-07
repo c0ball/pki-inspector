@@ -1,0 +1,61 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number: 2563 (0xa03)
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: CN=Example Formats Intermediate, O=PKI Inspector Tests
+        Validity
+            Not Before: Jun  1 00:00:00 2026 GMT
+            Not After : Jun  1 00:00:00 2027 GMT
+        Subject: CN=formats.example.test
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                Public-Key: (256 bit field, 128 bit security level)
+                pub:
+                    04:30:47:51:e1:31:ff:75:a4:c5:b6:8a:c7:bc:d5:eb:
+                    72:95:89:80:03:5f:32:dc:ec:06:67:41:36:f6:04:0a:
+                    bd:dc:da:4d:ce:31:69:7e:e6:a7:f2:93:0d:61:e2:ac:
+                    60:41:5d:ad:82:a1:b2:d6:ec:38:60:32:e9:38:1c:d3:
+                    23
+                ASN1 OID: prime256v1
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Subject Key Identifier: 
+                26:4A:54:E2:D2:45:E5:3F:38:F3:85:04:3D:9B:C2:B8:70:EA:D1:7C
+            X509v3 Authority Key Identifier: 
+                BD:B8:41:B8:7D:04:6C:90:C2:55:23:89:CC:46:3C:16:F6:17:BB:A1
+            X509v3 Subject Alternative Name: 
+                DNS:formats.example.test
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        84:64:b3:50:12:00:95:50:32:81:9a:e2:08:46:2a:8c:fa:c1:9f:5e:3a:ef:e4:81:
+        9b:38:4c:8d:e4:43:46:f6:56:12:37:84:34:66:05:72:2b:3b:3a:e9:a3:aa:72:f8:
+        e6:1d:34:1b:f0:e1:3a:33:34:79:f1:2d:08:a9:ce:ad:25:bf:ce:f7:3d:c3:32:6d:
+        27:e7:0a:57:43:1d:31:c5:27:58:24:29:c1:ef:82:58:d6:d5:84:38:88:44:69:6a:
+        ae:6c:8c:8b:31:54:43:9c:f7:1a:64:89:a4:30:97:29:a5:15:5d:40:7a:a6:9d:d3:
+        ed:92:3c:e8:1d:ac:f0:3b:4a:5d:e1:77:09:2d:56:5a:f7:05:44:bd:66:2b:51:1f:
+        e1:26:de:61:ed:c8:96:75:76:26:57:85:d7:a0:87:e7:7e:00:e3:45:46:ef:95:77:
+        5d:54:81:c6:b0:9f:0a:54:cb:b1:f4:9c:61:bc:96:10:f2:02:02:a2:5f:ca:67:11:
+        75:d6:67:61:ee:48:df:d8:2f:7a:2a:d2:a6:1c:c2:94:b9:c4:87:42:a6:b0:c0:35:
+        a7:a3:57:0d:5e:8a:e1:c6:5e:30:d4:47:47:56:96:bf:92:c5:42:9a:6b:16:ee:e2:
+        54:78:d9:70:7c:d5:b4:6a:a4:50:22:6b:42:54:9f:7f
+-----BEGIN CERTIFICATE-----
+MIIClzCCAX+gAwIBAgICCgMwDQYJKoZIhvcNAQELBQAwRTElMCMGA1UEAxMcRXhh
+bXBsZSBGb3JtYXRzIEludGVybWVkaWF0ZTEcMBoGA1UEChMTUEtJIEluc3BlY3Rv
+ciBUZXN0czAeFw0yNjA2MDEwMDAwMDBaFw0yNzA2MDEwMDAwMDBaMB8xHTAbBgNV
+BAMTFGZvcm1hdHMuZXhhbXBsZS50ZXN0MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcD
+QgAEMEdR4TH/daTFtorHvNXrcpWJgANfMtzsBmdBNvYECr3c2k3OMWl+5qfykw1h
+4qxgQV2tgqGy1uw4YDLpOBzTI6OBgTB/MAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/
+BAQDAgeAMB0GA1UdDgQWBBQmSlTi0kXlPzjzhQQ9m8K4cOrRfDAfBgNVHSMEGDAW
+gBS9uEG4fQRskMJVI4nMRjwW9he7oTAfBgNVHREEGDAWghRmb3JtYXRzLmV4YW1w
+bGUudGVzdDANBgkqhkiG9w0BAQsFAAOCAQEAhGSzUBIAlVAygZriCEYqjPrBn146
+7+SBmzhMjeRDRvZWEjeENGYFcis7OumjqnL45h00G/DhOjM0efEtCKnOrSW/zvc9
+wzJtJ+cKV0MdMcUnWCQpwe+CWNbVhDiIRGlqrmyMizFUQ5z3GmSJpDCXKaUVXUB6
+pp3T7ZI86B2s8DtKXeF3CS1WWvcFRL1mK1Ef4SbeYe3IlnV2JleF16CH534A40VG
+75V3XVSBxrCfClTLsfScYbyWEPICAqJfymcRddZnYe5I39gveirSphzClLnEh0Km
+sMA1p6NXDV6K4cZeMNRHR1aWv5LFQpprFu7iVHjZcHzVtGqkUCJrQlSffw==
+-----END CERTIFICATE-----
