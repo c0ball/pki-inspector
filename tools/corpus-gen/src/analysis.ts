@@ -3,9 +3,11 @@
  * Generates the analysis cases of sprint 4 (S-04-14): broken signatures,
  * names and key identifiers, bundle order, unrelated certificates, a cycle,
  * a CSR with a broken signature, a Vault response after a CA rotation, a key
- * rollover, a cross-signed intermediate and the performance bundle.
+ * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits and
+ * the performance bundle.
  *
- *   pnpm --filter @pki-inspector/corpus-gen analysis
+ *   pnpm --filter @pki-inspector/corpus-gen analysis                 # all cases
+ *   pnpm --filter @pki-inspector/corpus-gen analysis <case path> ... # only these
  *
  * Every case names its own aliases, paths and findings, because it breaks
  * the structure on purpose. Keys are made per run and never written; run
@@ -540,6 +542,43 @@ function crossSigned(): CaseSpec {
   };
 }
 
+/**
+ * Each link is checked with one of the boundary key sizes of S-04-2: the root
+ * (RSA 8192) signs itself and the intermediate, the intermediate (RSA 1024)
+ * signs the leaf. Browsers that refuse a size report SIG.UNSUPPORTED there.
+ */
+function rsaSizes(): CaseSpec {
+  const rsa = (bits: number): KeyObject =>
+    generateKeyPairSync("rsa", { modulusLength: bits }).privateKey;
+  const root = issue("root", "RSA Sizes Root 8192", null, true, {
+    key: rsa(8192),
+  });
+  const intermediate = issue(
+    "intermediate",
+    "RSA Sizes Intermediate 1024",
+    root,
+    true,
+    { key: rsa(1024) },
+  );
+  const leaf = issue(
+    "leaf",
+    "rsa-sizes.algorithms.example.test",
+    intermediate,
+    false,
+  );
+  return {
+    ...base(
+      "algorithms/rsa-sizes",
+      "RSA keys of 8192 and 1024 bits outside the guaranteed range: every signature verifies in Node",
+      { "chain.pem": bundle(leaf, intermediate, root) },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("chain.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+  };
+}
+
 function performance(): CaseSpec {
   const leaves: Cert[] = [];
   const middles: Cert[] = [];
@@ -608,7 +647,11 @@ for (const spec of [
   vaultRotation(),
   keyRollover(),
   crossSigned(),
+  rsaSizes(),
   performance(),
 ]) {
-  writeCase(spec);
+  const only = process.argv.slice(2);
+  if (only.length === 0 || only.includes(spec.path)) {
+    writeCase(spec);
+  }
 }

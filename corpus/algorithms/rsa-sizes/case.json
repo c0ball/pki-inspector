@@ -1,0 +1,89 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "RSA keys of 8192 and 1024 bits outside the guaranteed range: every signature verifies in Node",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:d6266cf41431ce6509bee2c8547eea205ec1dfd68a504f7f4f75b9af641a6a7a",
+    "intermediate": "sha256:134872e6a11cba3f0c3a736f92583d61f2765e5dcdbd6cca9d504216e4b0a2ce",
+    "leaf": "sha256:754094bedb8bc4aee2138fef2461e626cc9dcdda22e587fd52c06d19e55310ce"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "134872e6a11cba3f0c3a736f92583d61f2765e5dcdbd6cca9d504216e4b0a2ce",
+        "sha1": "144d03379c44ca18ac3db78376a7900adb4f6916",
+        "serial": "0126",
+        "subject": "CN=RSA Sizes Intermediate 1024,O=PKI Inspector Tests",
+        "issuer": "CN=RSA Sizes Root 8192,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "754094bedb8bc4aee2138fef2461e626cc9dcdda22e587fd52c06d19e55310ce",
+        "sha1": "af471b622822e3d5469cb9968038b8d28149bf72",
+        "serial": "0127",
+        "subject": "CN=rsa-sizes.algorithms.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=RSA Sizes Intermediate 1024,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d6266cf41431ce6509bee2c8547eea205ec1dfd68a504f7f4f75b9af641a6a7a",
+        "sha1": "15beca122b56ceaccbd3f086de956c207c30f993",
+        "serial": "0125",
+        "subject": "CN=RSA Sizes Root 8192,O=PKI Inspector Tests",
+        "issuer": "CN=RSA Sizes Root 8192,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
