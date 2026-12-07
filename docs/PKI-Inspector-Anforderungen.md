@@ -8,7 +8,7 @@ Der PKI Inspector ist eine rein clientseitige Web-App, die Zertifikate, CSRs, Ch
 
 **Im Scope:** Einlesen, Visualisieren, Chain-Aufbau, Signatur- und Pfadprüfung, Abgleich CSR ↔ Zertifikat, Erklärungen zu Fehlern, Formatkonvertierung.
 
-**Nicht im Scope (vorerst):** Ausstellen oder Signieren von Zertifikaten (kein CA-Ersatz), Verwaltung von Schlüsseln, Live-Verbindungen zu TLS-Servern. Ein Browser kann den TLS-Handshake nicht per JavaScript auslesen, Server-Chains müssen also eingefügt werden (z. B. aus `openssl s_client -showcerts`).
+**Nicht im Scope (vorerst):** Ausstellen oder Signieren von Zertifikaten (kein CA-Ersatz), Verwaltung von Schlüsseln, Live-Verbindungen zu TLS-Servern, Abrufen von Zertifikaten über eine URL. Ein Browser kann den TLS-Handshake nicht per JavaScript auslesen, Server-Chains müssen also eingefügt werden (z. B. aus `openssl s_client -showcerts`); warum auch der Abruf einzelner Zertifikatsdateien entfällt, steht unter [U14](architektur/offene-punkte.md#u14--zertifikate-über-eine-url-abrufen).
 
 ## Leitprinzipien
 

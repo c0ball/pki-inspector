@@ -31,6 +31,7 @@ sinnvollen Zeitpunkt.
 | U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | offen |
 | U12 | Gegenprobe der Vault-Metadaten | vor v1 | offen |
 | U13 | Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten | Sprint-Planung Analyse | offen |
+| U14 | Zertifikate über eine URL abrufen | nach Sprint 3 | verworfen |
 | R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | entschieden |
 | R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | offen |
 | R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | entschieden |
@@ -317,6 +318,29 @@ sie ist die Warnung vom ersten Tag an da und damit Rauschen.
 **Vorschlag:** Schwelle relativ zur Laufzeit, z. B. das letzte Drittel, höchstens
 30 Tage; oder eine eigene Stufe für Kurzzeit-Zertifikate. Entscheidung in der
 Planung von Sprint 4 zusammen mit den Rollen.
+
+### U14 · Zertifikate über eine URL abrufen
+
+Neben Datei, Ablage und Einfügen könnte man eine URL eingeben, und die App holt
+die Zertifikate von dort. Das kann zweierlei heißen:
+
+1. **URL einer Website** (`https://example.com`), um deren Server-Chain zu sehen.
+   Ein Browser kann den TLS-Handshake nicht per JavaScript auslesen; das ginge
+   nur mit einem Backend oder einem lokalen Hilfsprogramm, das die Verbindung
+   aufbaut. Beides widerspricht „ohne Backend“ (Leitprinzipien der
+   Anforderungen).
+2. **URL einer Zertifikatsdatei**, etwa die AIA-Adresse „CA Issuers“ eines
+   Ausstellers. Dafür müsste die CSP `connect-src 'none'` gelockert werden
+   (Leitprinzip 1). Selbst dann scheitert es meist: Solche Adressen sind fast
+   immer `http`, was eine HTTPS-Seite als gemischten Inhalt blockiert, und ihnen
+   fehlen die CORS-Header, die `fetch` verlangt. Außerdem verrät jede Anfrage der
+   CA, welches Zertifikat gerade untersucht wird.
+
+**Entscheidung (07.12.2026):** verworfen, für beide Fälle. Server-Chains kommen
+über die Ausgabe von `openssl s_client -showcerts`, die die Erkennung schon
+liest; fehlende Aussteller zeigt der Chain-Graph als Platzhalter mit ihrer
+AIA-URL (Sprint 4 und 5), zum Herunterladen von Hand. Neu zu prüfen nur, wenn
+sich die Leitprinzipien ändern.
 
 ### R1 · Ed25519 und EC-Key-Import in den Zielbrowsern
 
