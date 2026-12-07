@@ -18,8 +18,8 @@ for (const theme of themes) {
     await expect(page.getByRole("dialog")).toBeVisible();
     await settle(page);
     await expect(page).toHaveScreenshot(`app-about-${theme}.png`, {
-      // The commit hash changes with every build.
-      mask: [page.getByText(/^[0-9a-f]{12}$/u)],
+      // The commit changes with every build (and reads "unknown" without git).
+      mask: [page.getByRole("dialog").locator("code")],
     });
   });
 }
