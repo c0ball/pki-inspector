@@ -2,6 +2,12 @@
 import type { ComponentType } from "react";
 import { ReferenceScreen } from "../screens/ReferenceScreen.tsx";
 import { ColorsPage } from "./ColorsPage.tsx";
+import {
+  ControlsPage,
+  FeedbackPage,
+  ListsPage,
+  ValuesPage,
+} from "./ComponentPages.tsx";
 import { StatusPage } from "./StatusPage.tsx";
 import { TypePage } from "./TypePage.tsx";
 
@@ -32,6 +38,30 @@ export const pages: readonly GalleryPage[] = [
     title: "Status and roles",
     group: "Foundations",
     component: StatusPage,
+  },
+  {
+    id: "components/controls",
+    title: "Controls",
+    group: "Components",
+    component: ControlsPage,
+  },
+  {
+    id: "components/feedback",
+    title: "Notices and states",
+    group: "Components",
+    component: FeedbackPage,
+  },
+  {
+    id: "components/lists",
+    title: "Lists and tables",
+    group: "Components",
+    component: ListsPage,
+  },
+  {
+    id: "components/values",
+    title: "Values",
+    group: "Components",
+    component: ValuesPage,
   },
   {
     id: "screens/reference",

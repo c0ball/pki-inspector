@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-overlay);
+}
+
+.overlay[data-entering] {
+  animation: fade var(--duration-base) var(--ease-out);
+}
+
+.overlay[data-exiting] {
+  animation: fade var(--duration-quick) var(--ease-out) reverse;
+}
+
+.modal {
+  width: min(32rem, 100%);
+  max-height: calc(100vh - var(--space-8));
+  overflow: auto;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dialog);
+}
+
+/* The dialog grows out of a slightly smaller size: it arrives, it does not
+   slide in from somewhere unrelated. */
+.modal[data-entering] {
+  animation: arrive var(--duration-slow) var(--ease-out);
+}
+
+.modal[data-exiting] {
+  animation: arrive var(--duration-quick) var(--ease-out) reverse;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  outline: none;
+}
+
+.title {
+  font-size: var(--text-title3-size);
+  line-height: var(--text-title3-leading);
+  letter-spacing: var(--text-title3-tracking);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

@@ -98,3 +98,88 @@
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 0;
 }
+
+.count {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+.groupSmall {
+  composes: group;
+  padding: 1px;
+  gap: 1px;
+  border-radius: var(--radius-s);
+}
+
+.toggleSmall {
+  composes: toggle;
+  min-height: 1.125rem;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-caption-size);
+}
+
+/* Quiet text button in the accent colour, e.g. "Add input" in a pane header. */
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--text-footnote-size);
+  font-weight: var(--weight-semibold);
+  cursor: default;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+.quiet[data-hovered] {
+  background: var(--color-surface-hover);
+}
+
+.quiet[data-pressed] {
+  background: var(--color-surface-pressed);
+}
+
+.quiet[data-focus-visible],
+.icon[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 0;
+}
+
+/* Square button with a symbol only; always paired with a tooltip. */
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 1.125rem;
+  cursor: default;
+  transition:
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
+}
+
+.icon[data-hovered] {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.icon[data-pressed] {
+  background: var(--color-surface-pressed);
+}
+
+.button[data-disabled],
+.primary[data-disabled],
+.quiet[data-disabled],
+.icon[data-disabled] {
+  opacity: 0.45;
+}

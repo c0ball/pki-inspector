@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  outline: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-m);
+  color: var(--color-text);
+  cursor: default;
+  outline: none;
+}
+
+.row[data-hovered] {
+  background: var(--color-surface-hover);
+}
+
+.row[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Coupled selection; arriving here flashes briefly (S-01b-14). */
+.row[data-selected] {
+  background: var(--color-selection);
+  animation: arrive var(--duration-slow) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    background-color: color-mix(
+      in srgb,
+      var(--color-accent) 24%,
+      var(--color-selection)
+    );
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+}
+
+.row[data-selected] .icon {
+  color: var(--color-accent);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name,
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: var(--weight-medium);
+}
+
+.row[data-placeholder] .name {
+  color: var(--color-text-secondary);
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+}

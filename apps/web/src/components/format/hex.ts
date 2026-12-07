@@ -11,16 +11,22 @@ export function groupHex(hex: string): string {
 }
 
 /**
- * Hex bytes in lines of `bytesPerLine`, so a 32-byte SHA-256 fingerprint
- * reads as two even lines instead of wrapping at a random byte.
+ * Hex bytes in even lines of at most `maxBytesPerLine`, so a 32-byte SHA-256
+ * fingerprint reads as 16 + 16 and a 20-byte SHA-1 as 10 + 10, instead of
+ * wrapping at a random byte.
  */
-export function hexLines(hex: string, bytesPerLine = 16): readonly string[] {
+export function hexLines(hex: string, maxBytesPerLine = 16): readonly string[] {
   const bytes = groupHex(hex)
     .split(" ")
     .filter((byte) => byte !== "");
+  if (bytes.length === 0) {
+    return [];
+  }
+  const lineCount = Math.ceil(bytes.length / maxBytesPerLine);
+  const perLine = Math.ceil(bytes.length / lineCount);
   const lines: string[] = [];
-  for (let i = 0; i < bytes.length; i += bytesPerLine) {
-    lines.push(bytes.slice(i, i + bytesPerLine).join(" "));
+  for (let i = 0; i < bytes.length; i += perLine) {
+    lines.push(bytes.slice(i, i + perLine).join(" "));
   }
   return lines;
 }
