@@ -14,7 +14,7 @@
       "pem"
     ],
     "objects": {
-      "certificate": 2,
+      "certificate": 3,
       "csr": 0,
       "privateKey": 0
     },
@@ -25,6 +25,10 @@
       },
       {
         "ref": "ca_chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "ca_chain.pem:pem[1]",
         "type": "certificate"
       }
     ],

@@ -1,6 +1,6 @@
 {
   "$schema": "../../case.schema.json",
-  "description": "V2: issue in the default table output, ec key, with Vault's AIA warning on top",
+  "description": "V2: issue in the default table output, ec key",
   "inputs": [
     "response.txt"
   ],
@@ -12,7 +12,7 @@
       "vault-table"
     ],
     "objects": {
-      "certificate": 2,
+      "certificate": 3,
       "csr": 0,
       "privateKey": 1
     },
@@ -25,15 +25,20 @@
       {
         "ref": "response.txt:pem[1]",
         "type": "certificate",
-        "role": "certificate"
+        "role": "ca_chain"
       },
       {
         "ref": "response.txt:pem[2]",
         "type": "certificate",
-        "role": "issuing_ca"
+        "role": "certificate"
       },
       {
         "ref": "response.txt:pem[3]",
+        "type": "certificate",
+        "role": "issuing_ca"
+      },
+      {
+        "ref": "response.txt:pem[4]",
         "type": "private-key",
         "role": "private_key"
       }

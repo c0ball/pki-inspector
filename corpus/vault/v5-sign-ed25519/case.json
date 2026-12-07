@@ -16,13 +16,18 @@
       "vault-json"
     ],
     "objects": {
-      "certificate": 2,
+      "certificate": 3,
       "csr": 1,
       "privateKey": 1
     },
     "fragments": [
       {
         "ref": "response.json:data.ca_chain[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.ca_chain[1]",
         "type": "certificate",
         "role": "ca_chain"
       },

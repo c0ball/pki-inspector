@@ -12,7 +12,7 @@
       "vault-table"
     ],
     "objects": {
-      "certificate": 2,
+      "certificate": 3,
       "csr": 0,
       "privateKey": 1
     },
@@ -24,12 +24,12 @@
       },
       {
         "ref": "response.txt:pem[1]",
-        "type": "private-key",
-        "role": "certificate"
+        "type": "certificate",
+        "role": "ca_chain"
       },
       {
         "ref": "response.txt:pem[2]",
-        "type": "certificate",
+        "type": "private-key",
         "role": "certificate"
       },
       {
@@ -40,10 +40,20 @@
       {
         "ref": "response.txt:pem[4]",
         "type": "certificate",
-        "role": "issuing_ca"
+        "role": "certificate"
       },
       {
         "ref": "response.txt:pem[5]",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.txt:pem[6]",
+        "type": "certificate",
+        "role": "issuing_ca"
+      },
+      {
+        "ref": "response.txt:pem[7]",
         "type": "private-key",
         "role": "private_key"
       }
