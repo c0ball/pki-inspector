@@ -1,6 +1,6 @@
 # Sprint 02: Eingabe und Erkennung
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 07.12.2026 · abgeschlossen
 
 ## Ziel
 
@@ -189,15 +189,15 @@ mit Namen; S2 liefert die Fragmentzeilen ohne Namen (S-02-5).
 - [x] Katalog-Abdeckung grün für die 10 Codes von S2; Abdeckung `packages/core` ≥ 90 %.
 - [x] E2E in drei Browsern: Vault-JSON ablegen → Zusammenfassung und Key-Hinweis; eingefügter Text wird erkannt; UTF-16-Datei wird gelesen; zu große Datei wird abgelehnt, ohne gelesen zu werden; Eingabe entfernen und Bestand leeren; keine CSP-Verstöße, keine Anfragen nach dem Laden.
 - [x] Screenshot-Baselines für die neuen Ansichten; axe ohne Verstöße.
-- [ ] Der Projektinhaber hat die Eingabe im Browser mit eigenen Vault-Ausgaben ausprobiert.
+- [x] Der Projektinhaber hat die Eingabe im Browser mit eigenen Vault-Ausgaben ausprobiert.
 
 ## Ergebnis
 
-Umgesetzt am 07.12.2026 auf `sprint/02-eingabe`, PR #7. Lokal grün: Lint,
+Umgesetzt am 07.12.2026 auf `sprint/02-eingabe`, PR #7. Abnahme durch den
+Projektinhaber am 07.12.2026 bestanden; PR #7 ist gemergt. Lokal grün: Lint,
 Typen, Lint-Probe, 122 Kern- und Korpustests (Abdeckung `packages/core` 93 %
 der Zeilen), 148 Web- und Komponententests, E2E in drei Browsern (bis auf die
-bekannte R1-Ausnahme von WebKit auf macOS), 43 Screenshot-Tests. Offen ist die
-Abnahme durch den Projektinhaber mit eigenen Vault-Ausgaben.
+bekannte R1-Ausnahme von WebKit auf macOS), 43 Screenshot-Tests.
 
 ### Ergebnisse der Prüfungen
 
@@ -256,8 +256,6 @@ Abnahme durch den Projektinhaber mit eigenen Vault-Ausgaben.
 
 ### Offen
 
-- Abnahme durch den Projektinhaber mit eigenen Vault-Ausgaben, dabei Ordner in
-  Chromium, Firefox und Safari ablegen.
 - Das Haupt-Bundle hat unkomprimiert 546 KB. Ob die Parser-Bibliotheken aus S3
   in einen eigenen Chunk gehören, entscheidet die Planung von S3.
 - Namen, Laufzeit und Details der Objekte, Graph und Detailansicht: S3 bis S5.
