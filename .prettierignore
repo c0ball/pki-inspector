@@ -1,0 +1,8 @@
+# Markdown is written by hand; Prettier would re-pad every table.
+**/*.md
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+**/playwright-report/
+**/test-results/
+corpus/keys/
