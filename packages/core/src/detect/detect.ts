@@ -412,7 +412,8 @@ function detectPemBlock(
   const base = {
     location: placement.location,
     encoding: placement.encoding,
-    repairs: block.repairs,
+    // Repairs matter only for blocks that are read; see detectDer below.
+    repairs: [] as readonly RepairKind[],
     ...(placement.sequence === undefined
       ? {}
       : { sequence: placement.sequence }),
@@ -435,6 +436,19 @@ function detectPemBlock(
     return;
   }
   const expected = labelExpectation(block.label);
+  if (expected === null && !block.result.ok) {
+    push(context, {
+      ...base,
+      detectedType: "unknown",
+      outcome: {
+        kind: "unrecognized",
+        reason: "pem-label-unknown",
+        firstBytes: rawStart,
+        label: block.label,
+      },
+    });
+    return;
+  }
   if (!block.result.ok) {
     push(context, {
       ...base,
