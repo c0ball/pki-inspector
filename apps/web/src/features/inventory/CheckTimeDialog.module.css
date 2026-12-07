@@ -1,0 +1,114 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.body {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+
+.calendar {
+  inline-size: 16rem;
+}
+
+.calendarHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.month {
+  font-size: var(--text-body-size);
+  font-weight: var(--weight-semibold);
+}
+
+.grid {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.grid th {
+  padding-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-size);
+  font-weight: var(--weight-medium);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  block-size: 2rem;
+  inline-size: 2rem;
+  margin: auto;
+  border-radius: var(--radius-full);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.cell[data-outside-month] {
+  visibility: hidden;
+}
+
+.cell[data-hovered] {
+  background: var(--color-surface-hover);
+}
+
+.cell[data-selected] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.cell[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.time {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-footnote-size);
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 var(--separator-width) var(--color-separator);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.input[data-focus-within] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+}
+
+.segment {
+  padding: 0 1px;
+  border-radius: var(--radius-xs);
+}
+
+.segment[data-focused] {
+  outline: none;
+  background: var(--color-selection);
+}
+
+.segment[data-placeholder] {
+  color: var(--color-text-secondary);
+}

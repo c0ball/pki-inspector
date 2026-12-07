@@ -9,12 +9,16 @@ import type {
   Fragment,
   InputInfo,
   InventoryObject,
+  ObjectId,
   Snapshot,
 } from "@pki-inspector/core";
 import type { Role } from "../../components/icons/RoleIcon.tsx";
 import type { StatusState } from "../../components/status/status.ts";
 import type { MessageKey } from "../../i18n/messages.en.ts";
-import type { MessageParams } from "../../i18n/i18n.ts";
+import { oidName } from "@pki-inspector/core";
+import { formatDateTime } from "../../components/format/date.ts";
+import type { Locale, MessageParams } from "../../i18n/i18n.ts";
+import { isUnreadable, kindOf, objectName } from "./objects.ts";
 
 type Translate = (key: MessageKey, params?: MessageParams) => string;
 
@@ -96,8 +100,8 @@ export interface FragmentRow {
   readonly role: Role;
   readonly label: string;
   readonly location: string;
-  /** First bytes of the SHA-256 of certificates and CSRs, as identifier. */
-  readonly shortId?: string;
+  /** The object the fragment became, for selection. */
+  readonly objectId?: ObjectId;
   readonly state?: StatusState;
   readonly stateLabel?: string;
 }
@@ -139,13 +143,6 @@ export function locationOf(
           });
     }
   }
-}
-
-function shortIdOf(object: InventoryObject | undefined): string | undefined {
-  if (object?.id.startsWith("sha256:") !== true) {
-    return undefined;
-  }
-  return `${object.id.slice(7, 19).toUpperCase()}…`;
 }
 
 export function fragmentRow(
@@ -202,26 +199,30 @@ export function fragmentRow(
   if ("children" in result) {
     return { ...base, role: "certificate", label: t("fragment.pkcs7") };
   }
-  const shortId = shortIdOf(object);
-  const withId = shortId === undefined ? base : { ...base, shortId };
-  if (object?.kind === "private-key") {
-    const encrypted = object.publicKeySource === "unavailable";
+  if (object === undefined) {
+    return { ...base, role: "certificate", label: t("fragment.certificate") };
+  }
+  const withObject = {
+    ...base,
+    objectId: object.id,
+    label: objectName(object, t),
+  };
+  if (isUnreadable(object)) {
     return {
-      ...withId,
-      role: "key",
-      label: encrypted ? t("fragment.encryptedKey") : t("fragment.privateKey"),
-      state: "privateKey",
+      ...withObject,
+      role: "placeholder",
+      state: "error",
+      stateLabel: t("kind.unreadable"),
     };
   }
-  if (object?.kind === "csr") {
-    return { ...withId, role: "csr", label: t("fragment.csr") };
+  if (object.kind === "private-key") {
+    return { ...withObject, role: "key", state: "privateKey" };
+  }
+  if (object.kind === "csr") {
+    return { ...withObject, role: "csr" };
   }
   const ca = caRoles.has(vaultRole(fragment) ?? "");
-  return {
-    ...withId,
-    role: ca ? "intermediate" : "certificate",
-    label: ca ? t("fragment.caCertificate") : t("fragment.certificate"),
-  };
+  return { ...withObject, role: ca ? "intermediate" : kindOf(object, t).role };
 }
 
 /* ------------------------------------------------------------- findings */
@@ -241,6 +242,7 @@ export function localParams(
   snapshot: Snapshot,
   finding: Finding,
   t: Translate,
+  locale: Locale = "en",
 ): MessageParams {
   const params: Record<string, string | number> = { ...finding.params };
   const word = (prefix: string, value: string | number | undefined) =>
@@ -273,6 +275,15 @@ export function localParams(
     }
     params.limit = word("limit", params.limit);
   }
+  if (typeof params.oid === "string") {
+    params.oid = oidName(params.oid);
+  }
+  for (const key of ["notBefore", "notAfter"] as const) {
+    const value = params[key];
+    if (typeof value === "string") {
+      params[key] = formatDateTime(value, locale);
+    }
+  }
   if (typeof params.firstBytes === "string") {
     params.firstBytes = hexGroups(params.firstBytes);
   }
@@ -284,6 +295,27 @@ export function localParams(
       fragment === undefined ? params.first : locationOf(snapshot, fragment, t);
   }
   return params;
+}
+
+/** The object a finding is about, directly or through its fragment. */
+export function objectOfFinding(
+  snapshot: Snapshot,
+  finding: Finding,
+): ObjectId | null {
+  for (const ref of finding.refs) {
+    if (ref.kind === "object") {
+      return ref.id;
+    }
+    if (ref.kind === "fragment") {
+      const fragment = snapshot.fragments.find((entry) => entry.id === ref.id);
+      const object =
+        fragment === undefined ? undefined : objectOf(snapshot, fragment);
+      if (object !== undefined) {
+        return object.id;
+      }
+    }
+  }
+  return null;
 }
 
 /** Where a finding points: input name, plus the fragment location. */
@@ -298,6 +330,10 @@ export function subjectOf(
   }
   if (ref.kind === "input") {
     return snapshot.inputs.find((input) => input.id === ref.id)?.name ?? "";
+  }
+  if (ref.kind === "object") {
+    const object = snapshot.objects.find((entry) => entry.id === ref.id);
+    return object === undefined ? "" : objectName(object, t);
   }
   if (ref.kind === "fragment") {
     const fragment = snapshot.fragments.find((entry) => entry.id === ref.id);

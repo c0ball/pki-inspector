@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect } from "react";
+import { I18nProvider } from "react-aria-components";
+import { usePreferences } from "../state/preferences.ts";
 import { Panel } from "../components/Panel.tsx";
 import { EmptyState } from "../components/StateMessage.tsx";
+import { DetailsPanel } from "../features/details/DetailsPanel.tsx";
 import { FindingsPanel } from "../features/findings/FindingsPanel.tsx";
 import { InputPanel } from "../features/input/InputPanel.tsx";
 import { useApplyPreferences } from "../features/preferences/useApplyPreferences.ts";
@@ -21,25 +24,27 @@ export function App() {
     startEngine();
   }, [startEngine]);
 
+  const locale = usePreferences((state) => state.locale);
   return (
-    <div className={styles.app}>
-      <a className={styles.skipLink} href="#main">
-        {t("a11y.skipToContent")}
-      </a>
-      <AppHeader />
-      <main id="main" className={styles.main} tabIndex={-1}>
-        <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
-        <Workspace banner={<EngineErrorBanner />}>
-          <InputPanel />
-          <Panel area="graph" title={t("panel.graph.title")}>
-            <EmptyState>{t("panel.graph.empty")}</EmptyState>
-          </Panel>
-          <Panel area="details" title={t("panel.details.title")}>
-            <EmptyState>{t("panel.details.empty")}</EmptyState>
-          </Panel>
-          <FindingsPanel />
-        </Workspace>
-      </main>
-    </div>
+    // React Aria formats dates and announces states in the app's language.
+    <I18nProvider locale={locale === "de" ? "de-DE" : "en-GB"}>
+      <div className={styles.app}>
+        <a className={styles.skipLink} href="#main">
+          {t("a11y.skipToContent")}
+        </a>
+        <AppHeader />
+        <main id="main" className={styles.main} tabIndex={-1}>
+          <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
+          <Workspace banner={<EngineErrorBanner />}>
+            <InputPanel />
+            <Panel area="graph" title={t("panel.graph.title")}>
+              <EmptyState>{t("panel.graph.empty")}</EmptyState>
+            </Panel>
+            <DetailsPanel />
+            <FindingsPanel />
+          </Workspace>
+        </main>
+      </div>
+    </I18nProvider>
   );
 }

@@ -19,6 +19,11 @@ interface DialogProps {
   readonly children: ReactNode;
   /** Extra actions before the close button. */
   readonly actions?: ReactNode;
+  /**
+   * The dialog's main action, after the close button. With it, the close
+   * button turns into a plain "Cancel"-like button.
+   */
+  readonly primary?: ReactNode;
   readonly closeLabel?: string;
 }
 
@@ -31,6 +36,7 @@ export function Dialog({
   title,
   children,
   actions,
+  primary,
   closeLabel,
 }: DialogProps) {
   const t = useT();
@@ -46,9 +52,16 @@ export function Dialog({
             <div className={styles.body}>{children}</div>
             <div className={styles.actions}>
               {actions}
-              <Button slot="close" className={controls.primary} autoFocus>
+              <Button
+                slot="close"
+                className={
+                  primary === undefined ? controls.primary : controls.button
+                }
+                autoFocus={primary === undefined}
+              >
                 {closeLabel ?? t("action.close")}
               </Button>
+              {primary}
             </div>
           </AriaDialog>
         </Modal>

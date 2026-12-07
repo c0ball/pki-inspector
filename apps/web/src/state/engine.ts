@@ -31,6 +31,9 @@ interface EngineState {
   readonly pastes: number;
   readonly nextPasteNumber: () => number;
   readonly clear: () => Promise<void>;
+  /** A fixed check time (ISO 8601) or `null` for "now" (S-03-6). */
+  readonly fixedTime: string | null;
+  readonly setValidationTime: (time: string | null) => Promise<void>;
   readonly dismissError: () => void;
 }
 
@@ -45,6 +48,7 @@ export function useClientForTests(next: WorkerClient): void {
     busy: false,
     error: null,
     pastes: 0,
+    fixedTime: null,
   });
 }
 
@@ -61,6 +65,7 @@ export const useEngine = create<EngineState>()((set) => {
       // The worker was replaced, so the inventory is empty now.
       set({
         snapshot: emptySnapshot(new Date()),
+        fixedTime: null,
         error:
           error instanceof WorkerTimeoutError
             ? {
@@ -94,6 +99,11 @@ export const useEngine = create<EngineState>()((set) => {
       return number;
     },
     clear: () => run((worker) => worker.clear()),
+    fixedTime: null,
+    setValidationTime: async (time) => {
+      await run((worker) => worker.setValidationTime(time));
+      set({ fixedTime: time });
+    },
     dismissError: () => {
       set({ error: null });
     },

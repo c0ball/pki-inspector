@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Details of a certificate (mockup 04, S-03-17). Field order follows the
+ * questions people ask: who is it, until when, for which names, who issued
+ * it, which key, which extensions, which identifiers, where it was found.
+ */
+import {
+  oidEntry,
+  validityAt,
+  type CertificateObject,
+  type Snapshot,
+} from "@pki-inspector/core";
+import { RoleBadge } from "../../components/icons/RoleIcon.tsx";
+import { StatusMark } from "../../components/status/StatusMark.tsx";
+import {
+  elapsedShare,
+  formatDate,
+  formatDateTime,
+  formatRelative,
+} from "../../components/format/date.ts";
+import { DateTimeValue } from "../../components/values/DateTimeValue.tsx";
+import { Fields, Section } from "../../components/values/Fields.tsx";
+import { HexValue } from "../../components/values/HexValue.tsx";
+import { SerialNumber } from "../../components/values/SerialNumber.tsx";
+import { UnsafeText } from "../../components/values/UnsafeText.tsx";
+import { useT } from "../../i18n/useT.ts";
+import { usePreferences } from "../../state/preferences.ts";
+import { algorithmLabel, kindOf, objectName } from "../inventory/objects.ts";
+import { generalName } from "./extensions.ts";
+import { ExtensionList, NameFields, Occurrences } from "./parts.tsx";
+import styles from "./Details.module.css";
+
+export function CertificateView({
+  snapshot,
+  certificate,
+}: {
+  readonly snapshot: Snapshot;
+  readonly certificate: CertificateObject;
+}) {
+  const t = useT();
+  const locale = usePreferences((state) => state.locale);
+  const time = snapshot.validationTime;
+  const { notBefore, notAfter } = certificate.validity;
+  const validity = validityAt(notBefore, notAfter, time);
+  const issuerName =
+    certificate.issuer.rdns.flat().findLast((value) => value.type === "2.5.4.3")
+      ?.value ?? certificate.issuer.display;
+  const lifetimeState =
+    validity.state === "valid"
+      ? "ok"
+      : validity.state === "expiring"
+        ? "warning"
+        : "error";
+  const share =
+    validity.state === "not-yet-valid"
+      ? 0
+      : elapsedShare(notBefore, notAfter, time);
+  const signatureVerifiable =
+    oidEntry(certificate.signatureAlgorithm.oid)?.verifiable !== false;
+  return (
+    <article className={styles.details}>
+      <header className={styles.head}>
+        <RoleBadge role={kindOf(certificate, t).role} />
+        <h3 className={styles.name}>
+          <UnsafeText value={objectName(certificate, t)} />
+        </h3>
+        <p className={styles.issuer}>
+          {certificate.summary.selfIssued ? (
+            t("details.selfIssued")
+          ) : (
+            <>
+              {t("details.issuedBy", { name: "" })}
+              <UnsafeText value={issuerName} />
+            </>
+          )}
+        </p>
+        {validity.state !== "valid" && (
+          <div className={styles.badges}>
+            {validity.state === "expiring" && (
+              <StatusMark
+                state="expiring"
+                variant="badge"
+                label={t("details.expiresIn", {
+                  relative: formatRelative(notAfter, time, locale),
+                })}
+              />
+            )}
+            {validity.state === "expired" && (
+              <StatusMark
+                state="error"
+                variant="badge"
+                label={t("details.expiredAgo", {
+                  relative: formatRelative(notAfter, time, locale),
+                })}
+              />
+            )}
+            {validity.state === "not-yet-valid" && (
+              <StatusMark
+                state="error"
+                variant="badge"
+                label={t("details.validFrom", {
+                  date: formatDate(notBefore, locale),
+                })}
+              />
+            )}
+          </div>
+        )}
+      </header>
+
+      <Section title={t("details.validity")}>
+        <Fields
+          fields={[
+            {
+              label: t("details.notBefore"),
+              value: formatDateTime(notBefore, locale),
+            },
+            {
+              label: t("details.notAfter"),
+              value: <DateTimeValue value={notAfter} checkTime={time} />,
+            },
+          ]}
+        />
+        <div
+          className={styles.lifetime}
+          data-state={lifetimeState}
+          role="img"
+          aria-label={`${String(Math.round(share * 100))} %`}
+        >
+          <span
+            className={styles.lifetimeFill}
+            style={{ inlineSize: `${String(share * 100)}%` }}
+          />
+        </div>
+      </Section>
+
+      <Section title={t("details.subject")}>
+        <NameFields name={certificate.subject} />
+      </Section>
+
+      {certificate.summary.subjectAltNames.length > 0 && (
+        <Section title={t("details.sans")}>
+          <Fields
+            fields={certificate.summary.subjectAltNames.map((name) => {
+              const [label = "", ...rest] = generalName(name).split(": ");
+              const value = rest.join(": ");
+              return {
+                label,
+                value:
+                  name.type === "ip" ? (
+                    <span className={styles.mono}>{value}</span>
+                  ) : (
+                    <UnsafeText value={value} />
+                  ),
+              };
+            })}
+          />
+        </Section>
+      )}
+
+      <Section title={t("details.issuer")}>
+        <NameFields name={certificate.issuer} />
+      </Section>
+
+      <Section title={t("details.publicKey")}>
+        <Fields
+          fields={[
+            {
+              label: t("details.algorithm"),
+              value: algorithmLabel(certificate.publicKey),
+            },
+            {
+              label: t("details.signature"),
+              value: `${certificate.signatureAlgorithm.name ?? certificate.signatureAlgorithm.oid}${
+                signatureVerifiable ? "" : `, ${t("details.notVerifiable")}`
+              }`,
+            },
+            {
+              label: t("details.version"),
+              value: `v${String(certificate.version)}`,
+            },
+          ]}
+        />
+      </Section>
+
+      {certificate.extensions.length > 0 && (
+        <Section title={t("details.extensions")}>
+          <ExtensionList extensions={certificate.extensions} />
+        </Section>
+      )}
+
+      <Section title={t("details.identifiers")}>
+        <SerialNumber
+          label={t("details.serial")}
+          hex={certificate.serial.hex}
+          decimal={certificate.serial.decimal}
+        />
+        <HexValue
+          label={t("details.sha256")}
+          value={certificate.fingerprints.sha256.toUpperCase()}
+          bytesPerLine={11}
+        />
+        <HexValue
+          label={t("details.sha1")}
+          value={certificate.fingerprints.sha1.toUpperCase()}
+        />
+        {certificate.summary.ski !== null && (
+          <HexValue
+            label={t("details.ski")}
+            value={certificate.summary.ski.toUpperCase()}
+          />
+        )}
+        {certificate.summary.aki?.keyId != null && (
+          <HexValue
+            label={t("details.aki")}
+            value={certificate.summary.aki.keyId.toUpperCase()}
+          />
+        )}
+        <HexValue
+          label={t("details.spki")}
+          value={certificate.publicKey.spkiSha256.toUpperCase()}
+          bytesPerLine={11}
+        />
+      </Section>
+
+      <Occurrences snapshot={snapshot} objectId={certificate.id} />
+    </article>
+  );
+}
