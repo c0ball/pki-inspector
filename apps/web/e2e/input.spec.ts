@@ -44,9 +44,9 @@ test.describe("input and recognition", () => {
 
     await chooseFiles(page, vaultJson);
     const card = page.getByRole("region", { name: "response.json" });
-    await expect(card.getByText("Vault JSON, 4 parts")).toBeVisible();
+    await expect(card.getByText("Vault JSON, 5 parts")).toBeVisible();
     await expect(
-      card.getByText("1 certificate, 1 CA certificate, 1 private key"),
+      card.getByText("1 certificate, 2 CA certificates, 1 private key"),
     ).toBeVisible();
     await expect(card.getByText("Private key loaded")).toBeVisible();
     await expect(

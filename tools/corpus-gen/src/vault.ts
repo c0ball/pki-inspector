@@ -295,7 +295,7 @@ try {
 
   // Root and intermediate mount; V8 comes out of this setup.
   vault("secrets", "enable", "-max-lease-ttl=175200h", "pki");
-  vault(
+  const root = vault(
     "write",
     "-field=certificate",
     "pki/root/generate/internal",
@@ -325,10 +325,12 @@ try {
   const intermediate = (
     JSON.parse(v8Signed) as { data: { certificate: string } }
   ).data.certificate;
+  // Imported with the root, as HashiCorp's tutorial does (format=pem_bundle),
+  // so ca_chain on the intermediate mount reaches the root.
   vault(
     "write",
     "pki_int/intermediate/set-signed",
-    `certificate=${intermediate}`,
+    `certificate=${intermediate.trimEnd()}\n${root.trimEnd()}`,
   );
   for (const [role, type, bits] of [
     ["rsa", "rsa", "2048"],
@@ -392,7 +394,7 @@ try {
   for (const role of ["rsa", "ec"]) {
     writeCase(
       `v2-issue-table-${role}`,
-      `V2: issue in the default table output, ${role} key, with Vault's AIA warning on top`,
+      `V2: issue in the default table output, ${role} key`,
       {
         "response.txt": vault(
           "write",
