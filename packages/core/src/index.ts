@@ -20,3 +20,10 @@ export type { Finding, FindingCode } from "./findings/catalog.ts";
 export type * from "./findings/types.ts";
 export { findingTextsEn } from "./findings/texts.en.ts";
 export { findingTextsDe } from "./findings/texts.de.ts";
+
+export { knownOids, oidEntry, oidName } from "./oid/oids.ts";
+export type { OidEntry, OidGroup } from "./oid/oids.ts";
+export { oidTextsEn } from "./oid/texts.en.ts";
+export { oidTextsDe } from "./oid/texts.de.ts";
+export { EXPIRES_SOON_DAYS, validityAt } from "./analysis/validity.ts";
+export type { Validity, ValidityState } from "./analysis/validity.ts";

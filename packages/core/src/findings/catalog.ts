@@ -43,7 +43,26 @@ const definitions = [
     source: { kind: "rfc", document: "RFC 5958" },
   },
   { code: "INPUT.LIMIT_EXCEEDED", severity: "error", category: "input" },
+  {
+    code: "INPUT.EXTENSION_UNREADABLE",
+    severity: "warning",
+    category: "input",
+    source: { kind: "rfc", document: "RFC 5280", section: "4.2" },
+  },
   { code: "CHAIN.DUPLICATE", severity: "info", category: "chain" },
+  {
+    code: "VALIDITY.EXPIRED",
+    severity: "error",
+    category: "validity",
+    source: { kind: "rfc", document: "RFC 5280", section: "4.1.2.5" },
+  },
+  {
+    code: "VALIDITY.NOT_YET_VALID",
+    severity: "error",
+    category: "validity",
+    source: { kind: "rfc", document: "RFC 5280", section: "4.1.2.5" },
+  },
+  { code: "VALIDITY.EXPIRES_SOON", severity: "warning", category: "validity" },
 ] as const satisfies readonly FindingDefinition[];
 
 export type FindingCode = (typeof definitions)[number]["code"];

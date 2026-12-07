@@ -58,10 +58,34 @@ export const findingTextsDe = {
     why: "Die Grenzen schützen die App vor beschädigten oder feindlichen Eingaben, die sie aufhängen würden.",
     fix: "Die Eingabe aufteilen oder nur die benötigten Zertifikate hinzufügen.",
   },
+  "INPUT.EXTENSION_UNREADABLE": {
+    title: "Erweiterung nicht lesbar",
+    what: "Die Erweiterung {oid} lässt sich nicht lesen ({reason}). Alles andere im Objekt wurde gelesen.",
+    why: "Software, die diese Erweiterung kennt, lehnt das Objekt womöglich ab; ist sie kritisch, muss jede Prüfung es ablehnen.",
+    fix: "Das Objekt neu ausstellen. Hat ein Werkzeug die Erweiterung von Hand ergänzt, dessen Konfiguration prüfen.",
+  },
   "CHAIN.DUPLICATE": {
     title: "Zertifikat steht doppelt im Bundle",
     what: "Dasselbe Zertifikat steht im selben Bundle noch einmal; zuerst bei {first}.",
     why: "Meist harmlos, macht das Bundle aber länger und deutet auf einen nachlässigen Export.",
     fix: "Das wiederholte Zertifikat aus dem Bundle entfernen.",
+  },
+  "VALIDITY.EXPIRED": {
+    title: "Zertifikat abgelaufen",
+    what: "Abgelaufen am {notAfter}, {days} Tage vor dem Prüfzeitpunkt.",
+    why: "Clients lehnen ein abgelaufenes Zertifikat ab; Verbindungen und Signaturen, die darauf beruhen, scheitern.",
+    fix: "Ein neues Zertifikat ausstellen und einspielen; prüfen, warum die Erneuerung nicht lief.",
+  },
+  "VALIDITY.NOT_YET_VALID": {
+    title: "Zertifikat noch nicht gültig",
+    what: "Gültig erst ab {notBefore}, {days} Tage nach dem Prüfzeitpunkt.",
+    why: "Bis dahin lehnen Clients das Zertifikat ab. Häufige Ursache ist eine falsche Uhr beim ausstellenden oder prüfenden System.",
+    fix: "Die beteiligten Uhren prüfen oder bis zum Beginn warten; ein späterer Prüfzeitpunkt zeigt, wie Clients das Zertifikat dann sehen.",
+  },
+  "VALIDITY.EXPIRES_SOON": {
+    title: "Zertifikat läuft bald ab",
+    what: "Läuft am {notAfter} ab, in {days} Tagen (Schwelle {threshold} Tage).",
+    why: "Ohne Erneuerung scheitern Verbindungen, sobald es abläuft.",
+    fix: "Das Zertifikat jetzt erneuern und prüfen, ob die Erneuerung automatisch läuft.",
   },
 } as const satisfies Record<FindingCode, FindingText>;
