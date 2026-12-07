@@ -2,6 +2,8 @@
 import { useEffect } from "react";
 import { Panel } from "../components/Panel.tsx";
 import { EmptyState } from "../components/StateMessage.tsx";
+import { FindingsPanel } from "../features/findings/FindingsPanel.tsx";
+import { InputPanel } from "../features/input/InputPanel.tsx";
 import { useApplyPreferences } from "../features/preferences/useApplyPreferences.ts";
 import { useT } from "../i18n/useT.ts";
 import { useEngine } from "../state/engine.ts";
@@ -28,20 +30,14 @@ export function App() {
       <main id="main" className={styles.main} tabIndex={-1}>
         <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
         <Workspace banner={<EngineErrorBanner />}>
-          <Panel area="input" tone="window" title={t("panel.input.title")}>
-            <EmptyState title={t("panel.input.empty")}>
-              {t("app.tagline")}
-            </EmptyState>
-          </Panel>
+          <InputPanel />
           <Panel area="graph" title={t("panel.graph.title")}>
             <EmptyState>{t("panel.graph.empty")}</EmptyState>
           </Panel>
           <Panel area="details" title={t("panel.details.title")}>
             <EmptyState>{t("panel.details.empty")}</EmptyState>
           </Panel>
-          <Panel area="findings" title={t("panel.findings.title")}>
-            <EmptyState>{t("panel.findings.empty")}</EmptyState>
-          </Panel>
+          <FindingsPanel />
         </Workspace>
       </main>
     </div>

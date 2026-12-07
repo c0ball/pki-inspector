@@ -4,12 +4,19 @@ import type { MessageKey } from "../../i18n/messages.en.ts";
 import styles from "./RoleIcon.module.css";
 
 export type Role =
-  "root" | "intermediate" | "leaf" | "csr" | "key" | "placeholder";
+  | "root"
+  | "intermediate"
+  | "leaf"
+  | "certificate"
+  | "csr"
+  | "key"
+  | "placeholder";
 
 const labelKey: Readonly<Record<Role, MessageKey>> = {
   root: "role.root",
   intermediate: "role.intermediate",
   leaf: "role.leaf",
+  certificate: "role.certificate",
   csr: "role.csr",
   key: "role.key",
   placeholder: "role.placeholder",
@@ -45,6 +52,14 @@ function Shape({ role }: { readonly role: Role }) {
           <circle cx="8" cy="9" r="3.25" />
           <circle cx="8" cy="9" r="1.1" fill="currentColor" stroke="none" />
           <path d="M8 0v5.75" />
+        </>
+      );
+    case "certificate":
+      // Place in the chain not known yet: a node without lines.
+      return (
+        <>
+          <circle cx="8" cy="8" r="4.75" />
+          <circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none" />
         </>
       );
     case "csr":
