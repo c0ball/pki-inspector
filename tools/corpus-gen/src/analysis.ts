@@ -4,14 +4,15 @@
  * names and key identifiers, bundle order, unrelated certificates, a cycle,
  * a CSR with a broken signature, a Vault response after a CA rotation, a key
  * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits, a
- * leaf with four paths, a chain beyond the depth limit and the performance
- * bundle.
+ * leaf with four paths, a chain beyond the depth limit, the comparisons of
+ * CSR, certificate and key (sprint 6) and the performance bundle.
  *
  *   pnpm --filter @pki-inspector/corpus-gen analysis                 # all cases
  *   pnpm --filter @pki-inspector/corpus-gen analysis <case path> ... # only these
  *
  * Every case names its own aliases, paths and findings, because it breaks
- * the structure on purpose. Keys are made per run and never written; run
+ * the structure on purpose. Keys are made per run; only the comparison cases
+ * write one, generated for the test and protecting nothing. Run
  * `crosscheck` afterwards for the OpenSSL values and the verdict per link.
  */
 import { generateKeyPairSync, type KeyObject } from "node:crypto";
@@ -31,6 +32,7 @@ import {
   extension,
   keyIdOf,
   name,
+  oid,
   pem,
   prim,
   printable,
@@ -68,6 +70,8 @@ interface Options {
   readonly notAfter?: string;
   /** Sign with this key instead of the issuer's (e.g. self-issued links). */
   readonly signingKey?: KeyObject;
+  /** Further extensions after the standard ones (sprint 6). */
+  readonly extensions?: readonly Uint8Array[];
 }
 
 function issue(
@@ -104,6 +108,7 @@ function issue(
               seq(prim(0, options.aki ?? keyIdOf(issuerSpki))),
             ),
           ]),
+      ...(options.extensions ?? []),
     ],
     signer: signer(options.signingKey ?? issuer?.key ?? key),
   });
@@ -672,6 +677,133 @@ function depthLimit(): CaseSpec {
   };
 }
 
+const SERVER_AUTH = "1.3.6.1.5.5.7.3.1";
+const CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
+const eku = (...purposes: readonly string[]): Uint8Array =>
+  extension("2.5.29.37", seq(...purposes.map((purpose) => oid(purpose))));
+const keyPem = (key: KeyObject): string =>
+  key.export({ type: "pkcs8", format: "pem" }).toString();
+/** What issue() writes for a leaf, so a CSR can ask for the same. */
+const leafBasics = (): Uint8Array[] => [
+  EXT.basicConstraints(false),
+  EXT.keyUsage([KU.digitalSignature]),
+];
+
+/**
+ * The case of mockup 07 (S-06-10): the CSR asks for three names, an OU and
+ * server auth; the CA drops one name and the OU and adds client auth.
+ */
+function csrMismatch(): CaseSpec {
+  const { root, intermediate } = chain("CSR Mismatch");
+  const key = newKey();
+  const host = "mismatch.example.test";
+  const request = csr({
+    subject: simpleName(
+      [ATTR.O, "PKI Inspector Tests"],
+      [ATTR.OU, "Platform"],
+      [ATTR.CN, host],
+    ),
+    spki: spkiOf(key),
+    extensions: [
+      EXT.sanDns(host, "api-internal.example.test", "mismatch.example.net"),
+      ...leafBasics(),
+      eku(SERVER_AUTH),
+    ],
+    signer: signer(key),
+  });
+  const leaf = issue("leaf", host, intermediate, false, {
+    key,
+    extensions: [
+      EXT.sanDns(host, "api-internal.example.test"),
+      eku(SERVER_AUTH, CLIENT_AUTH),
+    ],
+  });
+  return {
+    ...base(
+      "broken/csr-mismatch",
+      "Mockup 07: the CA dropped a requested name and the OU and added client auth",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+        "request.csr": pem("CERTIFICATE REQUEST", request),
+        "key.pem": keyPem(key),
+      },
+    ),
+    objects: { certificate: 3, csr: 1, privateKey: 1 },
+    fragments: [
+      ...certFragments("chain.pem", 3),
+      ...pemFragments("request.csr", "csr"),
+      ...pemFragments("key.pem", "private-key"),
+    ],
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [
+      { code: "INPUT.PRIVATE_KEY", ref: "key.pem" },
+      { code: "MATCH.SAN_MISSING", ref: "csr->leaf" },
+      { code: "MATCH.SUBJECT_CHANGED", ref: "csr->leaf" },
+      { code: "MATCH.EXTENSION_CHANGED", ref: "csr->leaf" },
+    ],
+  };
+}
+
+/** Exactly one CSR and one leaf, with different keys (S-06-2 b). */
+function csrKeyDiffers(): CaseSpec {
+  const { root, intermediate } = chain("CSR Key Differs");
+  const host = "key-differs.example.test";
+  const leaf = issue("leaf", host, intermediate, false);
+  const other = newKey();
+  const request = csr({
+    subject: simpleName([ATTR.O, "PKI Inspector Tests"], [ATTR.CN, host]),
+    spki: spkiOf(other),
+    extensions: leafBasics(),
+    signer: signer(other),
+  });
+  return {
+    ...base(
+      "broken/csr-key-differs",
+      "One CSR and one leaf in the inventory, with different keys",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+        "request.csr": pem("CERTIFICATE REQUEST", request),
+      },
+    ),
+    objects: { certificate: 3, csr: 1 },
+    fragments: [
+      ...certFragments("chain.pem", 3),
+      ...pemFragments("request.csr", "csr"),
+    ],
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [{ code: "MATCH.CSR_KEY_DIFFERS", ref: "csr->leaf" }],
+  };
+}
+
+/** A key that belongs to nothing in the inventory (S-06-10). */
+function keyUnmatched(): CaseSpec {
+  const { root, intermediate } = chain("Key Unmatched");
+  const leaf = issue("leaf", "key-unmatched.example.test", intermediate, false);
+  return {
+    ...base(
+      "broken/key-unmatched",
+      "A private key next to a chain it does not belong to",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+        "key.pem": keyPem(newKey()),
+      },
+    ),
+    objects: { certificate: 3, privateKey: 1 },
+    fragments: [
+      ...certFragments("chain.pem", 3),
+      ...pemFragments("key.pem", "private-key"),
+    ],
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [
+      { code: "INPUT.PRIVATE_KEY", ref: "key.pem" },
+      { code: "MATCH.KEY_UNMATCHED", ref: "key" },
+    ],
+  };
+}
+
 function performance(): CaseSpec {
   const leaves: Cert[] = [];
   const middles: Cert[] = [];
@@ -743,6 +875,9 @@ for (const spec of [
   rsaSizes(),
   fourPaths(),
   depthLimit(),
+  csrMismatch(),
+  csrKeyDiffers(),
+  keyUnmatched(),
   performance(),
 ]) {
   const only = process.argv.slice(2);

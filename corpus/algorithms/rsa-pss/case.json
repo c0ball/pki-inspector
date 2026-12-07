@@ -55,6 +55,18 @@
       {
         "code": "INPUT.PRIVATE_KEY",
         "ref": "key-pkcs1.pem"
+      },
+      {
+        "code": "MATCH.SUBJECT_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
       }
     ],
     "paths": [
@@ -114,7 +126,9 @@
   "aliases": {
     "leaf": "sha256:b2fc94311dac885b591860342cd0ba98cb3b83e9a129ce640d7194e79db72e16",
     "intermediate": "sha256:bd5611ec1465672bc99423c6ae5aec6cf0207b2372605712ae510382b91d9e05",
-    "root": "sha256:b876b16b146a704a5837889da99987994387c5df7cfaf2d752df80146db2bb26"
+    "root": "sha256:b876b16b146a704a5837889da99987994387c5df7cfaf2d752df80146db2bb26",
+    "csr": "sha256:fa9c2d301894737d1a27d04b3d4ab9a665640d18b3721a9e9a1fd95f9165cea4",
+    "key": "key:138d6647e74e8ae6346919e5f03d0a8a63866e12125e57fd848dffd624204d74"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

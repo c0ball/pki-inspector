@@ -1,0 +1,106 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A private key next to a chain it does not belong to",
+  "inputs": [
+    "chain.pem",
+    "key.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:765e9c054e14d8db018de42e1ddaab526d7bb0dda660cf6b1a06bcd4f5cf366a",
+    "intermediate": "sha256:b7a0caace0919d94abf66f629c18b677f4d7e2dba420ba10f20b7d6312de5525",
+    "leaf": "sha256:df62175f1129f87409060e84099b43d5b974a8a681460321b71a451a2fe9d85d",
+    "key": "key:df1cb44b0221476b84cbfe2102379146f3528679d4718696713aeddeabdfd1f5"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "key.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key.pem"
+      },
+      {
+        "code": "MATCH.KEY_UNMATCHED",
+        "ref": "key"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "765e9c054e14d8db018de42e1ddaab526d7bb0dda660cf6b1a06bcd4f5cf366a",
+        "sha1": "e1bf913c4d979d16020c9dc3b51825b2b884da26",
+        "serial": "0143",
+        "subject": "CN=Key Unmatched Root,O=PKI Inspector Tests",
+        "issuer": "CN=Key Unmatched Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "b7a0caace0919d94abf66f629c18b677f4d7e2dba420ba10f20b7d6312de5525",
+        "sha1": "87a71ed95490736328d57eaa4894a6c0b8a7ec23",
+        "serial": "0144",
+        "subject": "CN=Key Unmatched Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Key Unmatched Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "df62175f1129f87409060e84099b43d5b974a8a681460321b71a451a2fe9d85d",
+        "sha1": "9424ef86b59b908a5d0cfdccc6289c5cc044ff14",
+        "serial": "0145",
+        "subject": "CN=key-unmatched.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Key Unmatched Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

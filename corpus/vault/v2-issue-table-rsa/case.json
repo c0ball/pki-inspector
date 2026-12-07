@@ -107,6 +107,7 @@
   "aliases": {
     "intermediate": "sha256:fed41ad21112ac0ed3bf964c2f21b7cc8b862d28637ba947b8b6686c7afcbbe2",
     "root": "sha256:ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3",
-    "leaf": "sha256:7fe1becce35c481e635f899b9d468c297f5c4acb5014b0c6cca210de24a3cc76"
+    "leaf": "sha256:7fe1becce35c481e635f899b9d468c297f5c4acb5014b0c6cca210de24a3cc76",
+    "key": "key:cf50d4808fa5d04937d08dd5a0e5b1e52ae67040eb2129c91809a555c04a93b0"
   }
 }

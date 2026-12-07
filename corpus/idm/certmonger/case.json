@@ -79,6 +79,7 @@
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
   "aliases": {
     "host": "sha256:ff0cb6d361c9d726768e6963cceeb0593f2c3703c17832b7e1a80656522351d5",
-    "ca": "sha256:796a7fbaa38cd45fcec15111b1a752f758e892a321e6814ec468d74fd7aff589"
+    "ca": "sha256:796a7fbaa38cd45fcec15111b1a752f758e892a321e6814ec468d74fd7aff589",
+    "key": "key:138d6647e74e8ae6346919e5f03d0a8a63866e12125e57fd848dffd624204d74"
   }
 }
