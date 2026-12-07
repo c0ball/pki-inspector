@@ -157,7 +157,7 @@ describe("details", () => {
         (option) =>
           option.textContent.split(
             /Certificate|CSR|Self-signed|CA certificate/,
-          )[0],
+          )[0] ?? "",
       );
     await expect.element(screen.getByRole("option").first()).toBeVisible();
     const byValidity = names();
