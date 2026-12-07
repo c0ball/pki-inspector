@@ -36,6 +36,18 @@ interface EngineState {
 
 let client: WorkerClient | null = null;
 
+/** Component tests only: replaces the worker client and empties the state. */
+export function useClientForTests(next: WorkerClient): void {
+  client?.dispose();
+  client = next;
+  useEngine.setState({
+    snapshot: emptySnapshot(new Date()),
+    busy: false,
+    error: null,
+    pastes: 0,
+  });
+}
+
 /** Snapshot of the inventory and the connection to the analysis worker. */
 export const useEngine = create<EngineState>()((set) => {
   async function run(action: (worker: WorkerClient) => Promise<Snapshot>) {
