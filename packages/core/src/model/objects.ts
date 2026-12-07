@@ -147,4 +147,17 @@ export interface PrivateKeyObject extends ObjectBase {
   readonly publicKeySource: "embedded" | "probe-only" | "unavailable";
 }
 
+/**
+ * A certificate or CSR that detection found and identified by the SHA-256 of
+ * its DER, but whose fields the parser has not read yet (sprint 2; the parser
+ * follows in sprint 3).
+ */
+export interface UnparsedObject extends ObjectBase {
+  readonly kind: "certificate" | "csr";
+  readonly parsed: false;
+}
+
 export type PkiObject = CertificateObject | CsrObject | PrivateKeyObject;
+
+/** Objects of the inventory: parsed ones and, until S3, unparsed ones. */
+export type InventoryObject = PkiObject | UnparsedObject;

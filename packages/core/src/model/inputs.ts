@@ -57,6 +57,7 @@ export type Location =
       readonly path: string;
       readonly index: number;
       readonly label: string;
+      readonly vaultRole?: VaultRole;
     }
   | {
       readonly kind: "pkcs7-entry";
@@ -64,23 +65,34 @@ export type Location =
       readonly index: number;
     };
 
-/** A repair the tolerant reader applied before it could decode a fragment. */
+/** A repair the tolerant reader applied to the block itself (S-02-9). */
 export interface Repair {
   readonly kind:
-    | "crlf"
-    | "json-escapes"
-    | "whitespace"
+    | "escaped-newlines"
     | "missing-line-breaks"
-    | "surrounding-text";
+    | "whitespace"
+    | "line-length"
+    | "padding";
 }
 
-/** Machine-readable reason why a fragment could not be read. */
+/** Why an input or fragment was not recognised (INPUT.UNRECOGNIZED, S-02-14). */
+export type UnrecognizedReason =
+  | "binary-unknown"
+  | "pem-label-unknown"
+  | "openssh-key"
+  | "json-without-pki"
+  | "text-without-pki"
+  | "der-unknown";
+
+/** Why a recognised fragment could not be read (INPUT.UNREADABLE, S-02-14). */
+export type UnreadableReason =
+  "base64-invalid" | "pem-end-missing" | "der-truncated" | "der-invalid";
+
+/** Machine-readable reason why a fragment did not become an object. */
 export type ReasonCode =
-  | "unrecognized"
-  | "invalid-base64"
-  | "truncated-der"
-  | "invalid-der"
-  | "unsupported-type"
+  | UnrecognizedReason
+  | UnreadableReason
+  | "not-yet-supported"
   | "encrypted"
   | "limit-exceeded";
 
@@ -98,7 +110,8 @@ export interface Fragment {
   readonly inputId: InputId;
   readonly location: Location;
   readonly encoding: "pem" | "der" | "base64";
-  readonly detectedType: ObjectKind | "pkcs7" | "pkcs12" | "crl" | "unknown";
+  readonly detectedType:
+    ObjectKind | "pkcs7" | "pkcs12" | "crl" | "public-key" | "unknown";
   readonly repairs: readonly Repair[];
   /** Position inside an ordered bundle (PEM file, `ca_chain`, `pem_bundle`). */
   readonly sequence?: { readonly id: SequenceId; readonly index: number };

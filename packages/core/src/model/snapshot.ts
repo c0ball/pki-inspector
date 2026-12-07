@@ -3,7 +3,7 @@ import type { Finding } from "../findings/catalog.ts";
 import type { Comparison } from "./comparison.ts";
 import type { Graph } from "./graph.ts";
 import type { Fragment, InputInfo } from "./inputs.ts";
-import type { PkiObject } from "./objects.ts";
+import type { InventoryObject } from "./objects.ts";
 
 /**
  * Complete, immutable state of the inventory as sent from the worker to the
@@ -16,7 +16,7 @@ export interface Snapshot {
   readonly validationTime: string;
   readonly inputs: readonly InputInfo[];
   readonly fragments: readonly Fragment[];
-  readonly objects: readonly PkiObject[];
+  readonly objects: readonly InventoryObject[];
   readonly graph: Graph;
   readonly comparisons: readonly Comparison[];
   readonly findings: readonly Finding[];
