@@ -21,14 +21,15 @@ sinnvollen Zeitpunkt.
 | U1 | Bezugsgröße der 2 MB | Sprint 1 | entfällt |
 | U2 | Vertrauensanker: Was ist eine Root? | vor v1 | offen |
 | U3 | TLS beim internen Hosting, `file://` | Sprint 1 | entschieden |
-| U4 | Bestand: anhäufen oder ersetzen? | Sprint 2 | offen |
+| U4 | Bestand: anhäufen oder ersetzen? | Sprint 2 | entschieden |
 | U5 | CSR und Zertifikat mit verschiedenen Keys gegenüberstellen? | Sprint-Planung Abgleich | offen |
 | U6 | Abnahme „jede Vault-Ausgabe“: welche, und wie testen? | Sprint-Schnitt | entschieden |
 | U7 | Sprache, Dark Mode, Tastatur schon im MVP? | Sprint-Schnitt | entschieden |
-| U8 | Verschlüsselte Private Keys | Sprint-Planung Parser | offen |
+| U8 | Verschlüsselte Private Keys | Sprint-Planung Parser | entschieden |
 | U9 | PKCS#7 ins MVP vorziehen? | Sprint-Schnitt | entschieden |
 | U10 | Repository-Plattform, CI, Image-Registry | Sprint 1 | entschieden |
 | U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | offen |
+| U12 | Gegenprobe der Vault-Metadaten | vor v1 | offen |
 | R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | entschieden |
 | R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | offen |
 | R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | offen |
@@ -188,6 +189,9 @@ Eingabe den Bestand oder kommt sie hinzu?
 zusammengelegt. Einzelne Eingaben lassen sich entfernen, „Alles leeren“ leert
 auch den Key-Tresor. Nötig ist das ohnehin für „Vault ↔ Server“-Vergleiche.
 
+**Entscheidung (07.12.2026, Planung Sprint 2, S-02-3):** wie vorgeschlagen;
+„Alles leeren“ ohne Rückfrage, weil nichts gespeichert ist.
+
 ### U5 · CSR und Zertifikat mit verschiedenen Keys gegenüberstellen?
 
 U3 fragt „gleicher Public Key?“. Automatisch zuordnen lässt sich nur über den
@@ -253,6 +257,10 @@ PKCS#12 mit Passwort ist Should.
 **Vorschlag:** Im MVP erkennen und als `INPUT.ENCRYPTED_KEY` melden. Entschlüsseln
 ab v2 zusammen mit PKCS#12, weil beide dieselbe Technik brauchen.
 
+**Entscheidung (07.12.2026, Planung Sprint 2, S-02-4):** wie vorgeschlagen.
+Verschlüsselte Keys ergeben `INPUT.ENCRYPTED_KEY` statt `INPUT.PRIVATE_KEY`; die
+Eingabe zeigt einen neutralen Key-Hinweis.
+
 ### U9 · PKCS#7 ins MVP vorziehen?
 
 `.p7b` ist bei Windows und CA-Downloads häufig, aber erst v2. Zertifikate aus
@@ -285,6 +293,17 @@ Veröffentlichung.
 
 **Vorschlag:** Für das MVP: du und dein Team, Betrieb lokal oder intern. Vor v1
 klären.
+
+
+### U12 · Gegenprobe der Vault-Metadaten
+
+Vault liefert neben den PEM-Feldern `serial_number`, `authority_key_id` (hex mit
+Doppelpunkten) und `expiration` (Unix-Zeit). Weichen sie vom gelesenen
+Zertifikat ab, ist die Antwort in sich widersprüchlich.
+
+**Vorschlag:** Vor v1 als eigene Regel mit neuem Befundcode prüfen, sobald die
+Regeln aus S4 stehen. Im MVP liest der Vault-Adapter nur PEM-Felder und Rollen
+(S-02-10).
 
 ## Technische Risiken
 
