@@ -371,7 +371,7 @@ liest; fehlende Aussteller zeigt der Chain-Graph als Platzhalter mit ihrer
 AIA-URL (Sprint 4 und 5), zum Herunterladen von Hand. Neu zu prüfen nur, wenn
 sich die Leitprinzipien ändern.
 
-**Nachtrag (07.12.2026, Planung Sprint 6, S-06-18):** Unter dem Einfügefeld
+**Nachtrag (07.12.2026, Planung Sprint 6, S-06-17):** Unter dem Einfügefeld
 zeigt die App den Befehl `openssl s_client -connect <host>:<port> -servername
 <host> -showcerts` zum Kopieren, aus Host und Port zusammengesetzt; die Ausgabe
 wird eingefügt. Die App selbst baut keine Verbindung auf; die Leitprinzipien
