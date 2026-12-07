@@ -2,7 +2,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  addCorpusFiles,
   fillInventory,
+  fixCheckTime,
   presetPreferences,
   waitForAnimations,
 } from "./support.ts";
@@ -58,6 +60,33 @@ for (const theme of ["light", "dark"] as const) {
       .getByRole("button", { name: /Content cannot be read/ })
       .first()
       .click();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
+
+  test(`no WCAG AA violations in the details and the check time dialog, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await addCorpusFiles(
+      page,
+      "algorithms/ec-p256/chain.pem",
+      "algorithms/ec-p256/leaf.csr",
+      "algorithms/ec-p256/key-sec1-without-public.pem",
+    );
+    for (const option of [
+      /ec-p256\.algorithms\.example\.test.*Certificate/,
+      /CSR/,
+      /private key/,
+    ]) {
+      await page.getByRole("option", { name: option }).first().click();
+      await waitForAnimations(page);
+      expect(await violations(page)).toEqual([]);
+    }
+    await fixCheckTime(page);
+    await page.getByRole("button", { name: /^Check at / }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
     await waitForAnimations(page);
     expect(await violations(page)).toEqual([]);
   });

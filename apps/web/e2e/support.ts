@@ -88,3 +88,69 @@ export async function fillInventory(page: Page): Promise<void> {
     .setInputFiles(inventoryInputs);
   await expect(page.getByRole("region", { name: "broken.pem" })).toBeVisible();
 }
+
+/** Adds corpus files through the file input. */
+export async function addCorpusFiles(
+  page: Page,
+  ...files: readonly string[]
+): Promise<void> {
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles(files.map((file) => join(corpus, file)));
+}
+
+/**
+ * Fixes the check time through its dialog, so screenshots and texts do not
+ * depend on the day the test runs: 15 June 2027, 10:00 UTC.
+ */
+export async function fixCheckTime(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^(Check at|Prüfen am) / }).click();
+  const dialog = page.getByRole("dialog");
+  const months = [
+    ["January", "Januar"],
+    ["February", "Februar"],
+    ["March", "März"],
+    ["April", "April"],
+    ["May", "Mai"],
+    ["June", "Juni"],
+    ["July", "Juli"],
+    ["August", "August"],
+    ["September", "September"],
+    ["October", "Oktober"],
+    ["November", "November"],
+    ["December", "Dezember"],
+  ];
+  const target = 2027 * 12 + 5;
+  for (let step = 0; step < 120; step += 1) {
+    // The dialog title is the first heading, the calendar's month the second.
+    // The calendar heading reads "Date, December 2026" for screen readers.
+    const heading =
+      (await dialog
+        .getByRole("heading", { name: /\p{L}+ \d{4}$/u })
+        .textContent()) ?? "";
+    const [name = "", year = ""] = heading.trim().split(" ").slice(-2);
+    const month = months.findIndex((pair) => pair.includes(name));
+    if (month < 0 || year === "") {
+      throw new Error(`Unexpected calendar heading: ${heading}`);
+    }
+    const shown = Number(year) * 12 + month;
+    if (shown === target) {
+      break;
+    }
+    // React Aria adds a second, hidden button of each kind for screen readers.
+    await dialog
+      .locator(`button[slot="${shown < target ? "next" : "previous"}"]`)
+      .click();
+  }
+  await dialog.getByRole("grid").getByText("15", { exact: true }).click();
+  const segments = dialog.getByRole("spinbutton");
+  await segments.nth(0).fill("10");
+  await segments.nth(1).fill("00");
+  await dialog
+    .getByRole("button", {
+      name: /^(Check at this time|Zu diesem Zeitpunkt prüfen)$/,
+    })
+    .click();
+  await expect(dialog).toHaveCount(0);
+}
