@@ -82,7 +82,7 @@ export default defineConfig(
 
   // Browser code
   {
-    files: ["apps/web/src/**/*.{ts,tsx}"],
+    files: ["apps/web/src/**/*.{ts,tsx}", "apps/web/design/**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     languageOptions: { globals: globals.browser },
     rules: {
@@ -122,6 +122,7 @@ export default defineConfig(
         { type: "core", pattern: "packages/core/src" },
         { type: "core-test", pattern: "packages/core/test" },
         { type: "web", pattern: "apps/web/src" },
+        { type: "web-design", pattern: "apps/web/design" },
         { type: "web-config", pattern: "apps/web/config" },
         { type: "web-e2e", pattern: "apps/web/e2e" },
         { type: "tools", pattern: "tools/*/src" },
@@ -148,6 +149,11 @@ export default defineConfig(
             {
               from: { element: { type: "web" } },
               allow: { to: { element: { type: "web" } } },
+            },
+            {
+              // The design gallery uses the app; the app never uses the gallery.
+              from: { element: { type: "web-design" } },
+              allow: { to: { element: { types: ["web-design", "web"] } } },
             },
             {
               from: { element: { type: "web-config" } },

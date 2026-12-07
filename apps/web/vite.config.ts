@@ -6,6 +6,7 @@ import { resolveBuildInfo } from "./config/build-info.ts";
 import { securityHeaders } from "./config/security-headers.ts";
 import { createThirdPartyCollector } from "./config/third-party-notices.ts";
 import {
+  cspMetaPlugin,
   cssPackageLicensePlugin,
   pkiInspectorBuildPlugin,
   thirdPartyLicensePlugin,
@@ -21,6 +22,7 @@ export default defineConfig({
     react(),
     thirdPartyLicensePlugin(thirdParty),
     cssPackageLicensePlugin(thirdParty),
+    cspMetaPlugin(),
     pkiInspectorBuildPlugin(thirdParty),
   ],
   define: {

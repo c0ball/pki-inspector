@@ -66,23 +66,15 @@ export function cssPackageLicensePlugin(
 }
 
 /**
- * Production build only (S-01-14, S-01-19):
- * - writes the CSP as the first element of <head>,
- * - generates `dist/nginx/security-headers.conf` next to the site output,
- * - writes `THIRD-PARTY-NOTICES.txt` for main and worker bundle.
- * The dev server stays without CSP because hot module replacement needs
- * inline scripts and a WebSocket.
+ * Production build only (S-01-14): writes the CSP as the first element of
+ * <head>. Used by the app and by the design gallery (S-01b-6), so both run
+ * under the same policy. The dev server stays without CSP because hot module
+ * replacement needs inline scripts and a WebSocket.
  */
-export function pkiInspectorBuildPlugin(
-  collector: ThirdPartyCollector,
-): Plugin {
-  let outDir = "";
+export function cspMetaPlugin(): Plugin {
   return {
-    name: "pki-inspector:build-artifacts",
+    name: "pki-inspector:csp-meta",
     apply: "build",
-    configResolved(config) {
-      outDir = resolve(config.root, config.build.outDir);
-    },
     transformIndexHtml() {
       return [
         {
@@ -94,6 +86,24 @@ export function pkiInspectorBuildPlugin(
           injectTo: "head-prepend",
         },
       ];
+    },
+  };
+}
+
+/**
+ * Production build only (S-01-14, S-01-19):
+ * - generates `dist/nginx/security-headers.conf` next to the site output,
+ * - writes `THIRD-PARTY-NOTICES.txt` for main and worker bundle.
+ */
+export function pkiInspectorBuildPlugin(
+  collector: ThirdPartyCollector,
+): Plugin {
+  let outDir = "";
+  return {
+    name: "pki-inspector:build-artifacts",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
     },
     closeBundle() {
       const nginxSnippet = join(
