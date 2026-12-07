@@ -1,0 +1,33 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V9: certificate and CA chain copied out of the Vault web UI with its copy buttons",
+  "inputs": [
+    "certificate.pem",
+    "ca_chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: Vault UI: pki_int, Certificates, copy; Issuers, CA Chain, copy",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 0,
+      "privateKey": 0
+    },
+    "fragments": [
+      {
+        "ref": "certificate.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "ca_chain.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}
