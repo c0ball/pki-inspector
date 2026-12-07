@@ -1,5 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ComponentType } from "react";
+import {
+  ChainScreen,
+  ComparisonScreen,
+  DetailsScreen,
+  ExtremeScreen,
+  FindingsScreen,
+  WorkerErrorScreen,
+} from "../screens/AnalysisScreens.tsx";
+import {
+  FirstStartScreen,
+  InputScreen,
+  InventoryScreen,
+} from "../screens/InputScreens.tsx";
 import { ReferenceScreen } from "../screens/ReferenceScreen.tsx";
 import { ColorsPage } from "./ColorsPage.tsx";
 import {
@@ -69,5 +82,68 @@ export const pages: readonly GalleryPage[] = [
     group: "Screens",
     screen: true,
     component: ReferenceScreen,
+  },
+  {
+    id: "screens/01-first-start",
+    title: "01 First start",
+    group: "Screens",
+    screen: true,
+    component: FirstStartScreen,
+  },
+  {
+    id: "screens/02-input",
+    title: "02 Input and recognition",
+    group: "Screens",
+    screen: true,
+    component: InputScreen,
+  },
+  {
+    id: "screens/03-inventory",
+    title: "03 Inventory and validity",
+    group: "Screens",
+    screen: true,
+    component: InventoryScreen,
+  },
+  {
+    id: "screens/04-details",
+    title: "04 Certificate details",
+    group: "Screens",
+    screen: true,
+    component: DetailsScreen,
+  },
+  {
+    id: "screens/05-chain",
+    title: "05 Chain with two paths",
+    group: "Screens",
+    screen: true,
+    component: ChainScreen,
+  },
+  {
+    id: "screens/06-findings",
+    title: "06 Findings",
+    group: "Screens",
+    screen: true,
+    component: FindingsScreen,
+  },
+  {
+    id: "screens/07-comparison",
+    title: "07 CSR comparison",
+    group: "Screens",
+    screen: true,
+    component: ComparisonScreen,
+  },
+  {
+    id: "screens/08-worker-error",
+    title: "08 Worker error",
+    group: "Screens",
+    screen: true,
+    component: WorkerErrorScreen,
+  },
+  {
+    id: "screens/09-extreme",
+    title: "09 Extreme data",
+    group: "Screens",
+    screen: true,
+    component: ExtremeScreen,
   },
 ];

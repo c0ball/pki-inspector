@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 36rem;
+  background: var(--color-window);
+}
+
+/* Proportions may vary per view (S-01b-4); the arrangement stays. */
+.wideDetails {
+  --details-width: 34rem;
+  --findings-height: 3.25rem;
+}
+
+.tallFindings {
+  --findings-height: 26rem;
+}
+
+.comparison {
+  --details-width: 40rem;
+}
+
+@media (width < 1000px) {
+  .screen {
+    height: auto;
+    min-height: 100vh;
+  }
+}

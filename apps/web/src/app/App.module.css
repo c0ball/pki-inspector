@@ -35,68 +35,11 @@
   outline: none;
 }
 
-.main > [role="alert"] {
-  margin: var(--space-3) var(--space-3) 0;
-}
-
-/*
- * Workspace (architecture 2.4, S-01b-4): inventory on the left over the full
- * height, chain in the middle, details on the right, findings under chain and
- * details. Panes sit edge to edge, divided by hairlines.
- */
-.workspace {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 19.5rem minmax(0, 1fr) 25rem;
-  grid-template-rows: minmax(0, 1fr) 15.5rem;
-  grid-template-areas:
-    "input graph details"
-    "input findings findings";
-  min-height: 0;
-  background: var(--color-surface);
-}
-
-.workspace > [data-area="input"] {
-  border-inline-end: var(--separator-width) solid var(--color-separator);
-}
-
-.workspace > [data-area="details"] {
-  border-inline-start: var(--separator-width) solid var(--color-separator);
-}
-
-.workspace > [data-area="findings"] {
-  border-top: var(--separator-width) solid var(--color-separator);
-}
-
-/* Narrow windows: panes stack, each keeps a usable height. */
+/* Narrow windows scroll as a page instead of inside the panes. */
 @media (width < 1000px) {
   .app {
     height: auto;
     min-height: 100vh;
-  }
-
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "input"
-      "graph"
-      "details"
-      "findings";
-  }
-
-  .workspace > * {
-    min-height: 14rem;
-  }
-
-  .workspace > [data-area="input"],
-  .workspace > [data-area="details"] {
-    border-inline: 0;
-  }
-
-  .workspace > [data-area="graph"],
-  .workspace > [data-area="details"] {
-    border-top: var(--separator-width) solid var(--color-separator);
   }
 }
 

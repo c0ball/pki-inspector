@@ -4,10 +4,13 @@
  * their texts live here; each sprint moves the texts it builds into the UI
  * catalogs (src/i18n).
  */
+import type { Bilingual } from "../kit/copy.ts";
+
 export const referenceCopy = {
   en: {
     inventory: "Inventory",
     addInput: "Add input",
+    removeInput: "Remove input",
     inputKind: "Vault JSON, 4 objects",
     inputSummary: "1 certificate, 2 CA certificates, 1 private key",
     keyTitle: "Private key loaded",
@@ -66,6 +69,7 @@ export const referenceCopy = {
   de: {
     inventory: "Bestand",
     addInput: "Eingabe hinzufügen",
+    removeInput: "Eingabe entfernen",
     inputKind: "Vault-JSON, 4 Objekte",
     inputSummary: "1 Zertifikat, 2 CA-Zertifikate, 1 Private Key",
     keyTitle: "Private Key geladen",
@@ -122,6 +126,4 @@ export const referenceCopy = {
     fix: "So behebst du es",
     checkTime: "Geprüft am {time}",
   },
-} as const;
-
-export type ReferenceCopyKey = keyof (typeof referenceCopy)["en"];
+} as const satisfies Bilingual<string>;

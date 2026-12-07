@@ -1,0 +1,329 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/*
+ * The chain as a typographic spine: one continuous line through markers and
+ * edges. Each node draws the line above and below its marker separately, so
+ * unknown stretches can be dashed and the ends stop at the marker.
+ */
+
+.spine {
+  --spine-pad: var(--space-3);
+  --spine-col: 2rem;
+  --spine-x: calc(var(--spine-pad) + var(--spine-col) / 2);
+  --name-leading: var(--text-title2-leading);
+  --line: var(--color-separator-strong);
+  --dashes: repeating-linear-gradient(
+    to bottom,
+    var(--line) 0 5px,
+    transparent 5px 10px
+  );
+  max-width: 54rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+
+.node,
+.edge {
+  position: relative;
+}
+
+.node {
+  --marker-y: calc(var(--space-2) + var(--name-leading) / 2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.node[data-aside] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 14.5rem);
+}
+
+.node[data-emphasis="leaf"] {
+  --name-leading: var(--text-title1-leading);
+}
+
+.node::before,
+.node::after,
+.edge::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--spine-x) - 1px);
+  width: 2px;
+  background: var(--line);
+}
+
+.node::before {
+  top: 0;
+  height: var(--marker-y);
+}
+
+.node::after {
+  top: var(--marker-y);
+  bottom: 0;
+}
+
+.node[data-above="none"]::before,
+.node[data-below="none"]::after {
+  display: none;
+}
+
+.node[data-above="dashed"]::before,
+.node[data-below="dashed"]::after,
+.edge[data-line="dashed"]::before {
+  background: var(--dashes);
+}
+
+.edge {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding-inline-start: calc(
+    var(--spine-pad) + var(--spine-col) + var(--space-3)
+  );
+}
+
+.edge::before {
+  top: 0;
+  bottom: 0;
+}
+
+.edge[data-line="dashed"] {
+  min-height: 2.75rem;
+}
+
+.nodeButton {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--spine-col) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--spine-pad);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: transparent;
+  color: var(--color-text);
+  text-align: start;
+  cursor: default;
+}
+
+.nodeButton:hover {
+  background: color-mix(in srgb, var(--color-surface-hover) 70%, transparent);
+}
+
+.marker {
+  justify-self: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: calc((var(--name-leading) - 0.875rem) / 2);
+  border: 2px solid var(--status-ok);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.marker[data-marker="placeholder"] {
+  border-style: dashed;
+  border-color: var(--status-neutral);
+}
+
+.marker[data-marker="unverifiable"] {
+  border-color: var(--status-neutral);
+}
+
+.marker[data-marker="expiring"] {
+  border-color: var(--status-warning);
+  background: var(--status-warning);
+  box-shadow: inset 0 0 0 2px var(--color-surface);
+}
+
+.marker[data-marker="expired"] {
+  border-color: var(--status-error);
+  background: var(--status-error);
+  box-shadow: inset 0 0 0 2px var(--color-surface);
+}
+
+.nodeButton[aria-current="true"] .marker {
+  box-shadow:
+    inset 0 0 0 2px var(--color-surface),
+    0 0 0 3px var(--color-surface),
+    0 0 0 5px var(--color-accent);
+}
+
+.nodeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 0;
+}
+
+.nodeName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-title2-size);
+  line-height: var(--text-title2-leading);
+  letter-spacing: var(--text-title2-tracking);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: break-word;
+}
+
+/* Very long names stop after three lines; the details show them in full. */
+.nodeName > :first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.node[data-emphasis="placeholder"] .nodeName {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.node[data-emphasis="leaf"] .nodeName {
+  font-size: var(--text-title1-size);
+  line-height: var(--text-title1-leading);
+  letter-spacing: var(--text-title1-tracking);
+}
+
+.nodeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+}
+
+.asideSlot {
+  min-width: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-3);
+  border: var(--separator-width) dashed var(--color-separator-strong);
+  border-radius: var(--radius-l);
+}
+
+.aside[data-tone="error"] {
+  border-color: var(--status-error);
+}
+
+.asideLabel {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-leading);
+}
+
+.asideObject {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  cursor: default;
+}
+
+.asideObject:hover {
+  background: var(--color-surface-hover);
+}
+
+.nodeButton:focus-visible,
+.asideObject:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Coupled selection, as in the object list: arriving flashes briefly. */
+.nodeButton[aria-current="true"],
+.asideObject[aria-current="true"] {
+  background: var(--color-selection);
+  animation: arrive var(--duration-slow) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    background-color: color-mix(
+      in srgb,
+      var(--color-accent) 24%,
+      var(--color-selection)
+    );
+  }
+}
+
+/* Mono URLs such as the AIA location of a missing issuer. */
+.url {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption-size);
+  overflow-wrap: anywhere;
+}
+
+/* Compact spine: a branch beside the main path, e.g. a second path. */
+.spine[data-size="compact"] {
+  --spine-pad: var(--space-1);
+  --spine-col: 1.25rem;
+  --name-leading: var(--text-headline-leading);
+}
+
+.spine[data-size="compact"] .node {
+  --marker-y: calc(var(--space-1) + var(--name-leading) / 2);
+}
+
+.spine[data-size="compact"] .nodeButton {
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.spine[data-size="compact"] .nodeName {
+  font-size: var(--text-headline-size);
+  line-height: var(--text-headline-leading);
+  letter-spacing: var(--text-headline-tracking);
+}
+
+.spine[data-size="compact"] .marker {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: calc((var(--name-leading) - 0.75rem) / 2);
+}
+
+.spine[data-size="compact"] .edge {
+  min-height: 2rem;
+  padding-inline-start: calc(
+    var(--spine-pad) + var(--spine-col) + var(--space-2)
+  );
+}
+
+/* In a narrow pane, objects beside the spine move under their node. */
+@container (width < 34rem) {
+  .node[data-aside] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .asideSlot {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 var(--space-2)
+      calc(var(--spine-pad) + var(--spine-col) + var(--space-3));
+  }
+}

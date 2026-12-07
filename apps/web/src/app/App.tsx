@@ -7,6 +7,7 @@ import { useT } from "../i18n/useT.ts";
 import { useEngine } from "../state/engine.ts";
 import { AppHeader } from "./AppHeader.tsx";
 import { EngineErrorBanner } from "./EngineErrorBanner.tsx";
+import { Workspace } from "./Workspace.tsx";
 import styles from "./App.module.css";
 
 export function App() {
@@ -26,8 +27,7 @@ export function App() {
       <AppHeader />
       <main id="main" className={styles.main} tabIndex={-1}>
         <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
-        <EngineErrorBanner />
-        <div className={styles.workspace}>
+        <Workspace banner={<EngineErrorBanner />}>
           <Panel area="input" tone="window" title={t("panel.input.title")}>
             <EmptyState title={t("panel.input.empty")}>
               {t("app.tagline")}
@@ -42,7 +42,7 @@ export function App() {
           <Panel area="findings" title={t("panel.findings.title")}>
             <EmptyState>{t("panel.findings.empty")}</EmptyState>
           </Panel>
-        </div>
+        </Workspace>
       </main>
     </div>
   );
