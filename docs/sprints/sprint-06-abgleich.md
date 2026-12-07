@@ -20,7 +20,7 @@ erscheint als erstes versioniertes Image `0.1.0`.
 | Tabs „Details | Comparison“, Abgleichstabelle, breite Anordnung nach Mockup 07; „Compare with …“; Kasten „compared · key differs“ in der Chain | |
 | neue Korpusfälle für den Abgleich; Erwartungen der bestehenden Fälle nachgezogen; Nachweis „keine Key-Bytes“ | |
 | Abnahme mit echten Vault-Ausgaben in `corpus/local/` | |
-| Hinweis „Get a server's chain with OpenSSL“ am Einfügefeld mit Befehl zum Kopieren (S-06-18) | Abruf von Zertifikaten über eine URL (U14, verworfen); STARTTLS im Hinweis |
+| Hinweis „Get a server's chain with OpenSSL“ am Einfügefeld mit Befehl zum Kopieren (S-06-17) | Abruf von Zertifikaten über eine URL (U14, verworfen); STARTTLS im Hinweis |
 | englische README für Betrieb und Bedienung; Version `0.1.0`; Tag und Image nach Freigabe | |
 
 **Befunde:** `MATCH.CSR_KEY_DIFFERS`, `MATCH.SAN_MISSING`, `MATCH.SAN_ADDED`,
@@ -74,9 +74,9 @@ und der [Referenzbildschirm in 900 px](../design/mockups/reference-narrow-light.
 | S-06-14 | Version `0.1.0` in allen `package.json` und im „Über“-Dialog. Den Tag `v0.1.0` auf `main` setzt Claude erst nach der Endabnahme und einer ausdrücklichen Freigabe, weil er das Image veröffentlicht. Die README nennt `:0.1.0` | „v1“ und „v2“ sind Phasen der Roadmap; `1.0.0` würde verwechselt |
 | S-06-15 | README (englisch) für Betreiber und Nutzer: was die App kann; Datenschutz und Sicherheit (nichts verlässt den Browser, CSP, Keys bleiben im Worker); Betrieb (`docker run --read-only`, TLS davor, Image-Tags, Security-Header, andere Webserver, Updates); Bedienung (Eingabe, Auswahl, Tastatur, Prüfzeitpunkt); Grenzen des MVP; Entwicklung. Ohne Abschnitt „Status“ | Abnahme „Betrieb im README beschrieben“ |
 | S-06-16 | Keine Zwischenabnahme; neue Zustände („Compare with …“, „Key differs“, OpenSSL-Hinweis) als Screenshots im PR | Mockup 07 gibt die Tabelle vor |
-| S-06-18 | **Ergänzt U14:** Unter dem Einfügefeld (erster Start und Bestand) steht der Link „Get a server's chain with OpenSSL“; er klappt einen Bereich auf, standardmäßig zu. Darin Felder „Host“ und „Port“ (Vorgabe 443), der fertige Befehl in Mono mit Kopieren-Schaltfläche (`openssl s_client -connect <host>:<port> -servername <host> -showcerts </dev/null`), ein Umschalter „macOS / Linux \| Windows“ (Windows: `echo \| openssl s_client …` ohne `</dev/null`) und der Satz, dass die ganze Ausgabe eingefügt werden kann und die App selbst keine Verbindung aufbaut. Ohne Eingabe steht `example.com` im Befehl | die Erkennung liest die Ausgabe von `s_client -showcerts` seit S2; der Weg dahin soll sichtbar sein, ohne die Leitprinzipien zu ändern |
-| S-06-19 | Das Host-Feld nimmt nur Hostnamen (Buchstaben, Ziffern, Punkt, Bindestrich), IPv4 und IPv6 in eckigen Klammern; der Port nur 1 bis 65535. Andere Eingaben zeigen einen Fehler, der Befehl behält den letzten gültigen Wert oder `example.com`. STARTTLS bleibt draußen; die README nennt `-starttls smtp` als Beispiel | der Befehl landet in einer Shell; Shell-Zeichen im Host dürfen nie hineingeraten |
-| S-06-17 | Reihenfolge: Planungsdokument mit U5, E9, Datenmodell und Befundkatalog; Kern (Abgleiche, Regeln, Texte, Nachricht für die Zuordnung von Hand); Korpus und Key-Byte-Test; Oberfläche; Tests (Komponenten, E2E in drei Browsern, Baselines, axe); README und Version; Doku; lokaler Test mit echten Ausgaben; Endabnahme; Tag nach Freigabe | |
+| S-06-17 | **Ergänzt U14:** Unter dem Einfügefeld (erster Start und Bestand) steht der Link „Get a server's chain with OpenSSL“; er klappt einen Bereich auf, standardmäßig zu. Darin Felder „Host“ und „Port“ (Vorgabe 443), der fertige Befehl in Mono mit Kopieren-Schaltfläche (`openssl s_client -connect <host>:<port> -servername <host> -showcerts </dev/null`), ein Umschalter „macOS / Linux \| Windows“ (Windows: `echo \| openssl s_client …` ohne `</dev/null`) und der Satz, dass die ganze Ausgabe eingefügt werden kann und die App selbst keine Verbindung aufbaut. Ohne Eingabe steht `example.com` im Befehl | die Erkennung liest die Ausgabe von `s_client -showcerts` seit S2; der Weg dahin soll sichtbar sein, ohne die Leitprinzipien zu ändern |
+| S-06-18 | Das Host-Feld nimmt nur Hostnamen (Buchstaben, Ziffern, Punkt, Bindestrich), IPv4 und IPv6 in eckigen Klammern; der Port nur 1 bis 65535. Andere Eingaben zeigen einen Fehler, der Befehl behält den letzten gültigen Wert oder `example.com`. STARTTLS bleibt draußen; die README nennt `-starttls smtp` als Beispiel | der Befehl landet in einer Shell; Shell-Zeichen im Host dürfen nie hineingeraten |
+| S-06-19 | Reihenfolge: Planungsdokument mit U5, E9, Datenmodell und Befundkatalog; Kern (Abgleiche, Regeln, Texte, Nachricht für die Zuordnung von Hand); Korpus und Key-Byte-Test; Oberfläche; Tests (Komponenten, E2E in drei Browsern, Baselines, axe); README und Version; Doku; lokaler Test mit echten Ausgaben; Endabnahme; Tag nach Freigabe | |
 
 ### Parameter der Befunde
 
@@ -100,7 +100,7 @@ und der [Referenzbildschirm in 900 px](../design/mockups/reference-narrow-light.
    Key-Byte-Test (S-06-11); Katalog-Abdeckung für alle 34 Codes.
 4. **Oberfläche:** Tabs, Tabelle, breite Anordnung (S-06-5 bis S-06-7,
    S-06-12); „Compare with …“; Kasten in der Chain (S-06-9); Hinweis mit
-   OpenSSL-Befehl (S-06-18, S-06-19); Texte DE/EN.
+   OpenSSL-Befehl (S-06-17, S-06-18); Texte DE/EN.
 5. **Tests der Oberfläche:** Komponententests, E2E in drei Browsern,
    Screenshot-Baselines, axe.
 6. **README und Version** (S-06-14, S-06-15).
