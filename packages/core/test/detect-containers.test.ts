@@ -110,6 +110,29 @@ describe("Vault adapter", () => {
     ).toEqual(["ca_chain", "ca_chain", "certificate"]);
   });
 
+  test("reads a table copied from a terminal, with Vault's warnings on top", () => {
+    // The CLI writes warnings to stderr; a terminal shows them above the table.
+    const table = [
+      "WARNING! The following warnings were returned from Vault:",
+      "",
+      "  * This mount hasn't configured any authority information access (AIA)",
+      "  fields; this may make it harder for systems to find missing certificates",
+      "  in the chain or to validate revocation status of certificates.",
+      "",
+      "Key            Value",
+      "---            -----",
+      `certificate    ${pem}`,
+      "serial_number  3f:9a",
+    ].join("\n");
+    const rows = vaultTableRows(table);
+    expect(rows?.map((row) => row.field)).toEqual([
+      "certificate",
+      "serial_number",
+    ]);
+    const [block] = scanPem(table).blocks;
+    expect(block && rows && vaultRoleAt(rows, block.start)).toBe("certificate");
+  });
+
   test("does not mistake other text for a table", () => {
     expect(vaultTableRows(pem)).toBeNull();
   });
