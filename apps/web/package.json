@@ -1,6 +1,6 @@
 {
   "name": "@pki-inspector/web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "PKI Inspector web app: React user interface, analysis worker and static build.",
   "license": "Apache-2.0",
