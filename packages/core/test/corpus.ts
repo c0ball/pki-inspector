@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+import {
+  existsSync,
+  globSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Ajv2020 } from "ajv/dist/2020.js";
+
+export const repositoryRoot = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../..",
+);
+export const corpusRoot = join(repositoryRoot, "corpus");
+const localCorpusRoot = join(corpusRoot, "local");
+
+export interface CorpusCase {
+  readonly description: string;
+  readonly inputs: readonly string[];
+  readonly validationTime: string;
+  readonly generator?: string;
+  readonly crossCheck?: string;
+  readonly aliases?: Readonly<Record<string, string>>;
+  readonly expect: {
+    readonly containers?: readonly string[];
+    readonly objects?: {
+      readonly certificate?: number;
+      readonly csr?: number;
+      readonly privateKey?: number;
+    };
+    readonly paths?: readonly (readonly string[])[];
+    readonly findings: readonly {
+      readonly code: string;
+      readonly ref?: string;
+    }[];
+  };
+}
+
+export interface LoadedCase {
+  /** Case directory relative to `corpus/`, e.g. `smoke/empty-input`. */
+  readonly name: string;
+  readonly directory: string;
+  readonly definition: CorpusCase;
+}
+
+const schema: unknown = JSON.parse(
+  readFileSync(join(corpusRoot, "case.schema.json"), "utf8"),
+);
+const validate = new Ajv2020({
+  allErrors: true,
+  strict: true,
+}).compile<CorpusCase>(schema as object);
+
+/** Loads and validates every `case.json` outside `corpus/local/`. */
+export function loadCases(): LoadedCase[] {
+  return globSync("**/case.json", { cwd: corpusRoot })
+    .filter((file) => !file.startsWith("local/"))
+    .sort()
+    .map((file) => {
+      const path = join(corpusRoot, file);
+      const data: unknown = JSON.parse(readFileSync(path, "utf8"));
+      if (!validate(data)) {
+        const errors = (validate.errors ?? [])
+          .map((error) => `${error.instancePath || "/"} ${error.message ?? ""}`)
+          .join("; ");
+        throw new Error(`Invalid corpus case ${file}: ${errors}`);
+      }
+      const directory = dirname(path);
+      return {
+        name: relative(corpusRoot, directory),
+        directory,
+        definition: data,
+      };
+    });
+}
+
+export function readCaseInput(testCase: LoadedCase, file: string): Uint8Array {
+  return new Uint8Array(readFileSync(join(testCase.directory, file)));
+}
+
+/** Files below `corpus/local/` (never committed); empty when the folder is absent. */
+export function localCorpusFiles(): string[] {
+  if (!existsSync(localCorpusRoot)) {
+    return [];
+  }
+  const files: string[] = [];
+  const walk = (directory: string): void => {
+    for (const entry of readdirSync(directory)) {
+      if (entry.startsWith(".")) {
+        continue;
+      }
+      const path = join(directory, entry);
+      if (statSync(path).isDirectory()) {
+        walk(path);
+      } else {
+        files.push(path);
+      }
+    }
+  };
+  walk(localCorpusRoot);
+  return files.sort();
+}
