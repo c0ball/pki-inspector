@@ -4,7 +4,7 @@ import type { FragmentId, ObjectId } from "./ids.ts";
 export type ObjectKind = "certificate" | "csr" | "private-key";
 
 export type KeyAlgorithm =
-  "rsa" | "ec" | "ed25519" | "ed448" | "ml-dsa" | "unknown";
+  "rsa" | "ec" | "ed25519" | "ed448" | "dsa" | "ml-dsa" | "unknown";
 
 export type StringType =
   | "PrintableString"
@@ -12,6 +12,8 @@ export type StringType =
   | "IA5String"
   | "TeletexString"
   | "BMPString"
+  | "UniversalString"
+  | "VisibleString"
   | "other";
 
 export interface AlgorithmInfo {
@@ -30,7 +32,10 @@ export interface PublicKeyInfo {
   readonly algorithm: KeyAlgorithm;
   readonly oid: string;
   readonly rsa?: { readonly bits: number; readonly exponent: string };
+  /** Curve name (P-256, P-384, P-521, brainpoolP256r1 …) or its OID. */
   readonly ec?: { readonly curve: string };
+  /** RSASSA-PSS restrictions from an id-RSASSA-PSS key, if any. */
+  readonly pss?: AlgorithmInfo["pss"];
   /** SHA-256 of the SubjectPublicKeyInfo: the key's identity across objects. */
   readonly spkiSha256: string;
   /** SHA-1 of the subjectPublicKey bit string (RFC 5280, 4.2.1.2, method 1). */
@@ -46,36 +51,142 @@ export interface RelativeDistinguishedNameValue {
 
 export interface NameInfo {
   readonly der: Uint8Array;
-  /** RFC 4514 display form. */
+  /** RFC 4514 display form (most specific RDN first). */
   readonly display: string;
-  /** Comparison form following RFC 5280, 7.1. */
-  readonly normalized: string;
+  /** RDNs in encoding order (country first, as in the DER). */
   readonly rdns: readonly (readonly RelativeDistinguishedNameValue[])[];
 }
 
 export interface GeneralName {
-  readonly type: "dns" | "ip" | "email" | "uri" | "directory" | "other";
+  readonly type:
+    | "dns"
+    | "ip"
+    | "email"
+    | "uri"
+    | "directory"
+    | "registered-id"
+    | "other-name"
+    | "other";
+  /**
+   * Display value: the name itself, an IP address (with /prefix inside name
+   * constraints), an RFC 4514 name, an OID, or `<oid>: <value>` for otherName.
+   */
   readonly value: string;
 }
 
-/** Typed value of a known extension. Concrete variants are added with the parser. */
-export interface ParsedExtension {
-  readonly kind: string;
-  readonly value: unknown;
+export type KeyUsageBit =
+  | "digitalSignature"
+  | "contentCommitment"
+  | "keyEncipherment"
+  | "dataEncipherment"
+  | "keyAgreement"
+  | "keyCertSign"
+  | "cRLSign"
+  | "encipherOnly"
+  | "decipherOnly";
+
+export interface DistributionPoint {
+  readonly fullName: readonly GeneralName[];
+  /** nameRelativeToCRLIssuer in RFC 4514 form. */
+  readonly relativeName?: string;
+  readonly reasons?: readonly string[];
+  readonly crlIssuer: readonly GeneralName[];
 }
+
+export interface AccessDescription {
+  /** OID of the access method, e.g. id-ad-ocsp or id-ad-caIssuers. */
+  readonly method: string;
+  readonly location: GeneralName;
+}
+
+export interface SignedCertificateTimestamp {
+  readonly version: number;
+  readonly logId: string;
+  /** ISO 8601. */
+  readonly timestamp: string;
+}
+
+/** Typed value of a known extension (S-03-13). */
+export type ParsedExtension =
+  | {
+      readonly kind: "basicConstraints";
+      readonly ca: boolean;
+      readonly pathLen: number | null;
+    }
+  | { readonly kind: "keyUsage"; readonly usages: readonly KeyUsageBit[] }
+  | { readonly kind: "extKeyUsage"; readonly purposes: readonly string[] }
+  | { readonly kind: "subjectAltName"; readonly names: readonly GeneralName[] }
+  | { readonly kind: "issuerAltName"; readonly names: readonly GeneralName[] }
+  | { readonly kind: "subjectKeyIdentifier"; readonly keyId: string }
+  | {
+      readonly kind: "authorityKeyIdentifier";
+      readonly keyId: string | null;
+      readonly issuer: readonly GeneralName[];
+      readonly serial: string | null;
+    }
+  | {
+      readonly kind: "certificatePolicies";
+      readonly policies: readonly {
+        readonly oid: string;
+        readonly cps: readonly string[];
+        readonly notices: readonly string[];
+      }[];
+    }
+  | {
+      readonly kind: "policyMappings";
+      readonly mappings: readonly {
+        readonly issuerDomain: string;
+        readonly subjectDomain: string;
+      }[];
+    }
+  | {
+      readonly kind: "policyConstraints";
+      readonly requireExplicitPolicy: number | null;
+      readonly inhibitPolicyMapping: number | null;
+    }
+  | { readonly kind: "inhibitAnyPolicy"; readonly skipCerts: number }
+  | {
+      readonly kind: "nameConstraints";
+      readonly permitted: readonly GeneralName[];
+      readonly excluded: readonly GeneralName[];
+    }
+  | {
+      readonly kind: "crlDistributionPoints" | "freshestCrl";
+      readonly points: readonly DistributionPoint[];
+    }
+  | {
+      readonly kind: "authorityInfoAccess" | "subjectInfoAccess";
+      readonly descriptions: readonly AccessDescription[];
+    }
+  | {
+      readonly kind: "subjectDirectoryAttributes";
+      readonly attributes: readonly string[];
+    }
+  | {
+      readonly kind: "sctList";
+      readonly timestamps: readonly SignedCertificateTimestamp[];
+    }
+  | { readonly kind: "precertPoison" };
+
+export type ExtensionError = "der-invalid" | "structure-invalid";
 
 export interface ExtensionInfo {
   readonly oid: string;
   readonly critical: boolean;
+  /** Content of extnValue. */
   readonly der: Uint8Array;
+  /** `null` for unknown extensions and for unreadable ones (then `error` is set). */
   readonly parsed: ParsedExtension | null;
-  readonly error?: string;
+  readonly error?: ExtensionError;
 }
 
-export interface ParseIssue {
-  readonly kind: "extension-unreadable" | "partial-parse";
-  readonly detail: string;
-}
+export type ParseIssue =
+  | {
+      readonly kind: "extension-unreadable";
+      readonly oid: string;
+      readonly reason: ExtensionError;
+    }
+  | { readonly kind: "attribute-unreadable"; readonly oid: string };
 
 interface ObjectBase {
   readonly id: ObjectId;
@@ -119,6 +230,7 @@ export interface CertificateObject extends ObjectBase {
 
 export interface CsrObject extends ObjectBase {
   readonly kind: "csr";
+  readonly version: number;
   readonly subject: NameInfo;
   readonly publicKey: PublicKeyInfo;
   readonly signatureAlgorithm: AlgorithmInfo;
@@ -126,7 +238,8 @@ export interface CsrObject extends ObjectBase {
   /** `masked` attributes such as challengePassword are reported, never shown. */
   readonly attributes: readonly {
     readonly oid: string;
-    readonly name?: string;
+    /** Display value of string attributes; never set for masked ones. */
+    readonly value?: string;
     readonly masked?: true;
   }[];
   readonly summary: {
@@ -144,20 +257,30 @@ export interface PrivateKeyObject extends ObjectBase {
   readonly algorithm: KeyAlgorithm;
   readonly params: { readonly bits?: number; readonly curve?: string };
   readonly publicKey: PublicKeyInfo | null;
-  readonly publicKeySource: "embedded" | "probe-only" | "unavailable";
+  /**
+   * `embedded`: the key contains its public half; `derived`: computed from the
+   * private key (S-03-3); `probe-only`: neither, only a signature probe can
+   * match it; `unavailable`: the key is encrypted.
+   */
+  readonly publicKeySource:
+    "embedded" | "derived" | "probe-only" | "unavailable";
+  /** Whether the worker imported it as a non-extractable CryptoKey; `null` if not tried. */
+  readonly importable: boolean | null;
 }
 
 /**
- * A certificate or CSR that detection found and identified by the SHA-256 of
- * its DER, but whose fields the parser has not read yet (sprint 2; the parser
- * follows in sprint 3).
+ * A certificate or CSR whose DER is valid but whose structure the parser
+ * cannot read (S-03-11). It stays in the inventory with the reason.
  */
-export interface UnparsedObject extends ObjectBase {
+export interface UnreadableObject extends ObjectBase {
   readonly kind: "certificate" | "csr";
-  readonly parsed: false;
+  readonly parseError: {
+    readonly reason: ExtensionError;
+    readonly detail: string;
+  };
 }
 
 export type PkiObject = CertificateObject | CsrObject | PrivateKeyObject;
 
-/** Objects of the inventory: parsed ones and, until S3, unparsed ones. */
-export type InventoryObject = PkiObject | UnparsedObject;
+/** Objects of the inventory: parsed ones and those that could not be read. */
+export type InventoryObject = PkiObject | UnreadableObject;

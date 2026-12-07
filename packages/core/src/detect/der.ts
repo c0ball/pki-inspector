@@ -287,7 +287,11 @@ export function readOid(bytes: Uint8Array, node: DerNode): string | null {
   if (!isUniversal(node, UNIVERSAL.OBJECT_IDENTIFIER) || node.constructed) {
     return null;
   }
-  const data = content(bytes, node);
+  return decodeOid(content(bytes, node));
+}
+
+/** Dotted form of OID content bytes (also implicitly tagged ones), or null. */
+export function decodeOid(data: Uint8Array): string | null {
   if (data.length === 0 || data.length > 64) {
     return null;
   }

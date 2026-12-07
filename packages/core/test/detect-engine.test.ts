@@ -70,7 +70,7 @@ describe("detection through the engine", () => {
       },
     });
     const object = snapshot.objects[0];
-    expect(object).toMatchObject({ kind: "certificate", parsed: false });
+    expect(object).toMatchObject({ kind: "certificate", version: 3 });
     const id = Buffer.from(
       await crypto.subtle.digest("SHA-256", new Uint8Array(certificate)),
     ).toString("hex");

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { EXPIRES_SOON_DAYS, validityAt } from "./analysis/validity.ts";
 import type { CryptoBackend } from "./crypto/types.ts";
 import {
   defaultDetectionLimits,
@@ -6,6 +7,7 @@ import {
   type DetectionLimits,
   type DraftFragment,
   type LimitName,
+  hexPrefix,
 } from "./detect/detect.ts";
 import {
   findingDefinition,
@@ -23,10 +25,17 @@ import type {
   NewInput,
 } from "./model/inputs.ts";
 import type {
+  CertificateObject,
+  CsrObject,
   InventoryObject,
   PrivateKeyObject,
   PublicKeyInfo,
 } from "./model/objects.ts";
+import {
+  type ParseResult,
+  parseCertificate,
+  parseCsr,
+} from "./parse/certificate.ts";
 import { emptySnapshot, type Snapshot } from "./model/snapshot.ts";
 
 export interface EngineLimits {
@@ -72,6 +81,8 @@ interface Analyzed {
   readonly draft: DraftFragment;
   readonly objectId: ObjectId | null;
   readonly publicKey: PublicKeyInfo | null;
+  /** Parser result for certificates and CSRs. */
+  readonly parsed?: ParseResult<CertificateObject> | ParseResult<CsrObject>;
 }
 
 interface StoredInput {
@@ -133,6 +144,10 @@ export function createEngine(options: EngineOptions): Engine {
           draft,
           objectId: `sha256:${await sha("SHA-256", outcome.der)}` as ObjectId,
           publicKey: null,
+          parsed:
+            outcome.objectKind === "certificate"
+              ? await parseCertificate(outcome.der, sha)
+              : await parseCsr(outcome.der, sha),
         });
       } else if (outcome.kind === "key") {
         const facts = outcome.facts;
@@ -174,10 +189,10 @@ export function createEngine(options: EngineOptions): Engine {
   }
 
   function recompute(): Snapshot {
-    const time = validationTime ?? now().toISOString();
+    const time = new Date(validationTime ?? now().toISOString()).toISOString();
     current = {
-      ...buildSnapshot([...inputs.values()]),
-      validationTime: new Date(time).toISOString(),
+      ...buildSnapshot([...inputs.values()], time),
+      validationTime: time,
       revision: current.revision + 1,
     };
     return current;
@@ -303,8 +318,55 @@ function fragmentResult(
   }
 }
 
+/** Findings that belong to an object rather than to where it was found. */
+function objectFindings(object: InventoryObject, time: string): Finding[] {
+  const ref: FindingRef = { kind: "object", id: object.id };
+  const out: Finding[] = object.parseIssues.flatMap((issue) =>
+    issue.kind === "extension-unreadable"
+      ? [
+          finding("INPUT.EXTENSION_UNREADABLE", [ref], {
+            oid: issue.oid,
+            reason: issue.reason,
+          }),
+        ]
+      : [],
+  );
+  if (object.kind === "certificate" && "validity" in object) {
+    const { notBefore, notAfter } = object.validity;
+    const validity = validityAt(notBefore, notAfter, time);
+    switch (validity.state) {
+      case "expired":
+        out.push(
+          finding("VALIDITY.EXPIRED", [ref], { notAfter, days: validity.days }),
+        );
+        break;
+      case "not-yet-valid":
+        out.push(
+          finding("VALIDITY.NOT_YET_VALID", [ref], {
+            notBefore,
+            days: validity.days,
+          }),
+        );
+        break;
+      case "expiring":
+        out.push(
+          finding("VALIDITY.EXPIRES_SOON", [ref], {
+            notAfter,
+            days: validity.days,
+            threshold: EXPIRES_SOON_DAYS,
+          }),
+        );
+        break;
+      case "valid":
+        break;
+    }
+  }
+  return out;
+}
+
 function buildSnapshot(
   stored: readonly StoredInput[],
+  time: string,
 ): Omit<Snapshot, "revision" | "validationTime"> {
   const inputs: InputInfo[] = [];
   const fragments: Fragment[] = [];
@@ -438,14 +500,30 @@ function buildSnapshot(
       }
       if (outcome.kind === "object") {
         if (!objects.has(objectId)) {
-          objects.set(objectId, {
-            id: objectId,
-            kind: outcome.objectKind,
-            der: outcome.der.slice(),
-            occurrences: [],
-            parseIssues: [],
-            parsed: false,
-          });
+          const parsed = required(entry.parsed, "parse result");
+          if (parsed.ok) {
+            objects.set(objectId, {
+              ...parsed.object,
+              id: objectId,
+              occurrences: [],
+            });
+          } else {
+            objects.set(objectId, {
+              id: objectId,
+              kind: outcome.objectKind,
+              der: outcome.der.slice(),
+              occurrences: [],
+              parseIssues: [],
+              parseError: { reason: parsed.reason, detail: parsed.detail },
+            });
+            inputFindings.push(
+              finding("INPUT.UNREADABLE", [ref], {
+                reason: parsed.reason,
+                firstBytes: hexPrefix(outcome.der),
+                type: outcome.objectKind,
+              }),
+            );
+          }
         }
         if (
           outcome.objectKind === "certificate" &&
@@ -491,6 +569,7 @@ function buildSnapshot(
                 : entry.publicKey === null
                   ? "probe-only"
                   : "embedded",
+            importable: null,
           };
           objects.set(objectId, key);
         }
@@ -519,6 +598,10 @@ function buildSnapshot(
       container: input.container,
       fragments: ids,
     });
+  }
+
+  for (const object of objects.values()) {
+    findings.push(...objectFindings(object, time));
   }
 
   return {

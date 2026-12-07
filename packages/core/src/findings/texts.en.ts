@@ -61,10 +61,34 @@ export const findingTextsEn = {
     why: "Limits protect the app from damaged or hostile inputs that would hang it.",
     fix: "Split the input, or add only the certificates you need.",
   },
+  "INPUT.EXTENSION_UNREADABLE": {
+    title: "Extension cannot be read",
+    what: "The extension {oid} cannot be read ({reason}). Everything else in the object was read.",
+    why: "Software that knows this extension may reject the object; if it is critical, every verifier must reject it.",
+    fix: "Issue the object again. If a tool added the extension by hand, check its configuration.",
+  },
   "CHAIN.DUPLICATE": {
     title: "Certificate appears twice in a bundle",
     what: "The same certificate appears again in the same bundle; first at {first}.",
     why: "Usually harmless, but it makes the bundle longer and points to a careless export.",
     fix: "Remove the repeated certificate from the bundle.",
+  },
+  "VALIDITY.EXPIRED": {
+    title: "Certificate expired",
+    what: "Expired at {notAfter}, {days} days before the check time.",
+    why: "Clients reject an expired certificate; connections and signatures that rely on it fail.",
+    fix: "Issue a new certificate and deploy it; check why the renewal did not run.",
+  },
+  "VALIDITY.NOT_YET_VALID": {
+    title: "Certificate not yet valid",
+    what: "Valid only from {notBefore}, {days} days after the check time.",
+    why: "Clients reject the certificate until then. A wrong clock on the issuing or the checking system is a common cause.",
+    fix: "Check the clocks involved, or wait until the start date; set a later check time to see the certificate as clients will then.",
+  },
+  "VALIDITY.EXPIRES_SOON": {
+    title: "Certificate expires soon",
+    what: "Expires at {notAfter}, in {days} days (threshold {threshold} days).",
+    why: "Without renewal, connections fail once it expires.",
+    fix: "Renew the certificate now and check that the renewal is automated.",
   },
 } as const satisfies Record<FindingCode, FindingText>;
