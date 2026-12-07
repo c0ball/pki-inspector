@@ -1,6 +1,6 @@
 # Sprint 01b: Gestaltung
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 07.12.2026 · umgesetzt, Endabnahme steht aus
 
 ## Ziel
 
@@ -197,14 +197,76 @@ Ausnahme in `pnpm-workspace.yaml` wurde bewusst nicht eingetragen.
 
 ## Abnahme
 
-- [ ] Richtung C ist mit Zielbild und Prinzipien in `docs/design/README.md` dokumentiert; E18 steht in der Architektur.
-- [ ] Tokens und Basisbausteine sind umgesetzt; das Gerüst nutzt sie in hell und dunkel, mit eigener Wortmarke, Signet und Favicon.
-- [ ] Die neun Mockups und die schmale Ansicht liegen als Galerie und als PNG hell und dunkel im Repository und sind in `sprint-schnitt.md` (S2–S6) und in `_vorlage.md` verlinkt.
-- [ ] axe-core ohne Verstöße auf Gerüst und Galerie; Kontrasttest der Token-Paare grün (Text 4.5:1, Nicht-Text 3:1); Statuszustände in der Simulation von Farbfehlsichtigkeit unterscheidbar.
-- [ ] CSP unverändert streng: keine externen Ressourcen, keine neuen Hashes oder nur solche mit E2E-Beweis; Schriften kommen von `'self'`.
+- [x] Richtung C ist mit Zielbild und Prinzipien in `docs/design/README.md` dokumentiert; E18 steht in der Architektur.
+- [x] Tokens und Basisbausteine sind umgesetzt; das Gerüst nutzt sie in hell und dunkel, mit eigener Wortmarke, Signet und Favicon.
+- [x] Die neun Mockups und die schmale Ansicht liegen als Galerie und als PNG hell und dunkel im Repository und sind in `sprint-schnitt.md` (S2–S6) und in `_vorlage.md` verlinkt.
+- [x] axe-core ohne Verstöße auf Gerüst und Galerie; Kontrasttest der Token-Paare grün (Text 4.5:1, Nicht-Text 3:1); Statuszustände in der Simulation von Farbfehlsichtigkeit unterscheidbar.
+- [x] CSP unverändert streng: keine externen Ressourcen, keine neuen Hashes; Schriften kommen von `'self'`.
 - [ ] Der Job `visual` ist grün und als Pflicht-Check vorgeschlagen.
 - [ ] Der Projektinhaber hat Gerüst und Mockups im Browser gesehen und freigegeben.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 07.12.2026 auf `sprint/01b-gestaltung`, PR #5. Zwischenabnahme
+des Referenzbildschirms am 07.12.2026 bestanden. Lokal grün: Lint, Typen,
+Lint-Probe, 155 Unit-, Korpus- und Komponententests, E2E in drei Browsern
+(bis auf die bekannte R1-Ausnahme von WebKit auf macOS), 41 Screenshot-Tests.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Fügt `@phosphor-icons/react` `<style>`-Elemente ein? | nein; reine SVGs mit Attributen. Die kurzen Namen (`Info`) gelten als veraltet, genutzt werden die mit `Icon`-Endung |
+| Erfasst `rollup-plugin-license` Pakete, die nur per CSS kommen? | nein. Ein eigenes Plugin ordnet CSS- und Schriftdateien aus `node_modules` ihrem Paket zu, prüft die Lizenz und ergänzt die Drittlizenzen |
+| Bekommen Schriften unter `/assets/` dieselben Header? | ja, über die bestehende `location /assets/` mit Cache „immutable“ |
+| Sind Screenshots mit Material und variabler Schrift stabil? | ja, zweimal hintereinander ohne Abweichung; Toleranz 0,2 % der Pixel |
+| Galerie mit derselben CSP ohne Änderung am Haupt-Build? | ja; das CSP-Meta-Tag ist ein eigenes Plugin für beide Builds |
+
+### Abweichungen vom Plan
+
+- **Schriftpakete 5.3.0 statt 5.3.1:** 5.3.1 erschien am 06.12.2026 und unterschritt
+  die Mindestwartezeit von pnpm; eine Ausnahme wurde nicht eingetragen.
+- **Galerie-Ausgabe** `apps/web/dist/design` statt `dist-design/`, passend zu
+  `dist/site`.
+- **Mockup-Bilder sind die Baselines** der Screenshot-Tests
+  (`docs/design/mockups/`), statt Kopien daneben. So laufen Doku und Test nicht
+  auseinander. Dazu kam ein zehntes Bild: die Detailansicht bei den Erweiterungen.
+- **Fragment Mono über die FontFace-API:** Fontsource deklariert die Schrift
+  ohne `unicode-range`; jede Datei beanspruchte alle Zeichen, und WebKit lud die
+  falsche. Alle vier Schriftdateien werden beim Start geladen. Sonst gäbe es
+  Anfragen nach dem Laden, und eine nachgeladene Latin-Extended-Datei verriete
+  dem Server, welche Zeichen eine Eingabe enthält.
+- **Fußnote 13,5 px statt 13 px, Gewicht 440 statt 420:** In den Linux-Bildern
+  verschwand der kleine Punkt von Instrument Sans fast; `api.example.com` las
+  sich wie `apiexample.com`. Captions stehen nie unter Gewicht 520.
+- **Statusfarben** weichen von den Ausgangswerten der Planung ab: Mit diesen waren
+  Fehler und Warnung bei Deuteranopie nicht zu unterscheiden.
+- **Screenshot-Tests lokal unter `linux/amd64`:** Die CI rendert auf amd64; auf
+  Apple Silicon rasterte Skia unter arm64 Text minimal anders. Der Runner
+  emuliert deshalb amd64 (etwa eine Minute statt zehn Sekunden).
+- **Bausatz statt fertiger Ansichten:** Rückgrat, Detailansicht, Befundliste und
+  Eingabekarte liegen als Mockup-Bausatz in `apps/web/design/kit/`; S2 bis S6
+  übernehmen sie. Das Layout der Arbeitsfläche wurde zur Komponente `Workspace`.
+- **Belastungsprobe und Feinschliff** liefen über den Mockup 09 mit Extremdaten
+  und die Durchsicht aller Bilder, nicht über eigene Aufrufe der Skills
+  `break-ui` und `emil-design-eng`.
+
+### Unterwegs behobene Fehler
+
+- Das Theme wurde erst nach dem ersten Bild gesetzt; dunkle Nutzer sahen kurz
+  hell, und ein a11y-Test maß Kontraste mitten im Übergang.
+- Unsichtbare Statustexte für Screenreader (`position: absolute`) entkamen den
+  scrollenden Bereichen und machten die Seite bis zu dreimal so hoch. Bereiche
+  sind jetzt positioniert; ein Test prüft, dass die Seite nie scrollt.
+- Bei `prefers-reduced-motion` liefen endlose Animationen in 0,01 ms im Kreis;
+  jetzt laufen sie genau einmal.
+- Der Bestand bewegte mit den Pfeiltasten nur den Fokus, nicht die Auswahl.
+
+### Offen
+
+- Pflicht-Check `visual` im Ruleset für `main` eintragen (Projektinhaber).
+- Endabnahme: Gerüst und Mockups im Browser (`pnpm design`).
+- Das Haupt-Bundle wuchs von 324 kB auf 376 kB (React-Aria-Bausteine, Phosphor);
+  dazu 80 kB Schriften. Es gibt kein Limit, der Größenbericht weist es aus.
+- Mittlere Auslassung langer Hostnamen in Listen (`very-long…example.com`)
+  wäre besser als das Abschneiden am Ende; das gehört in S2 oder S3.

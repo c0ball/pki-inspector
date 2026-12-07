@@ -45,6 +45,9 @@ pnpm --filter @pki-inspector/web exec playwright install
 | `pnpm test` | unit, corpus and component tests |
 | `pnpm build` | production build into `apps/web/dist` |
 | `pnpm e2e` | end-to-end tests in Chromium, Firefox and WebKit against `vite preview` |
+| `pnpm design` | design gallery with building blocks and mockups on `http://localhost:5174` |
+| `pnpm visual` | screenshot tests in the pinned Playwright container (needs Docker) |
+| `pnpm visual:update` | rewrite the screenshot baselines after an intended change |
 | `docker build -t pki-inspector .` | container image |
 
 To run the end-to-end tests against a running container instead:
@@ -55,7 +58,7 @@ To run the end-to-end tests against a running container instead:
 | Path | Content |
 | --- | --- |
 | `packages/core` | detection, parsing, object model and analysis; pure TypeScript without DOM |
-| `apps/web` | React user interface, analysis worker, build configuration, E2E tests |
+| `apps/web` | React user interface, analysis worker, design gallery, build configuration, E2E and screenshot tests |
 | `corpus` | test corpus: real and deliberately broken inputs with expected results |
 | `tools/corpus-gen` | generators for the corpus |
 | `deploy/nginx` | nginx configuration of the container |

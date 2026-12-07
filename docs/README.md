@@ -9,6 +9,7 @@
 | [Testkorpus](architektur/testkorpus.md) | Aufbau, Erzeugung und Testarten |
 | [Auslieferung](architektur/auslieferung.md) | Dockerfile, nginx, CSP, Sicherheits-Header |
 | [Offene Punkte](architektur/offene-punkte.md) | Unklarheiten und Widersprüche in den Anforderungen |
+| [Gestaltung](design/README.md) | Zielbild, Prinzipien, Tokens, Bausteine und Mockups aller Hauptansichten |
 | [Sprints](sprints/README.md) | Arbeitsweise, Stand der Sprints, je Sprint ein Planungsdokument |
 | [Sprint-Schnitt](sprints/sprint-schnitt.md) | Ziel, Scope und Abnahme der MVP-Sprints (S1, S1b, S2 bis S6) |
 
