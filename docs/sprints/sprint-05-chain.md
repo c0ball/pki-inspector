@@ -1,6 +1,6 @@
 # Sprint 05: Chain
 
-Stand: 07.12.2026 · Planung
+Stand: 07.12.2026 · abgestimmt
 
 ## Ziel
 
