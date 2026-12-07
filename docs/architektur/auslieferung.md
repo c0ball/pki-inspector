@@ -83,7 +83,7 @@ LABEL org.opencontainers.image.licenses="Apache-2.0"
 ```
 default-src 'none';
 script-src 'self';
-style-src 'self';
+style-src 'self' 'sha256-38RhXrc7…' 'sha256-gYiS/BvZ…';
 img-src 'self';
 font-src 'self';
 connect-src 'none';
@@ -99,8 +99,14 @@ object-src 'none'
   geladen. Er bekommt die Header seiner eigenen Antwort, also ebenfalls
   `connect-src 'none'`.
 - React setzt Inline-Styles über das CSSOM; das verträgt sich mit
-  `style-src 'self'`. Bibliotheken, die `<style>`-Elemente einfügen, sind
-  ausgeschlossen (E14).
+  `style-src 'self'`.
+- React Aria fügt zur Laufzeit zwei `<style>`-Elemente ein (`usePress`:
+  `touch-action`; `usePreventScroll` auf mobilem WebKit: `overscroll-behavior`).
+  Es unterstützt dafür nur Nonces, die statisches Hosting nicht bieten kann. Die
+  CSP erlaubt deshalb genau diese zwei Texte per SHA-256-Hash, nie
+  `'unsafe-inline'`. Ein Unit-Test prüft die Hashes, E2E-Tests in allen
+  Browsern (auch mit iOS-Emulation) prüfen, dass kein anderer Inline-Style
+  auftaucht (Ergebnis Sprint 1).
 - Später nötig: `'wasm-unsafe-eval'` in `script-src` für zlint; eine eigene
   Richtlinie für den Service Worker der PWA (W3).
 

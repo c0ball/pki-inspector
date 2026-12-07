@@ -29,7 +29,7 @@ sinnvollen Zeitpunkt.
 | U9 | PKCS#7 ins MVP vorziehen? | Sprint-Schnitt | entschieden |
 | U10 | Repository-Plattform, CI, Image-Registry | Sprint 1 | entschieden |
 | U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | offen |
-| R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | offen |
+| R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | entschieden |
 | R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | offen |
 | R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | offen |
 | R4 | Randfälle bei Algorithmen | Sprint-Planung Analyse | offen |
@@ -296,6 +296,18 @@ Browser womöglich unterschiedlich.
 
 **Vorschlag:** Sprint 1 prüft das per Playwright in Chromium, Firefox und WebKit.
 Der Key-Abgleich (E9) braucht den Import nur für die Signatur-Probe.
+
+**Ergebnis (07.12.2026, Sprint 1):** Chromium 159, Firefox 159 und WebKit 27.2
+prüfen alle Signaturen des MVP (RSA PKCS#1 v1.5 mit SHA-256 und SHA-1, RSA-PSS,
+ECDSA P-256/384/521, Ed25519) und importieren RSA-, EC- und Ed25519-Keys in
+PKCS#8. **Ausnahme:** WebKit auf macOS lehnt EC-Keys in PKCS#8 ab, deren
+ECPrivateKey keinen Public Key enthält; WebKit unter Linux kann es. Safari auf
+dem Mac ist damit wahrscheinlich ebenso betroffen.
+
+**Entscheidung:** Ausweg aus S-01-22. Der Key-Parser (Sprint 3) leitet bei
+EC-Keys ohne eingebetteten Public Key den Punkt mit `@noble/curves` ab, statt
+sich auf den Import zu verlassen. Der E2E-Test hält die Ausnahme als erwarteten
+Fehlschlag fest und meldet sich, sobald WebKit sie behebt.
 
 ### R2 · Namensvergleich nach RFC 5280 gegen Byte-Vergleich
 
