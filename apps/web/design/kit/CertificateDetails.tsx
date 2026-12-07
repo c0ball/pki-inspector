@@ -7,7 +7,6 @@
  */
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import { RoleBadge } from "../../src/components/icons/RoleIcon.tsx";
-import { Notice } from "../../src/components/Notice.tsx";
 import { StatusMark } from "../../src/components/status/StatusMark.tsx";
 import {
   elapsedShare,
@@ -22,6 +21,7 @@ import { SerialNumber } from "../../src/components/values/SerialNumber.tsx";
 import { UnsafeText } from "../../src/components/values/UnsafeText.tsx";
 import type { MockCertificate } from "../fixtures/types.ts";
 import { useBilingual, type Bilingual } from "./copy.ts";
+import { ExtensionList } from "./ExtensionList.tsx";
 import styles from "./CertificateDetails.module.css";
 
 const copy: Bilingual<
@@ -41,8 +41,6 @@ const copy: Bilingual<
   | "algorithm"
   | "signature"
   | "extensions"
-  | "critical"
-  | "unreadable"
   | "identifiers"
   | "serial"
   | "sha256"
@@ -67,8 +65,6 @@ const copy: Bilingual<
     algorithm: "Algorithm",
     signature: "Signature",
     extensions: "Extensions",
-    critical: "critical",
-    unreadable: "This extension cannot be read",
     identifiers: "Identifiers",
     serial: "Serial number",
     sha256: "SHA-256 fingerprint",
@@ -93,8 +89,6 @@ const copy: Bilingual<
     algorithm: "Algorithmus",
     signature: "Signatur",
     extensions: "Erweiterungen",
-    critical: "kritisch",
-    unreadable: "Diese Erweiterung lässt sich nicht lesen",
     identifiers: "Kennungen",
     serial: "Seriennummer",
     sha256: "SHA-256-Fingerprint",
@@ -262,32 +256,7 @@ export function CertificateDetails({
       {certificate.extensions !== undefined &&
         certificate.extensions.length > 0 && (
           <Section title={c("extensions")}>
-            <ul className={styles.extensions}>
-              {certificate.extensions.map((extension) => (
-                <li key={extension.oid} className={styles.extension}>
-                  <div className={styles.extensionHead}>
-                    <span className={styles.extensionName}>
-                      {extension.name}
-                    </span>
-                    {extension.critical && (
-                      <span className={styles.critical}>{c("critical")}</span>
-                    )}
-                    <code className={styles.oid}>{extension.oid}</code>
-                  </div>
-                  {extension.values === null ? (
-                    <Notice state="warning" title={c("unreadable")}>
-                      {extension.error?.[locale]}
-                    </Notice>
-                  ) : (
-                    <ul className={styles.extensionValues}>
-                      {extension.values.map((value) => (
-                        <li key={value}>{value}</li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <ExtensionList extensions={certificate.extensions} />
           </Section>
         )}
 

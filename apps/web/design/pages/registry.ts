@@ -13,6 +13,10 @@ import {
   InputScreen,
   InventoryScreen,
 } from "../screens/InputScreens.tsx";
+import {
+  CsrDetailsScreen,
+  KeyDetailsScreen,
+} from "../screens/ObjectScreens.tsx";
 import { ReferenceScreen } from "../screens/ReferenceScreen.tsx";
 import { ColorsPage } from "./ColorsPage.tsx";
 import {
@@ -145,5 +149,19 @@ export const pages: readonly GalleryPage[] = [
     group: "Screens",
     screen: true,
     component: ExtremeScreen,
+  },
+  {
+    id: "screens/10-csr-details",
+    title: "10 CSR details",
+    group: "Screens",
+    screen: true,
+    component: CsrDetailsScreen,
+  },
+  {
+    id: "screens/11-key-details",
+    title: "11 Key details",
+    group: "Screens",
+    screen: true,
+    component: KeyDetailsScreen,
   },
 ];

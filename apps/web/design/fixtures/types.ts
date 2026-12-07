@@ -56,3 +56,44 @@ export interface MockFinding {
   readonly fix: Localized;
   readonly source?: string;
 }
+
+/** Where an object was found, as the details list it. */
+export interface MockOccurrence {
+  readonly input: string;
+  readonly location: string;
+}
+
+export interface MockCsr {
+  readonly id: string;
+  readonly commonName: string;
+  readonly subject: MockName;
+  readonly algorithm: string;
+  readonly signatureAlgorithm: string;
+  readonly keyId: string;
+  readonly spkiSha256: string;
+  readonly sha256: string;
+  readonly sans: MockCertificate["sans"];
+  readonly extensions: readonly MockExtension[];
+  readonly attributes: readonly {
+    readonly name: string;
+    readonly oid: string;
+    /** Shown value; null for attributes that only show they are present. */
+    readonly value: string | null;
+  }[];
+  readonly occurrences: readonly MockOccurrence[];
+}
+
+export interface MockKey {
+  readonly id: string;
+  readonly name: string;
+  readonly format: string;
+  readonly algorithm: string;
+  readonly size: string;
+  readonly publicKeySource: "embedded" | "derived" | "unavailable";
+  readonly importable: boolean;
+  readonly keyId: string;
+  readonly spkiSha256: string;
+  readonly occurrences: readonly MockOccurrence[];
+  /** Text of the key-match line, if a certificate or CSR uses this key. */
+  readonly keyMatch?: Localized;
+}
