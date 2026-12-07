@@ -1,0 +1,42 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PKCS#7 with certificates and a CRL; only the certificates are read",
+  "inputs": [
+    "bundle.p7b"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "crossCheck": "Created with openssl crl2pkcs7 -in root.crl -certfile chain.pem",
+  "expect": {
+    "containers": [
+      "pkcs7"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "bundle.p7b",
+        "type": "pkcs7"
+      },
+      {
+        "ref": "bundle.p7b/p7[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.p7b/p7[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.p7b/p7[2]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PKCS7_EXTRA_CONTENT",
+        "ref": "bundle.p7b"
+      }
+    ]
+  }
+}

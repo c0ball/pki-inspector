@@ -1,0 +1,57 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "An OpenSSH key, a PGP block, plain notes and a PNG are not PKI objects",
+  "inputs": [
+    "id_ed25519",
+    "signature.asc",
+    "notes.txt",
+    "logo.png"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "unknown",
+      "unknown"
+    ],
+    "objects": {},
+    "fragments": [
+      {
+        "ref": "id_ed25519:pem[0]",
+        "type": "unknown"
+      },
+      {
+        "ref": "signature.asc:pem[0]",
+        "type": "unknown"
+      },
+      {
+        "ref": "notes.txt",
+        "type": "unknown"
+      },
+      {
+        "ref": "logo.png",
+        "type": "unknown"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.UNRECOGNIZED",
+        "ref": "id_ed25519:pem[0]"
+      },
+      {
+        "code": "INPUT.UNRECOGNIZED",
+        "ref": "signature.asc:pem[0]"
+      },
+      {
+        "code": "INPUT.UNRECOGNIZED",
+        "ref": "notes.txt"
+      },
+      {
+        "code": "INPUT.UNRECOGNIZED",
+        "ref": "logo.png"
+      }
+    ]
+  }
+}

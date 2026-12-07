@@ -1,0 +1,54 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PEM indented by four spaces, as pasted from YAML",
+  "inputs": [
+    "chain.yaml.txt"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.yaml.txt:pem[0]",
+        "type": "certificate",
+        "repairs": [
+          "whitespace"
+        ]
+      },
+      {
+        "ref": "chain.yaml.txt:pem[1]",
+        "type": "certificate",
+        "repairs": [
+          "whitespace"
+        ]
+      },
+      {
+        "ref": "chain.yaml.txt:pem[2]",
+        "type": "certificate",
+        "repairs": [
+          "whitespace"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.REPAIRED",
+        "ref": "chain.yaml.txt:pem[0]"
+      },
+      {
+        "code": "INPUT.REPAIRED",
+        "ref": "chain.yaml.txt:pem[1]"
+      },
+      {
+        "code": "INPUT.REPAIRED",
+        "ref": "chain.yaml.txt:pem[2]"
+      }
+    ]
+  }
+}

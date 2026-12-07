@@ -1,0 +1,24 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "OpenSSL TRUSTED CERTIFICATE with trust settings after the certificate",
+  "inputs": [
+    "root-trusted.pem"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "root-trusted.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

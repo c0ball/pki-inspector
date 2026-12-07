@@ -1,0 +1,36 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PKCS#7 as PEM with the label PKCS7",
+  "inputs": [
+    "chain.p7c"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.p7c:pem[0]",
+        "type": "pkcs7"
+      },
+      {
+        "ref": "chain.p7c:pem[0]/p7[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.p7c:pem[0]/p7[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.p7c:pem[0]/p7[2]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Output of openssl x509 -text: the dump before the PEM block is not a repair",
+  "inputs": [
+    "leaf.txt"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.txt:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

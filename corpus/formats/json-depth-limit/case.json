@@ -1,0 +1,33 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "JSON nested deeper than 64 levels; the deep part is not visited",
+  "inputs": [
+    "deep.json"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "json"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "deep.json:outer",
+        "type": "certificate"
+      },
+      {
+        "ref": "deep.json",
+        "type": "unknown"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.LIMIT_EXCEEDED",
+        "ref": "deep.json"
+      }
+    ]
+  }
+}

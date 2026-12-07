@@ -1,0 +1,47 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A cut-off certificate, invalid Base64 and a block without END",
+  "inputs": [
+    "cut.pem",
+    "broken.pem",
+    "unfinished.pem"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {},
+    "fragments": [
+      {
+        "ref": "cut.pem:pem[0]",
+        "type": "unknown"
+      },
+      {
+        "ref": "broken.pem:pem[0]",
+        "type": "unknown"
+      },
+      {
+        "ref": "unfinished.pem:pem[0]",
+        "type": "unknown"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.UNREADABLE",
+        "ref": "cut.pem:pem[0]"
+      },
+      {
+        "code": "INPUT.UNREADABLE",
+        "ref": "broken.pem:pem[0]"
+      },
+      {
+        "code": "INPUT.UNREADABLE",
+        "ref": "unfinished.pem:pem[0]"
+      }
+    ]
+  }
+}

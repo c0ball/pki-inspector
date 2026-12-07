@@ -1,0 +1,32 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PEM bundle leaf, intermediate, root with LF line endings",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

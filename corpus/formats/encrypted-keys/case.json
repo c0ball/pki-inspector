@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Encrypted PKCS#8 and a legacy PEM key with Proc-Type; recognised, not decrypted",
+  "inputs": [
+    "encrypted.pem",
+    "legacy.key"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "privateKey": 2
+    },
+    "fragments": [
+      {
+        "ref": "encrypted.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "legacy.key:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.ENCRYPTED_KEY",
+        "ref": "encrypted.pem"
+      },
+      {
+        "code": "INPUT.ENCRYPTED_KEY",
+        "ref": "legacy.key"
+      }
+    ]
+  }
+}

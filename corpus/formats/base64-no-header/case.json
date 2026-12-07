@@ -1,0 +1,24 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Certificate as Base64 without PEM header, as ipa cert-show prints it",
+  "inputs": [
+    "leaf.b64"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "base64"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.b64",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

@@ -124,6 +124,24 @@ describe("corpus", () => {
         });
       }
 
+      if (expected.fragments !== undefined) {
+        const actual = snapshot.fragments.map((fragment) => {
+          const role =
+            "vaultRole" in fragment.location
+              ? fragment.location.vaultRole
+              : undefined;
+          return {
+            ref: describeFragment(snapshot, fragment.id),
+            type: fragment.detectedType,
+            ...(role === undefined ? {} : { role }),
+            ...(fragment.repairs.length === 0
+              ? {}
+              : { repairs: fragment.repairs.map((repair) => repair.kind) }),
+          };
+        });
+        expect(actual).toEqual(expected.fragments);
+      }
+
       if (expected.paths !== undefined) {
         const actualPaths = snapshot.graph.paths.map((path) =>
           path.nodes.map((node) => aliasById.get(node) ?? node),

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "PKCS#12, a CRL and a lone public key are recognised but not read",
+  "inputs": [
+    "store.p12",
+    "root.crl",
+    "public.pem"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "der",
+      "der",
+      "pem"
+    ],
+    "objects": {},
+    "fragments": [
+      {
+        "ref": "store.p12",
+        "type": "pkcs12"
+      },
+      {
+        "ref": "root.crl",
+        "type": "crl"
+      },
+      {
+        "ref": "public.pem:pem[0]",
+        "type": "public-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.NOT_YET_SUPPORTED",
+        "ref": "store.p12"
+      },
+      {
+        "code": "INPUT.NOT_YET_SUPPORTED",
+        "ref": "root.crl"
+      },
+      {
+        "code": "INPUT.NOT_YET_SUPPORTED",
+        "ref": "public.pem:pem[0]"
+      }
+    ]
+  }
+}

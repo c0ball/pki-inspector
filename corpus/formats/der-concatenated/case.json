@@ -1,0 +1,32 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Three DER certificates concatenated in one file",
+  "inputs": [
+    "chain.der"
+  ],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/formats.ts",
+  "expect": {
+    "containers": [
+      "der"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.der",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.der",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.der",
+        "type": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}
