@@ -115,8 +115,9 @@ function anchorOf(
 }
 
 /**
- * Every distinct way up from `anchor`: the suffix of each path through it,
- * the one from a preferred path first, then shorter, then by ids.
+ * Every distinct way up from `anchor`: the suffix of each path through it.
+ * The one from a preferred path comes first; the rest keep the core's
+ * ranking (S-04-11), in which the paths of a start arrive.
  */
 function waysUp(snapshot: Snapshot, anchor: ObjectId): ChainPath[] {
   const found = new Map<string, ChainPath>();
@@ -128,16 +129,20 @@ function waysUp(snapshot: Snapshot, anchor: ObjectId): ChainPath[] {
     const nodes = path.nodes.slice(at);
     const id = key(nodes);
     const known = found.get(id);
-    if (known === undefined || (path.preferred && !known.preferred)) {
+    if (known === undefined) {
       found.set(id, { nodes, end: path.end, preferred: path.preferred });
+    } else if (path.preferred && !known.preferred) {
+      found.set(id, { ...known, preferred: true });
     }
   }
-  return [...found.values()].sort(
-    (a, b) =>
-      Number(b.preferred) - Number(a.preferred) ||
-      a.nodes.length - b.nodes.length ||
-      key(a.nodes).localeCompare(key(b.nodes)),
-  );
+  const ways = [...found.values()];
+  return [
+    ...ways.filter((way) => way.preferred).slice(0, 1),
+    ...ways.filter(
+      (way, index) =>
+        !way.preferred || ways.findIndex((entry) => entry.preferred) !== index,
+    ),
+  ];
 }
 
 function linkOf(
