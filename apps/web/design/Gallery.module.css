@@ -1,0 +1,99 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.gallery {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-window);
+  border-inline-end: var(--separator-width) solid var(--color-separator);
+}
+
+.brand {
+  padding: 0 var(--space-2) var(--space-4);
+  font-size: var(--text-headline-size);
+  font-weight: var(--weight-semibold);
+}
+
+.group + .group {
+  margin-top: var(--space-4);
+}
+
+.groupTitle {
+  padding: 0 var(--space-2) var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-leading);
+  font-weight: var(--weight-semibold);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-surface-hover);
+}
+
+.link[aria-current="page"] {
+  background: var(--color-selection);
+  font-weight: var(--weight-medium);
+}
+
+.content {
+  min-width: 0;
+  background: var(--color-surface);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--header-height);
+  padding: var(--space-2) var(--space-8);
+  background: var(--color-material);
+  backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+  border-bottom: var(--separator-width) solid var(--color-separator);
+}
+
+.title {
+  font-size: var(--text-title3-size);
+  line-height: var(--text-title3-leading);
+  letter-spacing: var(--text-title3-tracking);
+}
+
+.switches {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.page {
+  padding: var(--space-8);
+  max-width: 72rem;
+}
+
+.intro {
+  max-width: 40rem;
+  color: var(--color-text-secondary);
+}
