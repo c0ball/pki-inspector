@@ -10,7 +10,7 @@
 | [Auslieferung](architektur/auslieferung.md) | Dockerfile, nginx, CSP, Sicherheits-Header |
 | [Offene Punkte](architektur/offene-punkte.md) | Unklarheiten und Widersprüche in den Anforderungen |
 | [Sprints](sprints/README.md) | Arbeitsweise, Stand der Sprints, je Sprint ein Planungsdokument |
-| [Sprint-Schnitt](sprints/sprint-schnitt.md) | Ziel, Scope und Abnahme der sechs MVP-Sprints |
+| [Sprint-Schnitt](sprints/sprint-schnitt.md) | Ziel, Scope und Abnahme der MVP-Sprints (S1, S1b, S2 bis S6) |
 
 ## Arbeitsweise
 
