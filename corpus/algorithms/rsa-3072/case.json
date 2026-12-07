@@ -57,10 +57,17 @@
         "ref": "key-pkcs1.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "04455df3b29795aaef27b92237ef7f381af3412a9440da427856b8a05747ebc6",
-        "sha1": "90bd2c7ac8aaeb5b8065364a2d51caf0bf0af53c",
+        "sha256": "81d3e7e4719e12c48fe9ada2cf316fc8570247a0a0921ebf7a91d402d35f17cc",
+        "sha1": "6c5bf7dcef58a901143a0f518c5ec05587796f48",
         "serial": "02",
         "subject": "CN=Algorithms RSA-3072 Intermediate,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
@@ -69,18 +76,8 @@
         "notAfter": "2036-01-01T00:00:00Z"
       },
       {
-        "sha256": "6074f68ef21a6284cd4f3a0155605c2445d1716e21edeb57eb00c4df5945cbb3",
-        "sha1": "f348509f16140cb6cf112d86d86dd9d3a3fd201c",
-        "serial": "01",
-        "subject": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
-        "issuer": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
-        "sans": [],
-        "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2041-01-01T00:00:00Z"
-      },
-      {
-        "sha256": "7362dde606577553e4aad69285cc4d921f07e30d43130d7da28c6aea691124b0",
-        "sha1": "8dc910048de73113286bbcc9b61070657ffff205",
+        "sha256": "fba34901dc8ce2ff5b289dd0f05ba3b1bf1d4f34b89f309a3a98a7d3775ec771",
+        "sha1": "2ff504845449663a3a51b9e88ded23a66e176a84",
         "serial": "03",
         "subject": "CN=rsa-3072.algorithms.example.test",
         "issuer": "CN=Algorithms RSA-3072 Intermediate,O=PKI Inspector Tests",
@@ -89,8 +86,35 @@
         ],
         "notBefore": "2026-06-01T00:00:00Z",
         "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "fd97f50bc057373dc4eed30cd72dc09c8b5600981a5022dae3a80f7c0032c5e8",
+        "sha1": "bba5a0696effa82b6ef6a0a016a93b19c991c327",
+        "serial": "01",
+        "subject": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms RSA-3072 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:fba34901dc8ce2ff5b289dd0f05ba3b1bf1d4f34b89f309a3a98a7d3775ec771",
+    "intermediate": "sha256:81d3e7e4719e12c48fe9ada2cf316fc8570247a0a0921ebf7a91d402d35f17cc",
+    "root": "sha256:fd97f50bc057373dc4eed30cd72dc09c8b5600981a5022dae3a80f7c0032c5e8"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

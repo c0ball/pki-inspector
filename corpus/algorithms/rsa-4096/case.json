@@ -57,20 +57,17 @@
         "ref": "key-pkcs1.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "6641babd82f4e5f989aece2a97da7d2806eccadbf01a297903926aa8d558a515",
-        "sha1": "3b20ce5351a48330abbe0c743d942369ec1d76d3",
-        "serial": "02",
-        "subject": "CN=Algorithms RSA-4096 Intermediate,O=PKI Inspector Tests",
-        "issuer": "CN=Algorithms RSA-4096 Root,O=PKI Inspector Tests",
-        "sans": [],
-        "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2036-01-01T00:00:00Z"
-      },
-      {
-        "sha256": "6836e27e13bf9a7ba67ba386638a3147755fc9fd7162f5ad90a64d4fcdf84783",
-        "sha1": "fd38d3a2cb6da47f6c41ff260665dc407826b862",
+        "sha256": "3ec0e6b713ede0d88b99a53fbe3ecbdb9f6a430547edf9e26d4e0d691bffc02f",
+        "sha1": "222b70a1c4dfb250d0e9576bb5f411c979c2a464",
         "serial": "01",
         "subject": "CN=Algorithms RSA-4096 Root,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms RSA-4096 Root,O=PKI Inspector Tests",
@@ -79,8 +76,8 @@
         "notAfter": "2041-01-01T00:00:00Z"
       },
       {
-        "sha256": "88be662dc52a8b1f9e420023db154fb655cd8cdb9d3854c65d49c8e3aa806baf",
-        "sha1": "add66a42977d11e82cc02dfd0c2b6b99675383fd",
+        "sha256": "4f73a499882e91fbf3339b90233c6e2b3c3ba8cb52b5cf34daaa2325e2051ce2",
+        "sha1": "08cdf562b3cd3010d417ccc5d93170e7bf1077a9",
         "serial": "03",
         "subject": "CN=rsa-4096.algorithms.example.test",
         "issuer": "CN=Algorithms RSA-4096 Intermediate,O=PKI Inspector Tests",
@@ -89,8 +86,35 @@
         ],
         "notBefore": "2026-06-01T00:00:00Z",
         "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "f1563348f5bde19278176412a499ba1abcad9e463ca45f85a8ea144f87488da0",
+        "sha1": "ec598ee4ac98105eda403cac93d529a404a8da25",
+        "serial": "02",
+        "subject": "CN=Algorithms RSA-4096 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms RSA-4096 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:4f73a499882e91fbf3339b90233c6e2b3c3ba8cb52b5cf34daaa2325e2051ce2",
+    "intermediate": "sha256:f1563348f5bde19278176412a499ba1abcad9e463ca45f85a8ea144f87488da0",
+    "root": "sha256:3ec0e6b713ede0d88b99a53fbe3ecbdb9f6a430547edf9e26d4e0d691bffc02f"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

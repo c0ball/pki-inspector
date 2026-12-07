@@ -67,20 +67,27 @@
         "ref": "key-sec1-without-public.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "18a3bf811e555b32a3171894dd2c1d2355d6a3ca1edbb60ed72f58968e23dfde",
-        "sha1": "c5afaa4064c51d185244c26e44c42f2d7febb2da",
-        "serial": "02",
-        "subject": "CN=Algorithms EC-P384 Intermediate,O=PKI Inspector Tests",
+        "sha256": "0c8a5f8c7160744c743f1487c63cc949d358306534782a5d48729abd28e1bd6c",
+        "sha1": "18694d37404f446d1a9700e7ae232d3702e291b9",
+        "serial": "01",
+        "subject": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
         "sans": [],
         "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2036-01-01T00:00:00Z"
+        "notAfter": "2041-01-01T00:00:00Z"
       },
       {
-        "sha256": "9f326f87d0313bcf44afde86fa2efd21adcd4688b183f059e52827336566a2b3",
-        "sha1": "10652a767884cadfc40a74fc37b305b394243f84",
+        "sha256": "de8fe546a55384ac09328619790d03fdda6338dd300c0a960ed1c6cdb2620883",
+        "sha1": "09036941175f6b8ac3ccbbbda77df6ea037d008d",
         "serial": "03",
         "subject": "CN=ec-p384.algorithms.example.test",
         "issuer": "CN=Algorithms EC-P384 Intermediate,O=PKI Inspector Tests",
@@ -91,16 +98,33 @@
         "notAfter": "2028-06-01T00:00:00Z"
       },
       {
-        "sha256": "ec095c835ed6c96a033cbc0b61d88413a822601dd28e6f27daf868c5fb954b11",
-        "sha1": "71309a899232033005b8d48408a8761bcce8dfd2",
-        "serial": "01",
-        "subject": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
+        "sha256": "e08acdcb54dd497813b39d39b9ffc80ec0c85e23ea880292b62ec26fd429b5c6",
+        "sha1": "13a0c23474657d7a9b5ab91878bffe27c506664b",
+        "serial": "02",
+        "subject": "CN=Algorithms EC-P384 Intermediate,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
         "sans": [],
         "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2041-01-01T00:00:00Z"
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:de8fe546a55384ac09328619790d03fdda6338dd300c0a960ed1c6cdb2620883",
+    "intermediate": "sha256:e08acdcb54dd497813b39d39b9ffc80ec0c85e23ea880292b62ec26fd429b5c6",
+    "root": "sha256:0c8a5f8c7160744c743f1487c63cc949d358306534782a5d48729abd28e1bd6c"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

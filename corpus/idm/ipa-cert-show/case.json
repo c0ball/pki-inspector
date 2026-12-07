@@ -20,7 +20,18 @@
         "type": "certificate"
       }
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "CHAIN.ISSUER_MISSING",
+        "ref": "host->missing"
+      }
+    ],
+    "paths": [
+      [
+        "host",
+        "missing"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "ff0cb6d361c9d726768e6963cceeb0593f2c3703c17832b7e1a80656522351d5",
@@ -36,5 +47,8 @@
       }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "host": "sha256:ff0cb6d361c9d726768e6963cceeb0593f2c3703c17832b7e1a80656522351d5"
+  }
 }

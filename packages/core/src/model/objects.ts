@@ -53,6 +53,12 @@ export interface NameInfo {
   readonly der: Uint8Array;
   /** RFC 4514 display form (most specific RDN first). */
   readonly display: string;
+  /**
+   * Comparison form after RFC 5280, 7.1 (S-04-3): per attribute the type and
+   * the value after NFKC, lower case and collapsed spaces, regardless of the
+   * string type; multi-valued RDNs as sorted sets.
+   */
+  readonly normalized: string;
   /** RDNs in encoding order (country first, as in the DER). */
   readonly rdns: readonly (readonly RelativeDistinguishedNameValue[])[];
 }
@@ -188,6 +194,21 @@ export type ParseIssue =
     }
   | { readonly kind: "attribute-unreadable"; readonly oid: string };
 
+/** Bytes `[start, end)` within an object's DER. */
+export interface ByteRange {
+  readonly start: number;
+  readonly end: number;
+}
+
+/** Where the signed data, the signature and the public key sit in the DER. */
+export interface SignedParts {
+  readonly tbs: ByteRange;
+  /** Signature bits, without the unused-bits byte of the BIT STRING. */
+  readonly signature: ByteRange;
+  /** The object's own SubjectPublicKeyInfo. */
+  readonly spki: ByteRange;
+}
+
 interface ObjectBase {
   readonly id: ObjectId;
   readonly kind: ObjectKind;
@@ -199,6 +220,7 @@ interface ObjectBase {
 
 export interface CertificateObject extends ObjectBase {
   readonly kind: "certificate";
+  readonly signed: SignedParts;
   readonly version: number;
   readonly serial: { readonly hex: string; readonly decimal: string };
   readonly signatureAlgorithm: AlgorithmInfo;
@@ -230,6 +252,7 @@ export interface CertificateObject extends ObjectBase {
 
 export interface CsrObject extends ObjectBase {
   readonly kind: "csr";
+  readonly signed: SignedParts;
   readonly version: number;
   readonly subject: NameInfo;
   readonly publicKey: PublicKeyInfo;

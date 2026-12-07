@@ -23,7 +23,18 @@
         "role": "certificate"
       }
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "CHAIN.ISSUER_MISSING",
+        "ref": "leaf->missing"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "missing"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "9402d929d0cd5452e1b13ca6e49bae3cc018ec603ef3b5661475ada05d6fac65",
@@ -39,5 +50,8 @@
       }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "leaf": "sha256:9402d929d0cd5452e1b13ca6e49bae3cc018ec603ef3b5661475ada05d6fac65"
+  }
 }

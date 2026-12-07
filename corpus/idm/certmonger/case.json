@@ -38,6 +38,12 @@
         "ref": "host.key"
       }
     ],
+    "paths": [
+      [
+        "host",
+        "ca"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "796a7fbaa38cd45fcec15111b1a752f758e892a321e6814ec468d74fd7aff589",
@@ -61,7 +67,18 @@
         "notBefore": "2026-12-07T10:00:00Z",
         "notAfter": "2028-12-07T10:00:00Z"
       }
+    ],
+    "edges": [
+      {
+        "child": "host",
+        "issuer": "ca",
+        "openssl": "ok"
+      }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "host": "sha256:ff0cb6d361c9d726768e6963cceeb0593f2c3703c17832b7e1a80656522351d5",
+    "ca": "sha256:796a7fbaa38cd45fcec15111b1a752f758e892a321e6814ec468d74fd7aff589"
+  }
 }

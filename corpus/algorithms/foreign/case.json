@@ -31,7 +31,31 @@
         "type": "certificate"
       }
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "SIG.UNSUPPORTED",
+        "ref": "ed448"
+      },
+      {
+        "code": "SIG.UNSUPPORTED",
+        "ref": "ec-brainpoolp256r1"
+      },
+      {
+        "code": "SIG.UNSUPPORTED",
+        "ref": "dsa-2048"
+      }
+    ],
+    "paths": [
+      [
+        "ed448"
+      ],
+      [
+        "ec-brainpoolp256r1"
+      ],
+      [
+        "dsa-2048"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "293349856ab8c2f45b545ad5d3c8889f1404306e7c480188f5fc03de0b5f40df",
@@ -44,8 +68,8 @@
         "notAfter": "2036-01-01T00:00:00Z"
       },
       {
-        "sha256": "5a0e55695e3e64bee5142a73b79f41459190e91b396a9ed38dfde286d703d531",
-        "sha1": "b94fec80afce4ad3ed4b85e9ab9e30de78fbacf4",
+        "sha256": "bb2ae534cb250b937878149432d66fe195ce1e1796829f21a7103afaed215e2a",
+        "sha1": "64be79cc3d6b49e3b75c0b83ca0a7a0108f0e875",
         "serial": "10",
         "subject": "CN=Foreign algorithm dsa-2048,O=PKI Inspector Tests",
         "issuer": "CN=Foreign algorithm dsa-2048,O=PKI Inspector Tests",
@@ -54,8 +78,8 @@
         "notAfter": "2036-01-01T00:00:00Z"
       },
       {
-        "sha256": "7922388721e3f96fef2b94015ccef4e71de584646b27231fecd0498d2a603271",
-        "sha1": "c4cb04bf65d281809aa64d101322fdc2c071bef9",
+        "sha256": "c168a55d5fa808cb2ad088d4f0f91cae5a1461cfdebe10757d088475add89c19",
+        "sha1": "4f71151f503689b828e6165db12a00136116314f",
         "serial": "10",
         "subject": "CN=Foreign algorithm ec-brainpoolp256r1,O=PKI Inspector Tests",
         "issuer": "CN=Foreign algorithm ec-brainpoolp256r1,O=PKI Inspector Tests",
@@ -64,6 +88,11 @@
         "notAfter": "2036-01-01T00:00:00Z"
       }
     ]
+  },
+  "aliases": {
+    "ed448": "sha256:293349856ab8c2f45b545ad5d3c8889f1404306e7c480188f5fc03de0b5f40df",
+    "ec-brainpoolp256r1": "sha256:c168a55d5fa808cb2ad088d4f0f91cae5a1461cfdebe10757d088475add89c19",
+    "dsa-2048": "sha256:bb2ae534cb250b937878149432d66fe195ce1e1796829f21a7103afaed215e2a"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

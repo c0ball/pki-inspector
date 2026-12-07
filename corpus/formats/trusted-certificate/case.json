@@ -20,6 +20,11 @@
       }
     ],
     "findings": [],
+    "paths": [
+      [
+        "root"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "13bc7ab4dcb0e6868b1da56595b180505426871e3d106504d2ee4a866beb7406",
@@ -33,5 +38,8 @@
       }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "root": "sha256:13bc7ab4dcb0e6868b1da56595b180505426871e3d106504d2ee4a866beb7406"
+  }
 }

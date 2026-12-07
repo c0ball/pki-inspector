@@ -279,6 +279,7 @@ function algorithmCase(algorithm: Algorithm): CaseSpec {
 /** Certificates of algorithms the MVP reads but cannot verify (S-03-10). */
 function foreignCase(): CaseSpec {
   const files: Record<string, string> = {};
+  const unsupported: { code: string; ref: string }[] = [];
   const keys: readonly (readonly [string, string])[] = [
     ["ed448.pem", "ed448"],
     ["brainpoolp256r1.pem", "ec-brainpoolp256r1"],
@@ -290,19 +291,19 @@ function foreignCase(): CaseSpec {
       [ATTR.O, "PKI Inspector Tests"],
       [ATTR.CN, `Foreign algorithm ${keyFile}`],
     );
-    files[file] = pem(
-      "CERTIFICATE",
-      certificate({
-        serial: "10",
-        issuer: subject,
-        subject,
-        notBefore: utc("260101000000Z"),
-        notAfter: utc("360101000000Z"),
-        spki: spkiOf(key),
-        extensions: [EXT.basicConstraints(true), EXT.ski(spkiOf(key))],
-        signer: signer(key),
-      }),
-    );
+    const der = certificate({
+      serial: "10",
+      issuer: subject,
+      subject,
+      notBefore: utc("260101000000Z"),
+      notAfter: utc("360101000000Z"),
+      spki: spkiOf(key),
+      extensions: [EXT.basicConstraints(true), EXT.ski(spkiOf(key))],
+      signer: signer(key),
+    });
+    files[file] = pem("CERTIFICATE", der);
+    // WebCrypto cannot check these self-signatures (S-04-2).
+    unsupported.push({ code: "SIG.UNSUPPORTED", ref: objectId(der) });
   }
   return {
     path: "algorithms/foreign",
@@ -316,6 +317,7 @@ function foreignCase(): CaseSpec {
     fragments: Object.keys(files).flatMap((file) =>
       pemFragments(file, "certificate"),
     ),
+    findings: unsupported,
   };
 }
 

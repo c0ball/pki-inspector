@@ -67,30 +67,17 @@
         "ref": "key-sec1-without-public.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "1ecb5ff804982ac6d43e366b4bc62ed6a803a4f35400daf784358e23fe6f6123",
-        "sha1": "93b3e0362b19735e8523f8fddd23dbd31871edde",
-        "serial": "01",
-        "subject": "CN=Algorithms EC-P521 Root,O=PKI Inspector Tests",
-        "issuer": "CN=Algorithms EC-P521 Root,O=PKI Inspector Tests",
-        "sans": [],
-        "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2041-01-01T00:00:00Z"
-      },
-      {
-        "sha256": "54c91a5a65f78ee3abca023ff23c0d5935afc201e109ef69fb60b28182fb2132",
-        "sha1": "d81737322a9208d1f3ed7d2db832bf6396b924d6",
-        "serial": "02",
-        "subject": "CN=Algorithms EC-P521 Intermediate,O=PKI Inspector Tests",
-        "issuer": "CN=Algorithms EC-P521 Root,O=PKI Inspector Tests",
-        "sans": [],
-        "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2036-01-01T00:00:00Z"
-      },
-      {
-        "sha256": "cef95b023992406401edaf38b5d1637ec7e304f9f9b81af962b194f9aafd74eb",
-        "sha1": "e505916524bdd1c346e257078f36f035f9b9a738",
+        "sha256": "311aa39afb5179ef5f3136084a58b50be7ba1f5a0c6c6dc0a39eeb5727273217",
+        "sha1": "936f7ccad282ac0cc30baedf63a7737d1597f8b6",
         "serial": "03",
         "subject": "CN=ec-p521.algorithms.example.test",
         "issuer": "CN=Algorithms EC-P521 Intermediate,O=PKI Inspector Tests",
@@ -99,8 +86,45 @@
         ],
         "notBefore": "2026-06-01T00:00:00Z",
         "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "76fd05bea21245388c3d42f1e246fccccacdd84a2ea9475b9714945591bfce30",
+        "sha1": "bb0dcb411a47bc3f56d984463204af08c2100534",
+        "serial": "01",
+        "subject": "CN=Algorithms EC-P521 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms EC-P521 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "ac32cb2dd64bfa82b9a32e347b09795947514cb1ce874f4bb90cb99a587bf9e7",
+        "sha1": "a04be95c1edf3b1f038172ea76c56b8f1dae6c9c",
+        "serial": "02",
+        "subject": "CN=Algorithms EC-P521 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms EC-P521 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:311aa39afb5179ef5f3136084a58b50be7ba1f5a0c6c6dc0a39eeb5727273217",
+    "intermediate": "sha256:ac32cb2dd64bfa82b9a32e347b09795947514cb1ce874f4bb90cb99a587bf9e7",
+    "root": "sha256:76fd05bea21245388c3d42f1e246fccccacdd84a2ea9475b9714945591bfce30"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

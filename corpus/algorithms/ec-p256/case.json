@@ -67,22 +67,17 @@
         "ref": "key-sec1-without-public.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "0574bdd1674877e6b8220d5c4fbd6e5f11b90c0b2f777f7b250161d7d2aa6e77",
-        "sha1": "377a8cae9b4c82ed7da6fcd25e2d23f66cf4bc8f",
-        "serial": "03",
-        "subject": "CN=ec-p256.algorithms.example.test",
-        "issuer": "CN=Algorithms EC-P256 Intermediate,O=PKI Inspector Tests",
-        "sans": [
-          "DNS:ec-p256.algorithms.example.test"
-        ],
-        "notBefore": "2026-06-01T00:00:00Z",
-        "notAfter": "2028-06-01T00:00:00Z"
-      },
-      {
-        "sha256": "4a92c49d33356d81b1af77c14c0c538720450373294193d8d2220241e15a48a6",
-        "sha1": "f31be75c4f89d66dc114064eeb443d4d5f745cbe",
+        "sha256": "011f211482c934e66aa37bbeb793e4ec77dc8b44408a5da0df8e96db3b6fcf28",
+        "sha1": "aafb283ef9fe07a013f8b52bc0213547563e0056",
         "serial": "02",
         "subject": "CN=Algorithms EC-P256 Intermediate,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms EC-P256 Root,O=PKI Inspector Tests",
@@ -91,16 +86,45 @@
         "notAfter": "2036-01-01T00:00:00Z"
       },
       {
-        "sha256": "537fd42fd0a7da7f45c4c2f0f1b72459ddefc772068257a5bae47d83f92f96ce",
-        "sha1": "f76370e55d8c8ad4a1b49385ca679d99eea6b788",
+        "sha256": "739eed1a427dd0002e8eb2b1976c140bac7f5dd06da0b65be2e28bf2b8cdcb39",
+        "sha1": "fc6c68eade485631056b1eda7ecac32330a18535",
         "serial": "01",
         "subject": "CN=Algorithms EC-P256 Root,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms EC-P256 Root,O=PKI Inspector Tests",
         "sans": [],
         "notBefore": "2026-01-01T00:00:00Z",
         "notAfter": "2041-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "d0a744c7eb81942a78805c3f62d8362d50f45d76e75f39d3afeab8629c3b2704",
+        "sha1": "fa1377c130a0f48771c61ee898a2973be37dfb85",
+        "serial": "03",
+        "subject": "CN=ec-p256.algorithms.example.test",
+        "issuer": "CN=Algorithms EC-P256 Intermediate,O=PKI Inspector Tests",
+        "sans": [
+          "DNS:ec-p256.algorithms.example.test"
+        ],
+        "notBefore": "2026-06-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:d0a744c7eb81942a78805c3f62d8362d50f45d76e75f39d3afeab8629c3b2704",
+    "intermediate": "sha256:011f211482c934e66aa37bbeb793e4ec77dc8b44408a5da0df8e96db3b6fcf28",
+    "root": "sha256:739eed1a427dd0002e8eb2b1976c140bac7f5dd06da0b65be2e28bf2b8cdcb39"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

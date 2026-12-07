@@ -20,10 +20,15 @@
       }
     ],
     "findings": [],
+    "paths": [
+      [
+        "leaf"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "586ae38cf477ebe679ad45a0458f4a59f8b2437d1bf8ff6a873075c8ca055876",
-        "sha1": "7028a7cfb89adccb2ac9513c8207cde5898c63d5",
+        "sha256": "947f725cf1b674690d8628f336f06d5e071c14ddd73292c65fddb6ccb512841d",
+        "sha1": "2161cb02e190cde21819d8707c3d73b9ef667980",
         "serial": "30",
         "subject": "",
         "issuer": "",
@@ -34,6 +39,9 @@
         "notAfter": "2036-01-01T00:00:00Z"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:947f725cf1b674690d8628f336f06d5e071c14ddd73292c65fddb6ccb512841d"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

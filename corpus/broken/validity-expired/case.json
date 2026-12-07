@@ -22,13 +22,18 @@
     "findings": [
       {
         "code": "VALIDITY.EXPIRED",
-        "ref": "sha256:b9a0fac0c9bfe01ab78a771f460e7837fd2a3f0f5ed4d2df390b8d092f5f6e12"
+        "ref": "leaf"
       }
+    ],
+    "paths": [
+      [
+        "leaf"
+      ]
     ],
     "certificates": [
       {
-        "sha256": "b9a0fac0c9bfe01ab78a771f460e7837fd2a3f0f5ed4d2df390b8d092f5f6e12",
-        "sha1": "6d0703fa1770f774814c0b31c2bc710e33f757b7",
+        "sha256": "64506be6261a2e4016e95471fd01d0d28536e094781c43e2ad5786913b086c80",
+        "sha1": "860a8d84ccb7dcf4bdb53c996ebc7fe6f6f4bb75",
         "serial": "30",
         "subject": "CN=validity-expired.example.test",
         "issuer": "CN=validity-expired.example.test",
@@ -37,6 +42,9 @@
         "notAfter": "2027-05-01T00:00:00Z"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:64506be6261a2e4016e95471fd01d0d28536e094781c43e2ad5786913b086c80"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

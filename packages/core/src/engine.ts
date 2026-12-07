@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { EXPIRES_SOON_DAYS, validityAt } from "./analysis/validity.ts";
+import { analyseGraph, type SignatureCache } from "./analysis/graph.ts";
+import { analysisFindings } from "./analysis/rules.ts";
+import { validityAt } from "./analysis/validity.ts";
 import type { CryptoBackend, KeyHandle } from "./crypto/types.ts";
 import {
   defaultDetectionLimits,
@@ -220,10 +222,40 @@ export function createEngine(options: EngineOptions): Engine {
     return total;
   }
 
-  function recompute(): Snapshot {
+  /** Signature results survive recomputations (S-04-2). */
+  const signatureCache: SignatureCache = new Map();
+  const digestText = (text: string): Promise<string> =>
+    sha(
+      "SHA-256",
+      new (
+        globalThis as unknown as {
+          TextEncoder: new () => { encode(input: string): Uint8Array };
+        }
+      ).TextEncoder().encode(text),
+    );
+
+  async function recompute(): Promise<Snapshot> {
     const time = new Date(validationTime ?? now().toISOString()).toISOString();
+    const base = buildSnapshot([...inputs.values()], time);
+    const analysis = await analyseGraph(
+      base.objects,
+      options.crypto,
+      signatureCache,
+      time,
+      digestText,
+    );
     current = {
-      ...buildSnapshot([...inputs.values()], time),
+      ...base,
+      graph: analysis.graph,
+      findings: [
+        ...base.findings,
+        ...analysisFindings({
+          analysis,
+          objects: base.objects,
+          inputs: base.inputs,
+          fragments: base.fragments,
+        }),
+      ],
       validationTime: time,
       revision: current.revision + 1,
     };
@@ -274,12 +306,22 @@ export function createEngine(options: EngineOptions): Engine {
 
     removeInput(id) {
       inputs.delete(id);
-      return Promise.resolve(recompute());
+      return recompute();
     },
 
     clear() {
       inputs.clear();
-      return recompute();
+      signatureCache.clear();
+      // An empty inventory has no graph; no signature to wait for.
+      const time = new Date(
+        validationTime ?? now().toISOString(),
+      ).toISOString();
+      current = {
+        ...buildSnapshot([], time),
+        validationTime: time,
+        revision: current.revision + 1,
+      };
+      return current;
     },
 
     setValidationTime(time) {
@@ -289,7 +331,7 @@ export function createEngine(options: EngineOptions): Engine {
         );
       }
       validationTime = time === null ? null : new Date(time).toISOString();
-      return Promise.resolve(recompute());
+      return recompute();
     },
 
     snapshot() {
@@ -385,7 +427,7 @@ function objectFindings(object: InventoryObject, time: string): Finding[] {
           finding("VALIDITY.EXPIRES_SOON", [ref], {
             notAfter,
             days: validity.days,
-            threshold: EXPIRES_SOON_DAYS,
+            threshold: validity.threshold,
           }),
         );
         break;
