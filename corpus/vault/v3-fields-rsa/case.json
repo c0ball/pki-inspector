@@ -48,6 +48,10 @@
       {
         "code": "INPUT.PRIVATE_KEY",
         "ref": "private_key.pem"
+      },
+      {
+        "code": "MATCH.KEY_UNMATCHED",
+        "ref": "key"
       }
     ],
     "paths": [
@@ -108,6 +112,7 @@
   "aliases": {
     "leaf": "sha256:2853785064ded13d5ff736b191f66899a07fa8bf3428f50cc7151cf73a6e344f",
     "intermediate": "sha256:fed41ad21112ac0ed3bf964c2f21b7cc8b862d28637ba947b8b6686c7afcbbe2",
-    "root": "sha256:ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3"
+    "root": "sha256:ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3",
+    "key": "key:466f5f498d327cacaa88132c17a1e20d525527d370b3078d5fffa304cb4fc4db"
   }
 }

@@ -33,7 +33,19 @@
       {
         "code": "INPUT.ENCRYPTED_KEY",
         "ref": "legacy.key"
+      },
+      {
+        "code": "MATCH.KEY_CHECK_UNAVAILABLE",
+        "ref": "key"
+      },
+      {
+        "code": "MATCH.KEY_CHECK_UNAVAILABLE",
+        "ref": "key-2"
       }
     ]
+  },
+  "aliases": {
+    "key": "key:input-1-1",
+    "key-2": "key:input-2-1"
   }
 }

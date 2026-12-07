@@ -24,5 +24,8 @@
       }
     ],
     "findings": []
+  },
+  "aliases": {
+    "csr": "sha256:7e40f92b9c0da63c35af583505305f03708c4d7fe28049a9b409e22f0b4f8197"
   }
 }

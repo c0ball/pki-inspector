@@ -1,0 +1,102 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "One CSR and one leaf in the inventory, with different keys",
+  "inputs": [
+    "chain.pem",
+    "request.csr"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:ecfcb1013dd88a051670e90901bb4a2ea9420c0dad7ca5ed7f1611e310928b9f",
+    "intermediate": "sha256:c483ad8a4af7d54cdc943a61bf8f159639f0b2163558e6516bfdbfa6280d2e71",
+    "leaf": "sha256:e0378f055929f31a86973a209ac506e56c9d9148d9d6b8ec4368e800a897e72c",
+    "csr": "sha256:a1beea842917210f8896fa0bb5223fb212dff99bf1d4ce68a28a6ef6f2e8bc58"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "csr": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "request.csr:pem[0]",
+        "type": "csr"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "MATCH.CSR_KEY_DIFFERS",
+        "ref": "csr->leaf"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "c483ad8a4af7d54cdc943a61bf8f159639f0b2163558e6516bfdbfa6280d2e71",
+        "sha1": "18be1673b91db795544115c64550059353dc7b36",
+        "serial": "0141",
+        "subject": "CN=CSR Key Differs Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Key Differs Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "e0378f055929f31a86973a209ac506e56c9d9148d9d6b8ec4368e800a897e72c",
+        "sha1": "d78111cbfc9619ac60ac8adaa8a4dff5a86eb8c8",
+        "serial": "0142",
+        "subject": "CN=key-differs.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Key Differs Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "ecfcb1013dd88a051670e90901bb4a2ea9420c0dad7ca5ed7f1611e310928b9f",
+        "sha1": "406d76b5708e2b355258ed89a755b447d024a17c",
+        "serial": "0140",
+        "subject": "CN=CSR Key Differs Root,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Key Differs Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

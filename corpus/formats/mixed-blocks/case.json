@@ -37,6 +37,18 @@
       {
         "code": "CHAIN.ISSUER_MISSING",
         "ref": "leaf->missing"
+      },
+      {
+        "code": "MATCH.SAN_ADDED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
       }
     ],
     "paths": [
@@ -62,6 +74,8 @@
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
   "aliases": {
-    "leaf": "sha256:eb2719492d20f9d955ce280cffe33a4825a328b05e43ae41d1de081109505f32"
+    "leaf": "sha256:eb2719492d20f9d955ce280cffe33a4825a328b05e43ae41d1de081109505f32",
+    "key": "key:4780a024127253b89155158d1386e45f8bbc3ae2fd64ec4e4050fc7c6c38250c",
+    "csr": "sha256:201e24a9f98498a60c46dc24a058e9e52a8a93524a9b4eb4986e5cffea24883f"
   }
 }

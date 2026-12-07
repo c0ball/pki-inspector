@@ -65,6 +65,18 @@
       {
         "code": "INPUT.PRIVATE_KEY",
         "ref": "key-sec1-without-public.pem"
+      },
+      {
+        "code": "MATCH.SUBJECT_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
       }
     ],
     "paths": [
@@ -124,7 +136,9 @@
   "aliases": {
     "leaf": "sha256:de8fe546a55384ac09328619790d03fdda6338dd300c0a960ed1c6cdb2620883",
     "intermediate": "sha256:e08acdcb54dd497813b39d39b9ffc80ec0c85e23ea880292b62ec26fd429b5c6",
-    "root": "sha256:0c8a5f8c7160744c743f1487c63cc949d358306534782a5d48729abd28e1bd6c"
+    "root": "sha256:0c8a5f8c7160744c743f1487c63cc949d358306534782a5d48729abd28e1bd6c",
+    "csr": "sha256:0f8b652ecf85253aabcf20b05a68aba0e2978430c402d8bc50789f7f69922e9d",
+    "key": "key:3478cdcb32b5adf406489c4939614926becdcde7051fe472cccbed33a008a693"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

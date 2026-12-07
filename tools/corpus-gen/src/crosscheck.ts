@@ -299,7 +299,28 @@ export async function crosscheck(caseDirectory: string): Promise<number> {
   const own = definition.generator === "tools/corpus-gen/src/analysis.ts";
   const structure: Structure | null =
     present.length === 0 || own ? null : deriveStructure(present);
-  const aliases = structure?.aliases ?? definition.aliases ?? {};
+  const aliases: Record<string, string> = {
+    ...(structure?.aliases ?? definition.aliases ?? {}),
+  };
+  // CSRs and keys get readable names too (S-06-10): csr, csr-2, key, key-2.
+  const aliased = new Set(Object.values(aliases));
+  for (const object of snapshot.objects) {
+    const base =
+      object.kind === "csr"
+        ? "csr"
+        : object.kind === "private-key"
+          ? "key"
+          : null;
+    if (base === null || aliased.has(object.id)) {
+      continue;
+    }
+    let alias = base;
+    for (let n = 2; alias in aliases; n += 1) {
+      alias = `${base}-${String(n)}`;
+    }
+    aliases[alias] = object.id;
+    aliased.add(object.id);
+  }
   const paths = (structure?.paths ??
     definition.expect.paths ??
     []) as string[][];
@@ -348,7 +369,7 @@ export async function crosscheck(caseDirectory: string): Promise<number> {
   const { certificates: _old, edges: _oldEdges, ...rest } = definition.expect;
   const updated = {
     ...definition,
-    ...(present.length === 0 ? {} : { aliases }),
+    ...(Object.keys(aliases).length === 0 ? {} : { aliases }),
     expect: {
       ...rest,
       ...(present.length === 0 ? {} : { paths }),

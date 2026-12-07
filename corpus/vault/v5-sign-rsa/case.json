@@ -54,6 +54,18 @@
       {
         "code": "INPUT.PRIVATE_KEY",
         "ref": "request.key"
+      },
+      {
+        "code": "MATCH.SAN_ADDED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
       }
     ],
     "paths": [
@@ -114,6 +126,8 @@
   "aliases": {
     "intermediate": "sha256:fed41ad21112ac0ed3bf964c2f21b7cc8b862d28637ba947b8b6686c7afcbbe2",
     "root": "sha256:ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3",
-    "leaf": "sha256:20c165977d533effd3c8d268220c2efa7850b4bb8a8eaac07391c2a68eb10e4e"
+    "leaf": "sha256:20c165977d533effd3c8d268220c2efa7850b4bb8a8eaac07391c2a68eb10e4e",
+    "csr": "sha256:8950048108f5987a1aee160a9dce5cf6cbf92bf23f554d7b7efaca42eaea61a3",
+    "key": "key:8d541ffe205ae5762c94aa31bfdce4b7011f561f0c7cece5b6077e8924c98d3c"
   }
 }

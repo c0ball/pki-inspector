@@ -38,11 +38,11 @@
       "type": "string"
     },
     "aliases": {
-      "description": "Readable names for objects, mapped to their SHA-256 fingerprint.",
+      "description": "Readable names for objects, mapped to their id: the SHA-256 fingerprint of certificates and CSRs, key:<SPKI SHA-256> or key:<input>-<n> for private keys.",
       "type": "object",
       "additionalProperties": {
         "type": "string",
-        "pattern": "^sha256:[0-9a-f]{64}$"
+        "pattern": "^(sha256:[0-9a-f]{64}|key:([0-9a-f]{64}|input-[0-9]+-[0-9]+))$"
       }
     },
     "expect": {

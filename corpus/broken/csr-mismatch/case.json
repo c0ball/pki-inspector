@@ -1,0 +1,125 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Mockup 07: the CA dropped a requested name and the OU and added client auth",
+  "inputs": [
+    "chain.pem",
+    "request.csr",
+    "key.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:d471d0c51e427ca58574c5a18c401976b8c5e19a4468001ba96046b030e037ff",
+    "intermediate": "sha256:45db8c8ae98c81670e335bdde33c7a8c899d07464942085f195a8fe9399b03a5",
+    "leaf": "sha256:526755e40e5bea82e9a8bd7ca9963f86670c64c28a85f043ca0a51479f731f20",
+    "csr": "sha256:644069ba1b07b5fb92247c6dc16916b42472a55eadce42515658996c7363ba25",
+    "key": "key:0d802d8699819123a2a41caae15f35f814d928bf736e21886bbf9dcf5af22e7f"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "request.csr:pem[0]",
+        "type": "csr"
+      },
+      {
+        "ref": "key.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key.pem"
+      },
+      {
+        "code": "MATCH.SAN_MISSING",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.SUBJECT_CHANGED",
+        "ref": "csr->leaf"
+      },
+      {
+        "code": "MATCH.EXTENSION_CHANGED",
+        "ref": "csr->leaf"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "45db8c8ae98c81670e335bdde33c7a8c899d07464942085f195a8fe9399b03a5",
+        "sha1": "7acb0c5809d79fc1bd968b617b1f7ee2311c7d2d",
+        "serial": "013E",
+        "subject": "CN=CSR Mismatch Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Mismatch Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "526755e40e5bea82e9a8bd7ca9963f86670c64c28a85f043ca0a51479f731f20",
+        "sha1": "64dd54a4cc896c33ef038024564d986461be9dbc",
+        "serial": "013F",
+        "subject": "CN=mismatch.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Mismatch Intermediate,O=PKI Inspector Tests",
+        "sans": [
+          "DNS:mismatch.example.test",
+          "DNS:api-internal.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d471d0c51e427ca58574c5a18c401976b8c5e19a4468001ba96046b030e037ff",
+        "sha1": "519f91efe9682fcfa3d6c34399c7ebd22a33361e",
+        "serial": "013D",
+        "subject": "CN=CSR Mismatch Root,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Mismatch Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
