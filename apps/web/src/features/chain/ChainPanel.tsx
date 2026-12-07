@@ -165,7 +165,8 @@ function useNodeText(snapshot: Snapshot, id: string, compact: boolean) {
     t(roleLabelKey[node.role]),
     algorithmLabel(certificate.publicKey),
   ];
-  if (node.role === "root" || node.role === "self-signed-leaf") {
+  // "Self-signed leaf" says it already.
+  if (node.role === "root") {
     parts.push(t("chain.selfSigned"));
   }
   // A branch shows only the validity; its box is narrow (mockup 05).

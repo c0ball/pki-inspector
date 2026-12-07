@@ -112,4 +112,26 @@ for (const theme of ["light", "dark"] as const) {
     await waitForAnimations(page);
     expect(await violations(page)).toEqual([]);
   });
+
+  test(`no WCAG AA violations in the chain with branches, placeholder and boxes, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await addCorpusFiles(page, "algorithms/four-paths/bundle.pem");
+    await page
+      .locator('[data-area="graph"]')
+      .getByRole("button", { name: "Show 1 more path" })
+      .click();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+    // A reload starts with an empty inventory.
+    await page.goto("/");
+    await addCorpusFiles(page, "broken/vault-rotation/response.json");
+    await expect(
+      page.locator('[data-area="graph"]').getByText("1 path, issuer missing"),
+    ).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
 }

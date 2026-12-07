@@ -104,4 +104,46 @@ for (const theme of themes) {
     await settle(page);
     await expect(page).toHaveScreenshot(`app-analysis-issuers-${theme}.png`);
   });
+
+  for (const [name, files, option] of [
+    ["cross-signed", ["algorithms/cross-signed/bundle.pem"], null],
+    ["vault-rotation", ["broken/vault-rotation/response.json"], null],
+    [
+      "key-rollover",
+      [
+        "broken/key-rollover/leaf.pem",
+        "broken/key-rollover/link.pem",
+        "broken/key-rollover/root-old.pem",
+        "broken/key-rollover/root-new.pem",
+      ],
+      null,
+    ],
+    [
+      "cycle",
+      [
+        "broken/cycle/leaf.pem",
+        "broken/cycle/ca-a.pem",
+        "broken/cycle/ca-b.pem",
+      ],
+      null,
+    ],
+    [
+      "depth-limit",
+      ["broken/depth-limit/chain.pem", "broken/depth-limit/top.pem"],
+      null,
+    ],
+    ["ca", ["broken/vault-rotation/response.json"], /^Rotation Root/],
+  ] as const) {
+    test(`chain: ${name}, ${theme}`, async ({ page }) => {
+      await presetPreferences(page, { theme, locale: "en" });
+      await page.goto(appUrl);
+      await addCorpusFiles(page, ...files);
+      await fixCheckTime(page);
+      if (option !== null) {
+        await page.getByRole("option", { name: option }).first().click();
+      }
+      await settle(page);
+      await expect(page).toHaveScreenshot(`app-chain-${name}-${theme}.png`);
+    });
+  }
 }
