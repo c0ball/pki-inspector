@@ -1,6 +1,6 @@
 # Sprint 03: Parser und Detailansicht
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 07.12.2026 · abgeschlossen
 
 ## Ziel
 
@@ -189,18 +189,18 @@ Abzeichen, Rollen und Chain aus den Mockups bleiben für S4 und S5.
 - [x] E2E: Zertifikat ablegen → Details in beiden Sprachen, Ampel passend zum Prüfzeitpunkt; anderer Prüfzeitpunkt schaltet die Ampel; keine CSP-Verstöße, keine Anfragen nach dem Laden.
 - [x] Screenshot-Baselines für Bestand, Zertifikats-, CSR- und Key-Details und den Prüfzeitpunkt, hell und dunkel; axe ohne Verstöße.
 - [x] Zwischenabnahme der Mockups für CSR und Key (07.12.2026).
-- [ ] Endabnahme durch den Projektinhaber.
+- [x] Endabnahme durch den Projektinhaber (07.12.2026).
 
 ## Ergebnis
 
 Umgesetzt am 07.12.2026 auf `sprint/03-parser`, PR #9. Zwischenabnahme der
-Mockups 10 (CSR) und 11 (Key) am 07.12.2026 bestanden. Lokal grün: Lint, Typen,
+Mockups 10 (CSR) und 11 (Key) und Endabnahme am 07.12.2026 bestanden; PR #9 ist
+gemergt. Lokal grün: Lint, Typen,
 Lint-Probe, 167 Kern- und Korpustests (Abdeckung `packages/core` 94 % der
 Zeilen), 155 Web- und Komponententests, E2E in drei Browsern (bis auf die
 bekannte R1-Ausnahme von WebKit auf macOS, die nur den rohen WebCrypto-Import
 prüft), 56 Screenshot-Tests. Der Korpus hat 74 Fälle, 24 davon neu in diesem
-Sprint; jedes Zertifikat darin stimmt mit OpenSSL überein. Offen ist die
-Endabnahme.
+Sprint; jedes Zertifikat darin stimmt mit OpenSSL überein.
 
 ### Ergebnisse der Prüfungen
 
@@ -250,7 +250,6 @@ Endabnahme.
 
 ### Offen
 
-- Endabnahme durch den Projektinhaber; Durchsicht der Befundtexte DE/EN.
 - U13: Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten, in der Planung von S4.
 - Bundle: Die Sprachtexte von React Aria ließen sich mit
   `@react-aria/optimize-locales-plugin` auf Deutsch und Englisch begrenzen;
