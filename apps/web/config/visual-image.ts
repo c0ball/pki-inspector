@@ -2,7 +2,8 @@
 /**
  * Container for the visual regression tests (S-01b-9). Baselines are taken
  * in exactly this image, locally and in CI, so fonts and rendering match
- * pixel for pixel. The tag must follow the Playwright version in
+ * pixel for pixel. The end-to-end tests in CI run in it too, so no browser
+ * or system package is installed on the runner. The tag must follow the Playwright version in
  * package.json; visual-image.test.ts checks this and the CI workflow.
  */
 export const visualImage =
