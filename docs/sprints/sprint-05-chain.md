@@ -1,6 +1,6 @@
 # Sprint 05: Chain
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 07.12.2026 · umgesetzt, Endabnahme offen
 
 ## Ziel
 
@@ -147,4 +147,53 @@ den offenen Punkten (S-05-3).
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 07.12.2026 auf `sprint/05-chain`, PR #14. Zwischenabnahme der
+Chain-Zustände am 07.12.2026 bestanden („passt so“); Endabnahme durch den
+Projektinhaber offen. Lokal grün: Lint, Typen, Lint-Probe, 203 Kern- und
+Korpustests (Abdeckung `packages/core` 94 % der Zeilen), 251 Web- und
+Komponententests (davon 83 im Tabellentest der Chain über die 82 Korpusfälle mit Pfaden), E2E in
+drei Browsern (145 Tests), 72 Screenshot-Tests. Der Korpus hat 90 Fälle, 2
+davon neu. Das Haupt-Bundle wuchs von 677 KB auf 700 KB (unkomprimiert);
+elkjs ist nicht dazugekommen.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Tragen die Bausteine aus dem Bausatz die Zweige aus Mockup 05 ohne Umbau der Mockup-Bilder? | ja; nach dem Umzug nach `components/chain/` und allen Ergänzungen (Pfeiltasten, Knoten ohne Tab-Stopp, Kante ohne Linie, Ausrichtung an den Enden) sind alle Mockup-Bilder im Container unverändert |
+| Bleibt die Chain bei vier Pfaden und langen Namen in 1440 × 900 lesbar? | nur mit dem Ausweg: drei gestapelte Zweige machten die Chain sehr hoch. Sichtbar sind jetzt zwei Zweige, weitere hinter „Show N more paths“. Lange Hostnamen bekommen Umbruchstellen nach jedem Punkt |
+| Halten Container Queries die CSP ein und laufen in allen drei Browsern? | ja; der Bausatz nutzte sie schon. Keine CSP-Verstöße in den E2E-Tests, die schmale Fassung entspricht dem Referenzbild |
+
+### Abweichungen vom Plan
+
+- **Zwei statt drei Zweige (S-05-10):** siehe oben. Mit drei sichtbaren
+  Zweigen wäre „Show 1 more path“ bei vier Pfaden auch nie erschienen, weil
+  vier Pfade nur drei Zweige ergeben; in der Zwischenabnahme bestätigt.
+- **Zweige in der Rangfolge des Kerns:** Pfad 2, 3 … folgen der Rangfolge
+  aus S-04-11 (Root im Bestand, alle Signaturen gültig, kürzer, später
+  ablaufende Spitze), nicht den IDs.
+- **Knoten in Zweigen** zeigen nur die Laufzeit; ein fehlender Aussteller
+  heißt nach dem CN, den sein Kind nennt, mit erwarteter Key-ID.
+- **Selbstsignatur:** Die Marke steht nur bei Roots; bei einem
+  Key-Rollover-Link ist die eigene Signatur erwartungsgemäß ungültig.
+- **`broken/depth-limit`:** Die zwei Zertifikate oberhalb der Grenze liegen in
+  einer eigenen Datei `top.pem`; im selben Bundle hätte
+  `CHAIN.UNRELATED_IN_BUNDLE` sie gemeldet.
+- **Korpus im Browser-Test:** Vite bettet `.pem` und `.der` nicht als Asset
+  ein; ein kleines Plugin in `vitest.config.ts` liefert Dateien mit `?bytes`
+  unverändert als Base64.
+
+### Unterwegs behobene Fehler
+
+- Neben einem hohen Kasten riss die Linie über dem untersten Knoten ab, weil
+  der Knoten mittig stand; an den Enden der Linie stehen Knoten jetzt oben.
+- Ein selbstsigniertes Leaf hieß „Self-signed leaf, …, self-signed“.
+- `pnpm visual:update` schrieb das geänderte Bild des Prüfzeitpunkts nicht
+  neu, weil die Änderung unter der Toleranz lag; Hinweis in der
+  Gestaltungsreferenz.
+
+### Offen
+
+- Abgleich CSR ↔ Zertifikat und Key ↔ Objekt mit `MATCH.*`, U5: S6. Die
+  Kästen „same key“ zeigen die Paare schon.
+- U2 (Vertrauensanker) vor v1.
