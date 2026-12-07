@@ -467,7 +467,29 @@ export function FindingsScreen() {
   return (
     <Screen layout="tallFindings">
       <SimpleInventory
-        items={[{ id: "leaf", certificate: leaf, meta: "Leaf, ECDSA P-256" }]}
+        items={[
+          {
+            id: "ca2",
+            certificate: {
+              ...leaf,
+              role: "intermediate",
+              commonName: "Example Corp Issuing CA 2",
+              status: "ok",
+            },
+            meta: "Intermediate, ECDSA P-384",
+          },
+          {
+            id: "ca1",
+            certificate: {
+              ...leaf,
+              role: "intermediate",
+              commonName: "Example Corp Issuing CA 1",
+              status: "info",
+            },
+            meta: "Intermediate, in no path",
+          },
+          { id: "leaf", certificate: leaf, meta: "Leaf, ECDSA P-256" },
+        ]}
         selected={selection}
         onSelect={setSelection}
       />

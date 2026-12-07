@@ -158,10 +158,36 @@ jobs:
             apps/web/test-results
           retention-days: 7
 
+  visual:
+    # Screenshots of shell, gallery and mockups (S-01b-9). Runs in the same
+    # pinned image as `pnpm visual` locally, so the pixels match.
+    name: visual
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pnpm
+        run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - name: Visual regression tests
+        run: pnpm --filter @pki-inspector/web exec playwright test --config playwright.visual.config.ts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-visual
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
+
   publish:
     name: publish
     if: github.event_name == 'push'
-    needs: [lint, unit, image, e2e]
+    needs: [lint, unit, image, e2e, visual]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
