@@ -2,8 +2,8 @@
 
 // Public API of @pki-inspector/core. Hosts import only from here.
 
-export { createEngine } from "./engine.ts";
-export type { Engine, EngineOptions } from "./engine.ts";
+export { createEngine, defaultEngineLimits } from "./engine.ts";
+export type { Engine, EngineLimits, EngineOptions } from "./engine.ts";
 
 export type { CryptoBackend, DigestAlgorithm } from "./crypto/types.ts";
 

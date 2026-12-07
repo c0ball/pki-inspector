@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { emptySnapshot, type Snapshot } from "@pki-inspector/core";
+import {
+  emptySnapshot,
+  type InputId,
+  type Snapshot,
+} from "@pki-inspector/core";
 import { create } from "zustand";
 import {
   createWorkerClient,
@@ -22,6 +26,10 @@ interface EngineState {
   readonly error: EngineError | null;
   readonly start: (createClient?: () => WorkerClient) => void;
   readonly addInputs: (inputs: readonly InputPayload[]) => Promise<void>;
+  readonly removeInput: (id: InputId) => Promise<void>;
+  /** Number of texts pasted so far, for their names (S-02-18). */
+  readonly pastes: number;
+  readonly nextPasteNumber: () => number;
   readonly clear: () => Promise<void>;
   readonly dismissError: () => void;
 }
@@ -63,6 +71,16 @@ export const useEngine = create<EngineState>()((set) => {
       client ??= createClient();
     },
     addInputs: (inputs) => run((worker) => worker.addInputs(inputs)),
+    removeInput: (id) => run((worker) => worker.removeInput(id)),
+    pastes: 0,
+    nextPasteNumber: () => {
+      let number = 0;
+      set((state) => {
+        number = state.pastes + 1;
+        return { pastes: number };
+      });
+      return number;
+    },
     clear: () => run((worker) => worker.clear()),
     dismissError: () => {
       set({ error: null });

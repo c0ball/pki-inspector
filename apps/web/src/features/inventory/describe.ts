@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Turns the snapshot into what the inventory shows: a summary per input
+ * ("1 certificate, 2 CA certificates, 1 private key"), a label, location and
+ * short id per fragment. Derived on every render, never stored (data model 1).
+ */
+import type {
+  Finding,
+  Fragment,
+  InputInfo,
+  InventoryObject,
+  Snapshot,
+} from "@pki-inspector/core";
+import type { Role } from "../../components/icons/RoleIcon.tsx";
+import type { StatusState } from "../../components/status/status.ts";
+import type { MessageKey } from "../../i18n/messages.en.ts";
+import type { MessageParams } from "../../i18n/i18n.ts";
+
+type Translate = (key: MessageKey, params?: MessageParams) => string;
+
+const caRoles = new Set(["issuing_ca", "ca_chain"]);
+
+function vaultRole(fragment: Fragment): string | undefined {
+  return "vaultRole" in fragment.location
+    ? fragment.location.vaultRole
+    : undefined;
+}
+
+export function objectOf(
+  snapshot: Snapshot,
+  fragment: Fragment,
+): InventoryObject | undefined {
+  const result = fragment.result;
+  if (!result.ok || !("objectId" in result)) {
+    return undefined;
+  }
+  return snapshot.objects.find((object) => object.id === result.objectId);
+}
+
+export function fragmentsOf(snapshot: Snapshot, input: InputInfo): Fragment[] {
+  return snapshot.fragments.filter((fragment) => fragment.inputId === input.id);
+}
+
+/** "1 certificate, 2 CA certificates, 1 private key" for one input. */
+export function summaryOf(
+  snapshot: Snapshot,
+  input: InputInfo,
+  t: Translate,
+): string {
+  const certificates = new Set<string>();
+  const caCertificates = new Set<string>();
+  const csrs = new Set<string>();
+  const keys = new Set<string>();
+  const encrypted = new Set<string>();
+  for (const fragment of fragmentsOf(snapshot, input)) {
+    const object = objectOf(snapshot, fragment);
+    if (object === undefined) {
+      continue;
+    }
+    if (object.kind === "certificate") {
+      if (caRoles.has(vaultRole(fragment) ?? "")) {
+        caCertificates.add(object.id);
+      } else {
+        certificates.add(object.id);
+      }
+    } else if (object.kind === "csr") {
+      csrs.add(object.id);
+    } else if ("publicKeySource" in object) {
+      if (object.publicKeySource === "unavailable") {
+        encrypted.add(object.id);
+      } else {
+        keys.add(object.id);
+      }
+    }
+  }
+  // A certificate that also appears as a CA counts as CA certificate.
+  for (const id of caCertificates) {
+    certificates.delete(id);
+  }
+  const parts = [
+    [certificates.size, "inventory.summary.certificate"],
+    [caCertificates.size, "inventory.summary.caCertificate"],
+    [csrs.size, "inventory.summary.csr"],
+    [keys.size, "inventory.summary.privateKey"],
+    [encrypted.size, "inventory.summary.encryptedKey"],
+  ] as const;
+  const text = parts
+    .filter(([count]) => count > 0)
+    .map(([count, key]) => t(key, { count }))
+    .join(", ");
+  return text === "" ? t("inventory.summary.nothing") : text;
+}
+
+export interface FragmentRow {
+  readonly id: string;
+  readonly role: Role;
+  readonly label: string;
+  readonly location: string;
+  /** First bytes of the SHA-256 of certificates and CSRs, as identifier. */
+  readonly shortId?: string;
+  readonly state?: StatusState;
+  readonly stateLabel?: string;
+}
+
+export function locationOf(
+  snapshot: Snapshot,
+  fragment: Fragment,
+  t: Translate,
+): string {
+  const location = fragment.location;
+  switch (location.kind) {
+    case "whole":
+      return t("location.whole");
+    case "pem-block":
+      return location.lineStart === location.lineEnd
+        ? t("location.line", { line: location.lineStart })
+        : t("location.lines", {
+            start: location.lineStart,
+            end: location.lineEnd,
+          });
+    case "json":
+      return location.path;
+    case "json-pem-block":
+      return t("location.block", {
+        path: location.path,
+        number: location.index + 1,
+      });
+    case "pkcs7-entry": {
+      const parent = snapshot.fragments.find(
+        (entry) => entry.id === location.parent,
+      );
+      return parent === undefined
+        ? t("location.entry", { number: location.index + 1 })
+        : t("location.inPkcs7", {
+            parent: locationOf(snapshot, parent, t),
+            number: location.index + 1,
+          });
+    }
+  }
+}
+
+function shortIdOf(object: InventoryObject | undefined): string | undefined {
+  if (object?.id.startsWith("sha256:") !== true) {
+    return undefined;
+  }
+  return `${object.id.slice(7, 19).toUpperCase()}…`;
+}
+
+export function fragmentRow(
+  snapshot: Snapshot,
+  fragment: Fragment,
+  t: Translate,
+): FragmentRow {
+  const object = objectOf(snapshot, fragment);
+  const base = {
+    id: fragment.id,
+    location: locationOf(snapshot, fragment, t),
+  };
+  const result = fragment.result;
+  if (!result.ok) {
+    switch (result.reason) {
+      case "not-yet-supported":
+        return {
+          ...base,
+          role: "certificate",
+          label:
+            fragment.detectedType === "pkcs12"
+              ? t("fragment.pkcs12")
+              : fragment.detectedType === "crl"
+                ? t("fragment.crl")
+                : t("fragment.publicKey"),
+          state: "info",
+        };
+      case "limit-exceeded":
+        return {
+          ...base,
+          role: "placeholder",
+          label: t("fragment.limit"),
+          state: "error",
+        };
+      case "base64-invalid":
+      case "pem-end-missing":
+      case "der-truncated":
+      case "der-invalid":
+        return {
+          ...base,
+          role: "placeholder",
+          label: t("fragment.unreadable"),
+          state: "error",
+        };
+      default:
+        return {
+          ...base,
+          role: "placeholder",
+          label: t("fragment.unrecognized"),
+          state: "warning",
+        };
+    }
+  }
+  if ("children" in result) {
+    return { ...base, role: "certificate", label: t("fragment.pkcs7") };
+  }
+  const shortId = shortIdOf(object);
+  const withId = shortId === undefined ? base : { ...base, shortId };
+  if (object?.kind === "private-key") {
+    const encrypted = object.publicKeySource === "unavailable";
+    return {
+      ...withId,
+      role: "key",
+      label: encrypted ? t("fragment.encryptedKey") : t("fragment.privateKey"),
+      state: "privateKey",
+    };
+  }
+  if (object?.kind === "csr") {
+    return { ...withId, role: "csr", label: t("fragment.csr") };
+  }
+  const ca = caRoles.has(vaultRole(fragment) ?? "");
+  return {
+    ...withId,
+    role: ca ? "intermediate" : "certificate",
+    label: ca ? t("fragment.caCertificate") : t("fragment.certificate"),
+  };
+}
+
+/* ------------------------------------------------------------- findings */
+
+const mb = (bytes: number): string =>
+  `${String(Math.round(bytes / 1024 / 1024))} MB`;
+
+function hexGroups(hex: string): string {
+  return (hex.match(/../gu) ?? []).join(" ");
+}
+
+/**
+ * Parameters of a finding in the user's language: codes become words, fragment
+ * ids become locations, byte prefixes are grouped.
+ */
+export function localParams(
+  snapshot: Snapshot,
+  finding: Finding,
+  t: Translate,
+): MessageParams {
+  const params: Record<string, string | number> = { ...finding.params };
+  const word = (prefix: string, value: string | number | undefined) =>
+    value === undefined ? "" : t(`${prefix}.${String(value)}` as MessageKey);
+  if (typeof params.reason === "string") {
+    params.reason = word("reason", params.reason);
+  }
+  if (typeof params.type === "string") {
+    params.type = word("type", params.type);
+  }
+  if (typeof params.detected === "string") {
+    params.detected = word("type", params.detected);
+  }
+  if (typeof params.repairs === "string") {
+    params.repairs = params.repairs
+      .split(",")
+      .map((code) => word("repair", code))
+      .join(", ");
+  }
+  if (typeof params.content === "string") {
+    params.content = params.content
+      .split(",")
+      .map((code) => word("content", code))
+      .join(", ");
+  }
+  if (typeof params.limit === "string") {
+    const sizeLimit = params.limit.endsWith("-size");
+    if (typeof params.value === "number" && sizeLimit) {
+      params.value = mb(params.value);
+    }
+    params.limit = word("limit", params.limit);
+  }
+  if (typeof params.firstBytes === "string") {
+    params.firstBytes = hexGroups(params.firstBytes);
+  }
+  if (typeof params.first === "string") {
+    const fragment = snapshot.fragments.find(
+      (entry) => entry.id === params.first,
+    );
+    params.first =
+      fragment === undefined ? params.first : locationOf(snapshot, fragment, t);
+  }
+  return params;
+}
+
+/** Where a finding points: input name, plus the fragment location. */
+export function subjectOf(
+  snapshot: Snapshot,
+  finding: Finding,
+  t: Translate,
+): string {
+  const ref = finding.refs[0];
+  if (ref === undefined) {
+    return "";
+  }
+  if (ref.kind === "input") {
+    return snapshot.inputs.find((input) => input.id === ref.id)?.name ?? "";
+  }
+  if (ref.kind === "fragment") {
+    const fragment = snapshot.fragments.find((entry) => entry.id === ref.id);
+    if (fragment === undefined) {
+      return "";
+    }
+    const input = snapshot.inputs.find(
+      (entry) => entry.id === fragment.inputId,
+    );
+    return `${input?.name ?? ""}, ${locationOf(snapshot, fragment, t)}`;
+  }
+  return "";
+}
