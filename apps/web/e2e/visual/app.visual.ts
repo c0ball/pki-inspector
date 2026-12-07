@@ -146,4 +146,59 @@ for (const theme of themes) {
       await expect(page).toHaveScreenshot(`app-chain-${name}-${theme}.png`);
     });
   }
+
+  test(`comparison table, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(
+      page,
+      "broken/csr-mismatch/chain.pem",
+      "broken/csr-mismatch/request.csr",
+      "broken/csr-mismatch/key.pem",
+    );
+    await fixCheckTime(page);
+    await page.getByRole("option", { name: /CSR, / }).click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-comparison-table-${theme}.png`);
+  });
+
+  test(`compare with and key differs, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(
+      page,
+      "broken/csr-key-differs/chain.pem",
+      "broken/csr-key-differs/request.csr",
+      "algorithms/rsa-2048/chain.pem",
+    );
+    await fixCheckTime(page);
+    await page.getByRole("option", { name: /CSR, / }).click();
+    await page.getByRole("tab", { name: "Comparison" }).click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(
+      `app-comparison-compare-with-${theme}.png`,
+    );
+    await page
+      .getByRole("button", { name: /^key-differs\.example\.test/ })
+      .click();
+    await expect(page.getByText("Key differs", { exact: true })).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(
+      `app-comparison-key-differs-${theme}.png`,
+    );
+  });
+
+  test(`OpenSSL hint, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await page
+      .getByRole("button", { name: "Get a server's chain with OpenSSL" })
+      .click();
+    await page.getByLabel("Host").fill("intranet.example.org");
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-server-chain-hint-${theme}.png`, {
+      // Without inputs the check time is "now".
+      mask: [page.locator('[data-area="findings"]').getByText(/checked at/)],
+    });
+  });
 }

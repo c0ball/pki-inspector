@@ -682,7 +682,7 @@ const CLIENT_AUTH = "1.3.6.1.5.5.7.3.2";
 const eku = (...purposes: readonly string[]): Uint8Array =>
   extension("2.5.29.37", seq(...purposes.map((purpose) => oid(purpose))));
 const keyPem = (key: KeyObject): string =>
-  key.export({ type: "pkcs8", format: "pem" }).toString();
+  key.export({ type: "pkcs8", format: "pem" });
 /** What issue() writes for a leaf, so a CSR can ask for the same. */
 const leafBasics = (): Uint8Array[] => [
   EXT.basicConstraints(false),

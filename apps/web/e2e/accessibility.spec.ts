@@ -134,4 +134,29 @@ for (const theme of ["light", "dark"] as const) {
     await waitForAnimations(page);
     expect(await violations(page)).toEqual([]);
   });
+
+  test(`no WCAG AA violations in the comparison and the OpenSSL hint, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: "Get a server's chain with OpenSSL" })
+      .click();
+    await page.getByLabel("Host").fill("bad host");
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+    await addCorpusFiles(
+      page,
+      "broken/csr-mismatch/chain.pem",
+      "broken/csr-mismatch/request.csr",
+      "broken/csr-mismatch/key.pem",
+    );
+    await page.getByRole("option", { name: /CSR, / }).click();
+    await expect(
+      page.getByRole("table", { name: "CSR compared with certificate" }),
+    ).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
 }
