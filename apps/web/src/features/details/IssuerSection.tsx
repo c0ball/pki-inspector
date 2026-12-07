@@ -80,7 +80,7 @@ export function IssuerSection({
     <Section title={t("details.issuers")}>
       <ul className={styles.issuers}>
         {self !== undefined && (
-          <li className={styles.issuer}>
+          <li className={styles.issuerRow}>
             <span className={styles.issuerName}>{t("details.selfIssued")}</span>
             <StatusMark
               state={signatureStateOf[self]}
@@ -92,7 +92,10 @@ export function IssuerSection({
           if (row.issuer === null) {
             const placeholder = row.placeholder;
             return (
-              <li key={placeholder?.id ?? "missing"} className={styles.issuer}>
+              <li
+                key={placeholder?.id ?? "missing"}
+                className={styles.issuerRow}
+              >
                 <StatusMark
                   state="placeholder"
                   label={t("details.issuerNotInInventory")}
@@ -113,7 +116,7 @@ export function IssuerSection({
             (object) => object.id === issuerId,
           );
           return (
-            <li key={issuerId} className={styles.issuer}>
+            <li key={issuerId} className={styles.issuerRow}>
               <button
                 type="button"
                 className={styles.issuerLink}
