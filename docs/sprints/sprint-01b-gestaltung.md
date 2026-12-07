@@ -1,6 +1,6 @@
 # Sprint 01b: Gestaltung
 
-Stand: 07.12.2026 · umgesetzt, Endabnahme steht aus
+Stand: 07.12.2026 · abgeschlossen
 
 ## Ziel
 
@@ -202,13 +202,14 @@ Ausnahme in `pnpm-workspace.yaml` wurde bewusst nicht eingetragen.
 - [x] Die neun Mockups und die schmale Ansicht liegen als Galerie und als PNG hell und dunkel im Repository und sind in `sprint-schnitt.md` (S2–S6) und in `_vorlage.md` verlinkt.
 - [x] axe-core ohne Verstöße auf Gerüst und Galerie; Kontrasttest der Token-Paare grün (Text 4.5:1, Nicht-Text 3:1); Statuszustände in der Simulation von Farbfehlsichtigkeit unterscheidbar.
 - [x] CSP unverändert streng: keine externen Ressourcen, keine neuen Hashes; Schriften kommen von `'self'`.
-- [ ] Der Job `visual` ist grün und als Pflicht-Check vorgeschlagen.
-- [ ] Der Projektinhaber hat Gerüst und Mockups im Browser gesehen und freigegeben.
+- [x] Der Job `visual` ist grün und als Pflicht-Check vorgeschlagen.
+- [x] Der Projektinhaber hat Gerüst und Mockups im Browser gesehen und freigegeben (07.12.2026).
 
 ## Ergebnis
 
 Umgesetzt am 07.12.2026 auf `sprint/01b-gestaltung`, PR #5. Zwischenabnahme
-des Referenzbildschirms am 07.12.2026 bestanden. Lokal grün: Lint, Typen,
+des Referenzbildschirms und Endabnahme am 07.12.2026 bestanden; PR #5 ist
+gemergt. Lokal grün: Lint, Typen,
 Lint-Probe, 155 Unit-, Korpus- und Komponententests, E2E in drei Browsern
 (bis auf die bekannte R1-Ausnahme von WebKit auf macOS), 41 Screenshot-Tests.
 
@@ -264,8 +265,8 @@ Lint-Probe, 155 Unit-, Korpus- und Komponententests, E2E in drei Browsern
 
 ### Offen
 
-- Pflicht-Check `visual` im Ruleset für `main` eintragen (Projektinhaber).
-- Endabnahme: Gerüst und Mockups im Browser (`pnpm design`).
+- Pflicht-Check `visual` im Ruleset für `main` eintragen (Projektinhaber); beim
+  Abschluss des Sprints standen dort nur `lint`, `unit`, `image` und `e2e`.
 - Das Haupt-Bundle wuchs von 324 kB auf 376 kB (React-Aria-Bausteine, Phosphor);
   dazu 80 kB Schriften. Es gibt kein Limit, der Größenbericht weist es aus.
 - Mittlere Auslassung langer Hostnamen in Listen (`very-long…example.com`)
