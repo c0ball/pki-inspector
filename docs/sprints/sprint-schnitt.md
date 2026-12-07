@@ -2,13 +2,13 @@
 
 Stand: 07.12.2026 · Grundlage: abgestimmte [Architektur](../architektur/README.md)
 
-Sechs Sprints bis zum MVP. Jeder Sprint endet mit etwas Sichtbarem und
+Sieben Sprints bis zum MVP; der Gestaltungssprint S1b kam nach Sprint 1 hinzu (07.12.2026). Jeder Sprint endet mit etwas Sichtbarem und
 Getestetem. Hier stehen Ziel, Scope und Abnahme; die Details plant je Sprint
 eine eigene Session im Dokument `sprint-NN-<thema>.md`.
 
 ```
-S1 Fundament ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain-Graph
-                                                                                              └─► S6 Abgleich und MVP-Abnahme
+S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain-Graph
+                                                                                                                 └─► S6 Abgleich und MVP-Abnahme
 ```
 
 S5 und S6 hängen beide nur an S4. Geplant ist S5 vor S6, damit S6 die Abgleiche
@@ -22,6 +22,7 @@ Für alle Sprints gilt: Code und READMEs sind englisch, Sprintdokumente und die
 | Sprint | Ziel | Befundcodes | Korpus | Zu entscheiden in der Planung |
 | --- | --- | --- | --- | --- |
 | S1 | abgesichertes Gerüst: Build, Tests, CI, Container, Worker, Sprachen, Theme | – | Gerüst, Test-Runner | W6, R1, Versionen, Store, Image-Push |
+| S1b | visuelle Richtung und Gestaltungssystem, bevor die Ansichten entstehen | – | – | Richtung, Schrift, Icons, Form der Mockups, Screenshot-Tests |
 | S2 | jede Eingabe wird erkannt, zerlegt und zusammengefasst | 10 (`INPUT.*`, `CHAIN.DUPLICATE`) | `formats/`, `vault/` (V1–V9) | U4, U8, Vault-Gegenprobe |
 | S3 | jedes Objekt wird gelesen und verständlich gezeigt (U1) | 4 (`VALIDITY.*`, `INPUT.EXTENSION_UNREADABLE`) | `algorithms/`, `idm/`, `letsencrypt/` | R3, OID-Umfang |
 | S4 | Kanten, Signaturen und Pfade mit Befunden | 13 (`SIG.*`, `CHAIN.*`, `VAULT.*`) | `broken/`, `perf/` | R2, R4, Rollen, bevorzugter Pfad, Aufteilung `CHAIN.ISSUER_MISSING` |
@@ -61,6 +62,37 @@ mir nach deiner Freigabe.
 - [ ] Sprache und Theme lassen sich umschalten, alles ist per Tastatur erreichbar.
 - [ ] CI auf GitHub grün, Image in `ghcr.io`.
 - [ ] Ergebnis von R1 im Sprintdokument festgehalten.
+
+## S1b · Gestaltung
+
+**Ziel:** Die Oberfläche bekommt eine eigene, durchdachte Gestalt, bevor S2 bis
+S6 die eigentlichen Ansichten bauen: hochwertig, intuitiv für PKI-Fachleute und
+erkennbar nicht nach generischem KI-Look. Eingeplant am 07.12.2026, weil das
+Gerüst aus S1 bewusst nur neutral war.
+
+**Werkzeuge:** passende Design-Skills, mindestens `frontend-design` (Richtung,
+Typografie, eigenständige Entscheidungen statt Vorlagen) und `apple-design`
+(Klarheit, Rückmeldung, Bewegung, Materialien, Typografie). Für den Feinschliff
+nach Bedarf `emil-design-eng`, für Belastungstests mit extremen Daten
+`break-ui`.
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Zielbild: wer die App wie nutzt (dichte Information, schnelles Erfassen von Status, Arbeit unter Zeitdruck), daraus Gestaltungsprinzipien | fachliche Funktionen (ab S2) |
+| zwei bis drei visuelle Richtungen als Mockups, Entscheidung durch den Projektinhaber | Layout-Berechnung des Graphen (S5) |
+| Design-Tokens hell und dunkel: Farben inklusive Statusfarben, Typo-Skala, Abstände, Radien, Schatten, Bewegung | |
+| Basisbausteine: Panel, Statusabzeichen (Symbol und Text), Tabelle, Liste, Buttons, Umschalter, Dialog, Leer- und Fehlerzustände, Darstellung von Fingerprints, Seriennummern und Namen | |
+| Anwendung auf das bestehende Gerüst: Kopfzeile, Bereiche, „Über“-Dialog, Secure-Context-Seite | |
+| Mockups der Hauptansichten mit realistischen Daten als Referenz für S2 bis S6: Eingabe mit Erkennungs-Zusammenfassung, Bestand, Detailansicht, Chain-Graph mit Platzhalter und mehreren Pfaden, Befundliste, CSR-Abgleich | |
+| zurückhaltende Bewegung mit `prefers-reduced-motion` | |
+
+**Abnahme:**
+
+- [ ] Eine visuelle Richtung ist gewählt und mit ihren Prinzipien dokumentiert.
+- [ ] Tokens und Basisbausteine sind umgesetzt; das Gerüst nutzt sie in hell und dunkel.
+- [ ] Mockups der Hauptansichten liegen im Repository und sind als Referenz in den Sprintdokumenten S2 bis S6 verlinkt.
+- [ ] axe-core weiter ohne Verstöße gegen WCAG AA; CSP unverändert streng (keine externen Schriften oder Ressourcen).
+- [ ] Der Projektinhaber hat Gerüst und Mockups im Browser gesehen und freigegeben.
 
 ## S2 · Eingabe und Erkennung
 
@@ -211,6 +243,7 @@ verändert); die CSR-Fälle aus V5.
 | Sprint | Punkte aus [offene-punkte.md](../architektur/offene-punkte.md) |
 | --- | --- |
 | S1 | W6 Einstellungen in `localStorage`, R1 WebCrypto in den Browsern |
+| S1b | S-01-10 neu prüfen: Systemschrift oder selbst gehostete Schrift unter freier Lizenz |
 | S2 | U4 Bestand anhäufen, U8 verschlüsselte Keys |
 | S3 | R3 Byte-Positionen aus `asn1js` |
 | S4 | R2 Namensvergleich, R4 Randfälle bei Algorithmen |

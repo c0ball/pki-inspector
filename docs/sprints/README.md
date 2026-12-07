@@ -30,6 +30,7 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 | Sprint | Thema | Planungsdokument | Stand |
 | --- | --- | --- | --- |
 | S1 | Fundament | [sprint-01-fundament.md](sprint-01-fundament.md) | abgeschlossen |
+| S1b | Gestaltung | – | Planung steht aus (nächster Schritt) |
 | S2 | Eingabe und Erkennung | – | – |
 | S3 | Parser und Detailansicht | – | – |
 | S4 | Analyse-Engine | – | – |

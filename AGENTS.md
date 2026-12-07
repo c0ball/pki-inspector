@@ -9,6 +9,23 @@ PKI Inspector: a client-side web app that reads certificates, CSRs, chains and
 keys, shows them and explains errors. No backend; all data stays in the browser.
 Requirements, architecture and sprint plans are in `docs/` (German).
 
+## Starting a session: where are we?
+
+The repository is the single source of truth; nothing lives only in chat.
+
+1. Read `docs/sprints/README.md`: the status table names the current sprint and
+   the next step (planning session, implementation, acceptance).
+2. Read that sprint's section in `docs/sprints/sprint-schnitt.md` and, if it
+   exists, its planning document `docs/sprints/sprint-NN-<topic>.md`
+   (decisions `S-NN-…`, tasks, acceptance, and "Ergebnis" once done).
+3. Check open points due now in `docs/architektur/offene-punkte.md` and the
+   architecture decisions `E1`… in `docs/architektur/README.md`.
+4. Check the repository state: `git status`, `git log --oneline -10`,
+   `gh pr list`, and the CI of open pull requests (`gh pr checks <number>`).
+
+Ask the maintainer before starting anything the status table does not name
+as the next step.
+
 ## Way of working
 
 1. The overall architecture is agreed first (`docs/architektur/`).
@@ -17,6 +34,15 @@ Requirements, architecture and sprint plans are in `docs/` (German).
    (`docs/sprints/sprint-NN-<topic>.md`).
 4. Only then implementation starts, on a branch `sprint/NN-<topic>`, with a pull
    request to `main`. Never merge pull requests yourself; the maintainer merges.
+5. When a sprint ends, fill in "Ergebnis" in its planning document, update the
+   status table in `docs/sprints/README.md` and carry lasting decisions into
+   `docs/architektur/`. A new session must be able to continue from the docs.
+
+Planning sessions use the `grilling` skill: decisions are asked in rounds with
+a recommended answer, then written into the planning document. Design work
+(sprint S1b and every later UI change) uses design skills such as
+`frontend-design` and `apple-design`; the result must not look like generic
+AI output.
 
 Do not start implementing a sprint whose planning document is not agreed.
 Decisions that outlive a sprint go back into the architecture documents.
@@ -41,7 +67,13 @@ pnpm e2e             # Playwright, three browsers, against vite preview
 ```
 
 Node 26.14.0 (`.nvmrc`), pnpm 12.26.0. Node 26 has no Corepack; install pnpm
-with `npm install --global pnpm@12.26.0`.
+with `npm install --global pnpm@12.26.0`. In non-interactive shells nvm may not
+be active: put Node 26 first on `PATH` (for example
+`export PATH="$HOME/.nvm/versions/node/v26.14.0/bin:$PATH"`). A `pnpm` that
+is a Corepack shim cannot start pnpm 12.
+
+`main` is protected: changes only via pull request with green checks
+(lint, unit, image, e2e for three browsers).
 
 ## Architecture rules
 
