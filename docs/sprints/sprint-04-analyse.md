@@ -1,6 +1,6 @@
 # Sprint 04: Analyse-Engine
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 07.12.2026 · umgesetzt, Endabnahme offen
 
 ## Ziel
 
@@ -181,4 +181,60 @@ und [Referenzbildschirm](../design/mockups/reference-light.png); Bausatz
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 07.12.2026 auf `sprint/04-analyse`, PR #12; Endabnahme durch den
+Projektinhaber offen. Lokal und in der CI grün: Lint, Typen, Lint-Probe,
+201 Kern- und Korpustests (Abdeckung `packages/core` 94 % der Zeilen),
+161 Web- und Komponententests, E2E in drei Browsern (130 Tests), 60
+Screenshot-Tests. Der Korpus hat 88 Fälle, 14 davon neu; jede Kante eines
+Pfads ist mit `openssl verify` gegengeprüft. `perf/fifty-certificates` braucht
+im E2E-Test bis zur Anzeige 160 ms (Chromium), 390 ms (WebKit) und 780 ms
+(Firefox) auf dem Entwicklungsrechner.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Prüfen Chromium, Firefox und WebKit RSA-Signaturen mit 1024 und 8192 Bit? | Chromium und Firefox prüfen beide Größen. WebKit prüft 1024 Bit, lehnt auf macOS aber den Import eines 8192-Bit-Keys ab (`OperationError`); die Kante heißt dort „nicht prüfbar“ mit `SIG.UNSUPPORTED` und `key-import-failed`, wie als Ausweg geplant. Neuer Korpusfall `algorithms/rsa-sizes`, E2E-Test in allen drei Browsern. WebKit unter Linux (Playwright-Container wie in der CI) prüft beide Größen |
+| Lässt sich die Rollover-Kette so erzeugen, dass `openssl verify` beide Pfade bestätigt? | ja; `broken/key-rollover` hat zwei Pfade, alle drei Kanten sind laut OpenSSL `ok` |
+| Hält das Plugin für die Sprachtexte die CSP-Hashes aus E14 stabil? | ja; keine CSP-Verstöße in den E2E-Tests. Das Haupt-Bundle sank von 808 KB auf 677 KB (unkomprimiert) |
+
+### Abweichungen vom Plan
+
+- **Pfade im Korpus (S-04-9):** Nicht jeder Generator schreibt `aliases` und
+  `paths` selbst. Die beabsichtigte Struktur steht als Tabelle nach Subject in
+  `tools/corpus-gen/src/structure.ts`; `crosscheck` leitet daraus Aliasse,
+  Pfade und die strukturellen Befunde ab. So bleibt die Logik an einer Stelle,
+  auch für Vault und Let’s Encrypt, deren Ausgaben der Generator nicht selbst
+  baut. Nur `src/analysis.ts` bringt für seine absichtlich kaputten Fälle
+  eigene Pfade und benannte Kanten mit.
+- **Urteil von OpenSSL je Kante:** OpenSSL lehnt Kanten mit falschem Namen oder
+  falscher Key-ID ab, bevor es die Signatur prüft. Der Korpus-Test verlangt
+  deshalb bei jeder anderen Meldung als `ok` oder `certificate signature
+  failure` einen Befund `CHAIN.KEY_ID_MISMATCH` oder `CHAIN.NAME_MISMATCH` an
+  dieser Kante.
+- **Neuer Fall `algorithms/rsa-sizes`** für die Prüfung der Schlüsselgrößen;
+  `analysis` nimmt Fallpfade als Argumente, damit nicht jeder Lauf alle
+  Analysefälle mit neuen Keys neu schreibt.
+- **Signaturen von Roots:** Roots und selbstsignierte Leafs prüfen nur sich
+  selbst; Kanten zu anderen Zertifikaten gleichen Namens geben dort kein
+  `SIG.INVALID`, sonst meldete jede Root mit Namensvetter einen Fehler.
+- **Leerer Name:** Issuer = Subject gilt bei leerem Subject nur bei gleichen
+  Bytes, sonst wäre jedes Zertifikat mit leeren Namen selbst ausgestellt.
+- **Oberfläche:** Abweichungen von Mockup 06 stehen in der
+  [Gestaltungsreferenz](../design/README.md#stand-nach-sprint-4); neu ist der
+  Abschnitt „Issuers“ in den Details.
+
+### Unterwegs behobene Fehler
+
+- Eine Leerzeile im PEM-Helfer von `crosscheck` ließ `openssl verify` scheitern.
+- Die neue CSS-Klasse für die Zeilen im Abschnitt „Issuers“ hieß wie die Zeile
+  „Issued by“ im Kopf und brach sie in zwei Zeilen; aufgefallen im Vergleich
+  der Screenshots mit dem Stand von `main`.
+- Der axe-Test suchte die Option eines Leafs noch über den alten Typ
+  „Certificate“.
+
+### Offen
+
+- Chain-Graph mit Pfaden, Platzhalter und bevorzugtem Pfad: S5.
+- Key- und CSR-Abgleich (`MATCH.*`): S6; die Kante `same-key` steht schon im
+  Graph.

@@ -126,6 +126,7 @@ interface CertificateObject extends ObjectBase {
   publicKey: PublicKeyInfo;
   extensions: ExtensionInfo[];
   fingerprints: { sha1: string; sha256: string };
+  signed: SignedParts;                        // Lage der signierten Daten im DER (Sprint 4)
   summary: {                                  // abgeleitet, für Graph und Regeln
     isCA: boolean | null;                     // null: Basic Constraints fehlt
     pathLen: number | null;
@@ -199,7 +200,7 @@ interface PublicKeyInfo {
 interface NameInfo {
   der: Uint8Array;
   display: string;                            // RFC 4514, wie OpenSSL mit -nameopt RFC2253
-  // normalized: Vergleichsform nach RFC 5280, 7.1, kommt mit Sprint 4 (R2)
+  normalized: string;                         // Vergleichsform nach RFC 5280, 7.1 (S-04-3, R2)
   rdns: {                                     // in Kodierreihenfolge (C zuerst)
     type: string;                             // OID
     shortName?: string;                       // CN, O, OU …
@@ -232,6 +233,12 @@ type ParsedExtension =                        // S-03-13, Details in packages/co
   | { kind: 'sctList'; timestamps: { version: number; logId: string; timestamp: string }[] }
   | { kind: 'precertPoison' };
 
+interface SignedParts {                       // Bytebereiche { start, end } im DER des Objekts
+  tbs: ByteRange;                             // die signierten Daten (tbsCertificate, CertificationRequestInfo)
+  signature: ByteRange;                       // Signaturbits ohne das Byte für ungenutzte Bits
+  spki: ByteRange;                            // der eigene SubjectPublicKeyInfo
+}
+
 type ParseIssue =
   | { kind: 'extension-unreadable'; oid: string; reason: 'der-invalid' | 'structure-invalid' }
   | { kind: 'attribute-unreadable'; oid: string };
@@ -242,6 +249,15 @@ type ParseIssue =
   `/Präfix` in Name Constraints, Namen in RFC 4514, otherName als `<OID-Name>: <Wert>`).
 - **Fingerprints und Key-IDs** sind Hex in Kleinbuchstaben ohne Trenner; die
   Oberfläche zeigt sie in Großbuchstaben und Bytepaaren.
+- **`normalized`** (S-04-3): je Wert Unicode NFKC, Kleinschreibung, Leerraum
+  zusammengefasst und an den Rändern entfernt; Werte vom Typ `other` bleiben
+  als `#hex`. Innerhalb eines mehrwertigen RDN werden die Paare `OID=Wert`
+  sortiert, die RDNs bleiben in Kodierreihenfolge. Gleiche Bytes heißen
+  `match`, nur gleiche Vergleichsform `match-encoding-differs`
+  (`CHAIN.NAME_ENCODING_DIFFERS`).
+- **`signed`** zeigt nur in die Bytes des Objekts; der Worker prüft damit die
+  Signatur, ohne das DER erneut zu zerlegen. Snapshots tragen die Bereiche,
+  aber keine Key-Bytes.
 
 ### 2.5 Identität und Duplikate
 
@@ -299,9 +315,32 @@ type SignatureStatus = 'valid' | 'invalid' | 'unsupported' | 'error' | 'not-chec
 interface ChainPath {
   nodes: (ObjectId | PlaceholderId)[];       // vom Leaf zur Spitze
   end: 'root' | 'placeholder' | 'cycle' | 'depth-limit';
-  preferred: boolean;                        // Regel für die Wahl: Sprint 4
+  preferred: boolean;                        // genau ein Pfad je Start, Regel unten
 }
 ```
+
+### Kanten und Pfade (Sprint 4)
+
+- **Kandidaten** (S-04-4): ein Zertifikat ist möglicher Aussteller, wenn sein
+  Subject dem Issuer des Kindes nach `normalized` gleicht oder sein SKI dem AKI
+  des Kindes. Jede Kante trägt alle drei Prüfungen; die Signatur prüft der
+  Worker mit WebCrypto (S-04-2), das Ergebnis liegt im Zwischenspeicher je
+  Kante (`<Objekt-ID>|<SPKI-SHA-256>`) und überlebt Änderungen am Inventar.
+- **Angenommen** ist eine Kante mit Signatur `valid` oder `unsupported`; nur
+  angenommene Kanten bilden Pfade und führen zu Befunden über die Kette.
+  `invalid` gibt `SIG.INVALID` nur, wenn das Kind keinen angenommenen
+  Aussteller hat; Roots und selbstsignierte Leafs prüfen nur sich selbst.
+- **Platzhalter** bekommt jedes Zertifikat ohne angenommenen Aussteller, das
+  weder Root noch selbstsigniertes Leaf ist. Die ID ist `missing:` + AKI oder
+  SHA-256 des normalisierten Issuer-Namens.
+- **Pfade** (S-04-11) beginnen bei jedem Leaf, jedem selbstsignierten Leaf und
+  jedem Zertifikat, das nichts ausgestellt hat. Die Tiefensuche folgt den
+  angenommenen Kanten bis zu einer Root, einem Platzhalter, einem Zyklus oder
+  der Tiefe 10 (`MAX_PATH_DEPTH`).
+- **Bevorzugter Pfad** je Start, nach dieser Rangfolge: endet an einer Root im
+  Inventar; alle Signaturen `valid`; kürzer; späteres Ablaufdatum des obersten
+  Zertifikats; kleinere IDs (stabil). Die Oberfläche markiert Zertifikate, die
+  auf keinem Pfad eines Leafs liegen, mit „in keinem Pfad“.
 
 ### Rollen
 
@@ -316,13 +355,23 @@ nicht im Objekt.
 | Selbstsigniertes Leaf | Issuer = Subject, aber keine CA (typisch für Testserver) |
 | CSR, Private Key | nach Objekttyp |
 
-Sonderfälle wie Key-Rollover-Zertifikate (Issuer = Subject, aber anderer Key)
-klärt die Planung von Sprint 4.
+Sonderfälle (S-04-5):
+
+- **Issuer = Subject** heißt gleiche Vergleichsform; ein leerer Name zählt nur
+  bei gleichen Bytes.
+- **CA** ist, wer Basic Constraints mit `cA` hat; bei Issuer = Subject zählt
+  auch ein v1-Zertifikat ohne Erweiterungen (alte Roots).
+- **Key-Rollover:** Issuer = Subject, CA, die eigene Signatur passt nicht, aber
+  eine andere CA mit gleichem Namen hat signiert → Intermediate (Link-Zertifikat).
+  Ohne einen solchen Aussteller bleibt es Root, mit `SIG.SELF_INVALID`.
 
 ### Laufzeit-Ampel
 
-Relativ zum Prüfzeitpunkt: rot bei abgelaufen oder noch nicht gültig, gelb bei
-weniger als 30 Tagen Restlaufzeit, sonst grün. Die Schwelle ist ein Parameter.
+Relativ zum Prüfzeitpunkt: rot bei abgelaufen oder noch nicht gültig, gelb
+unterhalb der Schwelle, sonst grün. Die Schwelle ist das Minimum aus 30 Tagen
+und einem Drittel der Gesamtlaufzeit (S-04-8, U13), damit kurzlebige
+Zertifikate (ACME, 90 Tage) nicht dauernd gelb sind. `VALIDITY.EXPIRES_SOON`
+trägt sie als Parameter `threshold` in Tagen.
 
 ## 4. Abgleich
 

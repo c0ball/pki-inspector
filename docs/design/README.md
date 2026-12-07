@@ -228,7 +228,7 @@ Chain (S4, S5). Abweichungen:
 | --- | --- | --- |
 | Kopf des Bestands | Textlink „Add input“ | Symbol-Schaltflächen „Add files“ und „Clear all“ wie in S2 |
 | Eingabezeilen | Name und Zahl der Teile | dazu Key-Symbol und Entfernen; aufklappbar zur Eingabekarte. Eine einzelne neue Eingabe öffnet sich einmal (Mockup 02), mehrere bleiben zu, damit die Objektliste sichtbar bleibt |
-| Objektliste | Rolle und Laufzeit | vorläufige Typangabe (Zertifikat, CA-Zertifikat, selbstsignierte CA) bis S4 Rollen kennt; Keys mit Format und Import |
+| Objektliste | Rolle und Laufzeit | vorläufige Typangabe (Zertifikat, CA-Zertifikat, selbstsignierte CA), seit S4 die Rolle; Keys mit Format und Import |
 | Einfügefeld | – | unten im Bestand, unter dem Prüfzeitpunkt |
 | Prüfzeitpunkt | nur die Schaltfläche | Dialog mit Kalender und Uhrzeitfeld (UTC) im Dialog selbst, ohne Popover; „Jetzt“ und „Abbrechen“ |
 | Details: Kennungen | 16 Bytes je Zeile | 11 Bytes je Zeile für SHA-256, weil die Detailspalte der Arbeitsfläche schmaler ist als in den Mockups |
@@ -238,6 +238,23 @@ Chain (S4, S5). Abweichungen:
 
 Screenshot-Tests: `app-details-certificate|csr|key-*.png` und
 `app-check-time-*.png`, alle zum festen Prüfzeitpunkt 15.06.2027, 10:00 UTC.
+
+### Stand nach Sprint 4
+
+Mockup 06 ist umgesetzt bis auf den Chain-Graph (S5); Rollen und
+Signatur-Abzeichen aus Mockup 03 und 04 sind nachgezogen. Abweichungen:
+
+| Teil | Mockup | Stand S4 |
+| --- | --- | --- |
+| Kopf der Befundliste | Filter, rechts der Prüfzeitpunkt | Zahl und Prüfzeitpunkt links wie seit S3, Filter rechts; jede Schaltfläche trägt die Zahl ihres Schweregrads |
+| Bezug eines Befunds an einer Kante | `vault-issue.json → api.example.com` | immer „Kind → Aussteller“ mit den Namen beider Zertifikate, beim Platzhalter dessen erwartetes Subject; Aufklappen wählt das Kind |
+| Objektliste | Rolle und Algorithmus | Rolle und Laufzeit wie seit S3; „in no path“ hinter der Rolle bei CAs, die auf keinem Pfad eines Leafs liegen (statt eines eigenen Hinweises im Graph) |
+| Details: Abzeichen | Laufzeit und Signatur | dazu „In no path“; „Signature not checkable, issuer missing“, wenn kein Aussteller angenommen ist |
+| Details: Abschnitt „Issuers“ | – | neu nach dem Issuer: jeder mögliche Aussteller als Link mit den drei Prüfungen Name, Key ID und Signatur als Statusmarken; ein fehlender Aussteller mit gestricheltem Kreis, erwartetem Subject und AIA-URL; bei Issuer = Subject die Selbstsignatur. So erklärt die Detailansicht einen fehlenden Pfad auch ohne Graph |
+| CSR-Details | – | Signatur-Abzeichen im Kopf |
+
+Screenshot-Tests: `app-analysis-findings-*.png` (Vault-Rotation, Filter
+„Errors“) und `app-analysis-issuers-*.png` (AKI ≠ SKI im Abschnitt „Issuers“).
 
 ## Galerie und Screenshot-Tests
 

@@ -13,15 +13,15 @@ corpus/
 ├── smoke/             minimal cases that exercise the runner itself
 ├── formats/           encodings, repairs, containers and names (generated)
 ├── vault/             unmodified outputs of a Vault 2.2.2 dev server (generated)
-├── algorithms/        every MVP algorithm and key format, foreign algorithms (generated)
-├── broken/            unreadable extensions and structures, validity (generated)
+├── algorithms/        every MVP algorithm and key format, foreign algorithms, cross-signing, RSA sizes (generated)
+├── broken/            unreadable inputs, validity, broken signatures, names and chains (generated)
 ├── idm/               ipa cert-show and certmonger formats from an own test CA (generated)
 ├── letsencrypt/       certbot layout issued by Pebble (generated)
+├── perf/              50 certificates for the performance test (generated)
 └── local/             your own real-world samples (git-ignored, never committed)
 ```
 
-`perf/` and more `broken/` cases arrive with the analysis in sprint 4; see
-`docs/architektur/testkorpus.md` (German).
+See `docs/architektur/testkorpus.md` (German) for the full description.
 
 ## A case
 
@@ -53,6 +53,17 @@ A case is a folder with its input files and a `case.json`:
   `response.json:data.certificate#1` (second block inside a JSON string),
   `chain.p7b/p7[0]` (first certificate inside a PKCS#7), `leaf.der` (whole
   file).
+- `aliases` names every certificate (`leaf` → `sha256:…`). `paths` is the
+  complete set of chain paths per start, in any order; `missing` stands for the
+  placeholder of an issuer that is not in the inventory. `preferred` (optional)
+  lists the preferred path per start. A finding on a link uses the reference
+  `child->issuer`.
+- `edges` records what `openssl verify -partial_chain -no_check_time` says for
+  every checked link with exactly that issuer. `ok` requires a valid or
+  unverifiable signature, `certificate signature failure` an invalid one; any
+  other message (OpenSSL refuses links with a wrong name or key identifier
+  before it checks the signature) requires the case to expect
+  `CHAIN.KEY_ID_MISMATCH` or `CHAIN.NAME_MISMATCH` on that link.
 - Expectations use codes and counts, never translated texts.
 - Every case names its validation time, so results do not change over time.
 
@@ -68,11 +79,21 @@ pnpm --filter @pki-inspector/corpus-gen vault        # corpus/vault, needs Docke
 pnpm --filter @pki-inspector/corpus-gen parsing      # algorithms, broken, formats/names-*
 pnpm --filter @pki-inspector/corpus-gen idm          # corpus/idm
 pnpm --filter @pki-inspector/corpus-gen letsencrypt  # corpus/letsencrypt, needs Docker
-pnpm --filter @pki-inspector/corpus-gen crosscheck   # expect.certificates from OpenSSL, all or named cases
+pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, perf; all or named cases
+pnpm --filter @pki-inspector/corpus-gen crosscheck   # OpenSSL facts, aliases, paths, edges; all or named cases
 ```
 
 Run `crosscheck` after every generator. It needs OpenSSL 3 or later on `PATH`
-and records the version in each `case.json`.
+and records the version in each `case.json`. Besides `expect.certificates` it
+writes `aliases`, `paths` and `edges`: the intended structure of every
+generator's certificates is one table by subject in
+`tools/corpus-gen/src/structure.ts`, which never reads the issuer field, so the
+engine's name and key matching is checked against intent. The cases of
+`analysis`, which break the structure on purpose, bring their own aliases,
+paths and named links instead.
+
+`analysis` makes a fresh key for every certificate on each run, so all of its
+cases change; pass case paths (`algorithms/rsa-sizes`) to rewrite only those.
 
 `parsing` builds certificates byte by byte (`src/x509build.ts`) and signs them
 with `node:crypto`, so names can use every string type and algorithms outside

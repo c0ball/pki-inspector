@@ -140,26 +140,37 @@ unter dem Timeout.
 
 ### 2.3 Analyse-Engine
 
-Feste Stufen, jede arbeitet auf dem Ergebnis der vorigen:
+Feste Stufen, jede arbeitet auf dem Ergebnis der vorigen (Stand Sprint 4,
+Code in `packages/core/src/analysis/`, Einzelheiten im
+[Datenmodell](datenmodell.md#kanten-und-pfade-sprint-4)):
 
-1. **Index:** Subject (normalisiert), SKI, Fingerprint des Public Keys.
+1. **Index:** Subject in Vergleichsform (`normalized`, RFC 5280, 7.1), SKI,
+   SHA-256 des SPKI.
 2. **Kantenkandidaten:** Ein Zertifikat ist möglicher Aussteller, wenn der Name
    passt **oder** AKI = SKI gilt. So entstehen auch Kanten, deren Prüfung
    scheitert, und der Graph kann erklären: „Namen passen, Signatur nicht.“
-3. **Signaturen:** je Kante, Selbstsignatur je Root, CSR-Signatur. Unbekannte
-   Algorithmen ergeben „nicht prüfbar“, nicht „ungültig“.
-4. **Pfade:** Tiefensuche vom Leaf aufwärts mit Zyklusschutz und Tiefenlimit,
-   alle Pfade (Cross-Zertifikate). Fehlende Aussteller werden Platzhalter mit
-   erwartetem Subject, AKI und AIA-URL.
-5. **Rollen und Laufzeit:** Root, Intermediate, Leaf; Ampel relativ zum
-   Prüfzeitpunkt.
-6. **Abgleich:** CSR ↔ Zertifikat und Key ↔ Zertifikat/CSR über den Fingerprint
-   des Public Keys.
-7. **Regeln:** kleine, reine Funktionen auf dem bisherigen Ergebnis; jede liefert
-   Befunde mit Code aus dem Katalog.
+3. **Signaturen:** je Kante, Selbstsignatur bei Issuer = Subject,
+   CSR-Signatur; per WebCrypto im Worker, mit Zwischenspeicher je Kante.
+   Unbekannte Algorithmen und Keys, die der Browser nicht importiert, ergeben
+   „nicht prüfbar“, nie „ungültig“. Nur Kanten mit gültiger oder nicht
+   prüfbarer Signatur gelten als angenommen und tragen Pfade.
+4. **Rollen:** Root, Intermediate, Leaf, selbstsigniertes Leaf; ein
+   Key-Rollover-Link wird Intermediate.
+5. **Pfade:** Tiefensuche vom Leaf aufwärts über angenommene Kanten, mit
+   Zyklusschutz und Tiefe 10, alle Pfade (Cross-Zertifikate), genau einer
+   bevorzugt. Fehlende Aussteller werden Platzhalter mit erwartetem Subject,
+   AKI und AIA-URL.
+6. **Laufzeit:** Ampel relativ zum Prüfzeitpunkt; gelb unter min(30 Tage,
+   ⅓ der Laufzeit).
+7. **Abgleich:** CSR ↔ Zertifikat und Key ↔ Zertifikat/CSR über den Fingerprint
+   des Public Keys (Kante `same-key`; der Abgleich selbst folgt in Sprint 6).
+8. **Regeln:** kleine, reine Funktionen auf dem bisherigen Ergebnis
+   (`analysis/rules.ts`); jede liefert Befunde mit Code aus dem Katalog,
+   Befunde über die Kette nur aus angenommenen Kanten. Die Vault-Gegenprobe
+   prüft, ob `issuing_ca` das Zertifikat wirklich signiert hat.
 
 Der Prüfzeitpunkt ist ein Parameter (Standard: jetzt). Das macht Tests
-deterministisch und erlaubt später „prüfen zum Zeitpunkt X“.
+deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
 
 ### 2.4 Oberfläche
 
@@ -273,7 +284,7 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 | Schriften und Icons | Instrument Sans und Fragment Mono (Fontsource 5.3, OFL-1.1), selbst gehostet; Phosphor Icons 2.1 (MIT) plus eigene Rollen-Symbole | E18, S-01b-7, S-01b-8; ersetzt die Systemschriften aus S-01-10 |
 | Zustand | Zustand 5 | S-01-9 |
 | Parsing | eigener DER-Leser und eigene Parser im Kern; `@noble/curves` 2.x (MIT) zum Ableiten fehlender Public Keys | E3, S-03-2, S-03-3; `@peculiar/x509` nur als Dev-Abhängigkeit des Korpus-Generators. Für PKCS#12 und CRL in v2 wird neu entschieden |
-| Krypto | WebCrypto | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 |
+| Krypto | WebCrypto, im Kern als `CryptoBackend` übergeben | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521 (DER → r‖s), Ed25519; RSA 2048–4096 Bit zugesichert, andere Größen je Browser (WebKit auf macOS lehnt 8192 ab → nicht prüfbar); SHA-1 wird geprüft, ohne eigenen Befund (S-04-2, R4) |
 | Graph-Layout | elkjs 0.12.x (EPL-2.0) | siehe E8 |
 | Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container; Screenshot-Tests in Chromium im Playwright-Container), axe-core | S-01-8, S-01-23, S-01-29, S-01b-9 |
 | Lint und Format | ESLint 10 mit typescript-eslint und `eslint-plugin-boundaries`, Prettier 3 | core darf nichts aus web und kein DOM importieren; SPDX-Kopf in jeder Quelldatei |
@@ -294,7 +305,8 @@ Die exakten Versionen stehen in [sprint-01-fundament.md](../sprints/sprint-01-fu
 - **E2E:** Datei ablegen → Graph und Befunde erscheinen; keine CSP-Verstöße;
   nach dem Laden keine Netzwerkanfragen; im Container die Sicherheits-Header.
 - **Messungen in der CI:** Die Analysezeit für 50 Zertifikate muss unter 1 s
-  bleiben. Die Größe der beim Start geladenen Dateien wird bei jedem Build
+  bleiben (Node-Test mit `perf/fifty-certificates`, auf CI-Runnern 3 s; im
+  E2E-Test bis zur Anzeige unter 3 s, S-04-15). Die Größe der beim Start geladenen Dateien wird bei jedem Build
   berichtet, damit Sprünge auffallen; ein hartes Limit gibt es nicht (W9).
 
 Die CI läuft auf GitHub Actions (E17).
