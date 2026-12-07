@@ -381,16 +381,20 @@ interface Comparison {
   kind: 'csr-certificate' | 'key-object';
   left: ObjectId;                            // CSR bzw. Private Key
   right: ObjectId;                           // Zertifikat bzw. Zertifikat oder CSR
-  sameKey: boolean | 'unknown';
-  method?: 'structural' | 'probe';           // beim Key-Abgleich
+  sameKey: boolean | 'unknown';              // unknown: Key ohne Public Key
+  origin: 'same-key' | 'single-pair' | 'manual';   // Herkunft der Zuordnung (S-06-2)
   subject?: 'same' | 'changed';
   subjectAltNames?: { kept: GeneralName[]; missing: GeneralName[]; added: GeneralName[] };
   extensions?: { oid: string; status: 'kept' | 'changed' | 'missing' | 'added' }[];
 }
 ```
 
-Abgleiche entstehen automatisch, wenn die Public Keys gleich sind. Ob man auch
-Objekte mit verschiedenen Keys gegenüberstellen kann, ist offen (U5).
+Abgleiche entstehen automatisch, wenn die Public Keys gleich sind (`same-key`);
+bei verschiedenen Keys, wenn genau ein CSR und genau ein Leaf ohne Partner im
+Bestand liegen (`single-pair`); oder von Hand (`manual`, U5, S-06-2). Der
+Key-Abgleich ist rein strukturell über den SHA-256 des SPKI (S-06-3).
+Verglichen werden die beantragten Erweiterungen; „ergänzt“ zählt nur bei Key
+Usage, Extended Key Usage und Basic Constraints (S-06-4).
 
 ## 5. Befunde
 

@@ -23,7 +23,7 @@ sinnvollen Zeitpunkt.
 | U2 | Vertrauensanker: Was ist eine Root? | vor v1 | offen |
 | U3 | TLS beim internen Hosting, `file://` | Sprint 1 | entschieden |
 | U4 | Bestand: anhäufen oder ersetzen? | Sprint 2 | entschieden |
-| U5 | CSR und Zertifikat mit verschiedenen Keys gegenüberstellen? | Sprint-Planung Abgleich | offen |
+| U5 | CSR und Zertifikat mit verschiedenen Keys gegenüberstellen? | Sprint-Planung Abgleich | entschieden |
 | U6 | Abnahme „jede Vault-Ausgabe“: welche, und wie testen? | Sprint-Schnitt | entschieden |
 | U7 | Sprache, Dark Mode, Tastatur schon im MVP? | Sprint-Schnitt | entschieden |
 | U8 | Verschlüsselte Private Keys | Sprint-Planung Parser | entschieden |
@@ -222,6 +222,12 @@ gegenüberstellen können, um genau das als Fehler zu sehen?
 **Vorschlag:** Automatisch bei gleichem Key. Zusätzlich manuell, wenn genau ein
 CSR und ein Leaf im Bestand sind oder der Nutzer beide auswählt. Dann gilt
 `MATCH.CSR_KEY_DIFFERS`.
+
+**Entscheidung (07.12.2026, S-06-2):** wie vorgeschlagen. Automatisch bei
+gleichem Public Key; automatisch auch bei verschiedenen Keys, wenn genau ein CSR
+und genau ein Leaf ohne Partner im Bestand liegen; von Hand über „Compare with
+…“ im Tab „Comparison“ eines CSR ohne Partner. Die Zuordnung von Hand geht als
+Nachricht an den Worker und gilt, bis eines der beiden Objekte entfernt wird.
 
 ### U6 · Abnahme „jede Vault-Ausgabe“: welche, und wie testen?
 
