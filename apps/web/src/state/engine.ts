@@ -2,6 +2,7 @@
 import {
   emptySnapshot,
   type InputId,
+  type ObjectId,
   type Snapshot,
 } from "@pki-inspector/core";
 import { create } from "zustand";
@@ -34,6 +35,11 @@ interface EngineState {
   /** A fixed check time (ISO 8601) or `null` for "now" (S-03-6). */
   readonly fixedTime: string | null;
   readonly setValidationTime: (time: string | null) => Promise<void>;
+  /** Compares a CSR with a certificate by hand (S-06-2 c). */
+  readonly setPairing: (
+    csr: ObjectId,
+    certificate: ObjectId | null,
+  ) => Promise<void>;
   readonly dismissError: () => void;
 }
 
@@ -104,6 +110,8 @@ export const useEngine = create<EngineState>()((set) => {
       await run((worker) => worker.setValidationTime(time));
       set({ fixedTime: time });
     },
+    setPairing: (csr, certificate) =>
+      run((worker) => worker.setPairing(csr, certificate)),
     dismissError: () => {
       set({ error: null });
     },

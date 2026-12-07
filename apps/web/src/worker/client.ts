@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { InputId, Snapshot } from "@pki-inspector/core";
+import type { InputId, ObjectId, Snapshot } from "@pki-inspector/core";
 import type {
   Command,
   CommandWithoutId,
@@ -35,6 +35,8 @@ export interface WorkerClient {
   removeInput(inputId: InputId): Promise<Snapshot>;
   clear(): Promise<Snapshot>;
   setValidationTime(time: string | null): Promise<Snapshot>;
+  /** Compares a CSR with a certificate by hand; `null` removes it (S-06-2). */
+  setPairing(csr: ObjectId, certificate: ObjectId | null): Promise<Snapshot>;
   /** Test builds only. */
   debugHang(): Promise<Snapshot>;
   dispose(): void;
@@ -131,6 +133,8 @@ export function createWorkerClient(
     removeInput: (inputId) => enqueue({ type: "removeInput", inputId }),
     clear: () => enqueue({ type: "clear" }),
     setValidationTime: (time) => enqueue({ type: "setValidationTime", time }),
+    setPairing: (csr, certificate) =>
+      enqueue({ type: "setPairing", csr, certificate }),
     debugHang: () => enqueue({ type: "debugHang" }),
     dispose: () => {
       worker.terminate();

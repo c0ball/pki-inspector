@@ -20,6 +20,8 @@ export type NodeRef =
 /** An object beside a node that is not part of the path (S-05-11). */
 export type Aside =
   | { readonly kind: "same-key"; readonly id: ObjectId }
+  /** A CSR compared with this certificate although the keys differ (S-06-9). */
+  | { readonly kind: "compared"; readonly id: ObjectId }
   | {
       readonly kind: "rejected";
       readonly id: ObjectId;
@@ -111,7 +113,12 @@ function anchorOf(
     )
     .map((edge) => edge.to)
     .sort();
-  return certificates[0] ?? null;
+  // A CSR compared by hand or by rule (S-06-2): its partner's chain.
+  const compared = snapshot.comparisons.find(
+    (comparison) =>
+      comparison.kind === "csr-certificate" && comparison.left === selected,
+  );
+  return certificates[0] ?? compared?.right ?? null;
 }
 
 /**
@@ -286,6 +293,15 @@ function asidesOf(
       for (const edge of snapshot.graph.edges) {
         if (edge.kind === "same-key" && edge.to === node.id) {
           add(node.id, { kind: "same-key", id: edge.from });
+        }
+      }
+      for (const comparison of snapshot.comparisons) {
+        if (
+          comparison.kind === "csr-certificate" &&
+          comparison.right === node.id &&
+          comparison.sameKey === false
+        ) {
+          add(node.id, { kind: "compared", id: comparison.left });
         }
       }
     }

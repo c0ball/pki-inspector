@@ -336,6 +336,13 @@ function AsideBox({
   if (aside.kind === "same-key") {
     return <SpineAside label={t("chain.sameKey")}>{object}</SpineAside>;
   }
+  if (aside.kind === "compared") {
+    return (
+      <SpineAside tone="error" label={t("chain.compared")}>
+        {object}
+      </SpineAside>
+    );
+  }
   return (
     <SpineAside tone="error">
       {object}

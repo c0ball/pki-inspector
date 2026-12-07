@@ -141,3 +141,119 @@
   flex: none;
   margin-top: 0.125rem;
 }
+
+/* "Get a server's chain with OpenSSL" (S-06-17). */
+.serverChain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.serverChainToggle {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+  font-weight: var(--weight-medium);
+  cursor: default;
+}
+
+.serverChainToggle:hover {
+  text-decoration: underline;
+}
+
+.serverChainToggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.serverChainBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.serverChainFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.serverChainField,
+.serverChainPort {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption-size);
+  letter-spacing: var(--text-caption-tracking);
+  font-weight: var(--weight-medium);
+}
+
+.serverChainInput {
+  min-width: 0;
+  padding: var(--space-1-5) var(--space-2);
+  border: var(--separator-width) solid var(--color-border-control);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-size);
+  line-height: var(--text-mono-leading);
+}
+
+.serverChainInput::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.serverChainInput:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.serverChainInput[aria-invalid="true"] {
+  border-color: var(--status-error);
+}
+
+.serverChainError {
+  margin: 0;
+  color: var(--status-error);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-leading);
+}
+
+.serverChainCommand {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2-5);
+  border-radius: var(--radius-m);
+  background: var(--color-surface-sunken);
+}
+
+.serverChainCommand code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-size);
+  line-height: var(--text-mono-leading);
+  overflow-wrap: break-word;
+  user-select: all;
+}
+
+.serverChainWord {
+  white-space: nowrap;
+}

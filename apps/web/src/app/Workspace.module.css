@@ -33,6 +33,11 @@
   background: var(--color-surface);
 }
 
+/* The comparison table needs room (mockup 07, S-06-5). */
+.workspace[data-layout="comparison"] {
+  --details-width: 40rem;
+}
+
 .banner:not(:empty) + .workspace {
   margin-top: var(--space-3);
   border-top: var(--separator-width) solid var(--color-separator);

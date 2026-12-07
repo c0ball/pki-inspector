@@ -9,6 +9,8 @@ interface WorkspaceProps {
   readonly banner?: ReactNode;
   /** Layout variants for mockups of later sprints (gallery only). */
   readonly className?: string;
+  /** `comparison`: wider details for the comparison table (S-06-5). */
+  readonly layout?: "regular" | "comparison";
 }
 
 /**
@@ -16,11 +18,19 @@ interface WorkspaceProps {
  * the full height, chain in the middle, details on the right, findings under
  * chain and details. Panes sit edge to edge, divided by hairlines.
  */
-export function Workspace({ children, banner, className }: WorkspaceProps) {
+export function Workspace({
+  children,
+  banner,
+  className,
+  layout = "regular",
+}: WorkspaceProps) {
   return (
     <div className={styles.wrapper}>
       {banner !== undefined && <div className={styles.banner}>{banner}</div>}
-      <div className={[styles.workspace, className].filter(Boolean).join(" ")}>
+      <div
+        className={[styles.workspace, className].filter(Boolean).join(" ")}
+        data-layout={layout}
+      >
         {children}
       </div>
     </div>
