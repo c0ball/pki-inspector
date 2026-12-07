@@ -20,6 +20,7 @@ import type {
   ExtensionInfo,
   GeneralName,
   ParseIssue,
+  SignedParts,
 } from "../model/objects.ts";
 import {
   type Digest,
@@ -140,6 +141,29 @@ function root(der: Uint8Array): DerNode {
   return node;
 }
 
+function signedParts(
+  tbs: DerNode | undefined,
+  signature: DerNode | undefined,
+  spki: DerNode | undefined,
+): SignedParts {
+  const node = (value: DerNode | undefined, what: string): DerNode => {
+    expect(value !== undefined, what);
+    return value;
+  };
+  const sig = node(signature, "signature");
+  return {
+    tbs: {
+      start: node(tbs, "signed data").start,
+      end: node(tbs, "signed data").end,
+    },
+    signature: { start: sig.contentStart + 1, end: sig.contentEnd },
+    spki: {
+      start: node(spki, "public key").start,
+      end: node(spki, "public key").end,
+    },
+  };
+}
+
 function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
   return a.length === b.length && a.every((byte, index) => byte === b[index]);
 }
@@ -202,6 +226,7 @@ async function readCertificate(
         );
   return {
     kind: "certificate",
+    signed: signedParts(tbs, signature, spkiNode),
     der: der.slice(),
     parseIssues: issuesOf(extensions),
     version,
@@ -288,6 +313,7 @@ async function readCsr(
   const summary = summaryOf(requestedExtensions);
   return {
     kind: "csr",
+    signed: signedParts(info, signature, spkiNode),
     der: der.slice(),
     parseIssues: [...issuesOf(requestedExtensions), ...parseIssues],
     version,

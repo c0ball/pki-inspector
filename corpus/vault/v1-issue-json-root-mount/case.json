@@ -44,6 +44,12 @@
         "ref": "response.json"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "root"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "2bc9df3c3b716ae1bc34f55a752df4d006c5eefb3065ec04a32a318081dbace1",
@@ -67,7 +73,18 @@
         "notBefore": "2026-12-07T16:12:57Z",
         "notAfter": "2046-12-02T16:13:27Z"
       }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "root",
+        "openssl": "ok"
+      }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "root": "sha256:ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3",
+    "leaf": "sha256:2bc9df3c3b716ae1bc34f55a752df4d006c5eefb3065ec04a32a318081dbace1"
+  }
 }

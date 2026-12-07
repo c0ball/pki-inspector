@@ -47,7 +47,18 @@
       {
         "code": "INPUT.PRIVATE_KEY",
         "ref": "privkey.pem"
+      },
+      {
+        "code": "CHAIN.ROOT_MISSING",
+        "ref": "intermediate->missing"
       }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "missing"
+      ]
     ],
     "certificates": [
       {
@@ -72,7 +83,18 @@
         "notBefore": "2026-12-07T17:16:39Z",
         "notAfter": "2027-03-07T17:16:38Z"
       }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "leaf": "sha256:f3c1723913b0e13fc458ccbc75b1e91353a05b9935f1ec07e20ce71231d9ce2f",
+    "intermediate": "sha256:bc715d99ed2b0cf55aa9d59cf2ddbe8f78418a9e764320adf1c1023a167b31e0"
+  }
 }

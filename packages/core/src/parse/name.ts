@@ -86,6 +86,35 @@ export function parseRdn(
   });
 }
 
+/** Value in the comparison form of S-04-3. */
+export function normalizeValue(value: RelativeDistinguishedNameValue): string {
+  if (value.stringType === "other") {
+    return value.value;
+  }
+  return value.value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+/** Comparison form of a name (S-04-3, RFC 5280, 7.1). */
+export function normalizeName(
+  rdns: readonly (readonly RelativeDistinguishedNameValue[])[],
+): string {
+  return rdns
+    .map((rdn) =>
+      rdn
+        .map(
+          (value) =>
+            `${value.type}=${encodeURIComponent(normalizeValue(value))}`,
+        )
+        .sort()
+        .join("+"),
+    )
+    .join(",");
+}
+
 export function parseName(
   bytes: Uint8Array,
   node: DerNode | undefined,
@@ -97,6 +126,7 @@ export function parseName(
   return {
     der: encoding(bytes, need(node, what)).slice(),
     display: displayName(rdns),
+    normalized: normalizeName(rdns),
     rdns,
   };
 }

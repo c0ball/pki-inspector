@@ -13,6 +13,21 @@ export type KeyImportAlgorithm =
   | { readonly name: "ECDSA"; readonly namedCurve: "P-256" | "P-384" | "P-521" }
   | { readonly name: "Ed25519" };
 
+export type HashName = "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512";
+
+/** WebCrypto algorithms a public key is imported with to verify (S-04-2). */
+export type VerifyKeyAlgorithm =
+  | { readonly name: "RSASSA-PKCS1-v1_5" | "RSA-PSS"; readonly hash: HashName }
+  | { readonly name: "ECDSA"; readonly namedCurve: "P-256" | "P-384" | "P-521" }
+  | { readonly name: "Ed25519" };
+
+/** Parameters of one verification. */
+export type VerifyParams =
+  | { readonly name: "RSASSA-PKCS1-v1_5" }
+  | { readonly name: "RSA-PSS"; readonly saltLength: number }
+  | { readonly name: "ECDSA"; readonly hash: HashName }
+  | { readonly name: "Ed25519" };
+
 /** An imported key; opaque to the core, never part of a snapshot. */
 export type KeyHandle = object;
 
@@ -23,11 +38,17 @@ export interface CryptoBackend {
       data: Uint8Array<ArrayBuffer>,
     ): Promise<ArrayBuffer>;
     importKey(
-      format: "pkcs8",
+      format: "pkcs8" | "spki",
       keyData: Uint8Array<ArrayBuffer>,
-      algorithm: KeyImportAlgorithm,
+      algorithm: KeyImportAlgorithm | VerifyKeyAlgorithm,
       extractable: false,
-      keyUsages: ["sign"],
+      keyUsages: ["sign"] | ["verify"],
     ): Promise<KeyHandle>;
+    verify(
+      algorithm: VerifyParams,
+      key: KeyHandle,
+      signature: Uint8Array<ArrayBuffer>,
+      data: Uint8Array<ArrayBuffer>,
+    ): Promise<boolean>;
   };
 }

@@ -214,6 +214,36 @@
               }
             }
           }
+        },
+        "preferred": {
+          "type": "array",
+          "description": "Preferred paths, one per start, as aliases.",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "description": "Every expected link with what openssl verify -partial_chain says (S-04-9).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["child", "issuer", "openssl"],
+            "properties": {
+              "child": {
+                "type": "string"
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "openssl": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },

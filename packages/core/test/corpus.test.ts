@@ -64,7 +64,10 @@ function describeFinding(
     case "object":
       return { code: finding.code, ref: aliasById.get(ref.id) ?? ref.id };
     case "edge":
-      return { code: finding.code, ref: `${ref.from}->${ref.to}` };
+      return {
+        code: finding.code,
+        ref: `${alias(aliasById, ref.from)}->${alias(aliasById, ref.to)}`,
+      };
     case "placeholder":
     case "comparison":
       return { code: finding.code, ref: ref.id };
@@ -130,6 +133,11 @@ function asOpenssl(certificate: CertificateObject): OpensslCertificate {
     notBefore: withoutFraction(certificate.validity.notBefore),
     notAfter: withoutFraction(certificate.validity.notAfter),
   };
+}
+
+/** Alias of an object id; every placeholder is "missing". */
+function alias(aliasById: ReadonlyMap<string, string>, id: string): string {
+  return id.startsWith("missing:") ? "missing" : (aliasById.get(id) ?? id);
 }
 
 const byCodeAndRef = (
@@ -241,11 +249,43 @@ describe("corpus", () => {
         }
       }
 
+      if (parsedCertificates.length > 0) {
+        // Every case with certificates names its paths (S-04-9).
+        expect(expected.paths, "expect.paths").toBeDefined();
+      }
       if (expected.paths !== undefined) {
+        const joined = (path: readonly string[]) => path.join(" → ");
         const actualPaths = snapshot.graph.paths.map((path) =>
-          path.nodes.map((node) => aliasById.get(node) ?? node),
+          joined(path.nodes.map((node) => alias(aliasById, node))),
         );
-        expect(actualPaths).toEqual(expected.paths);
+        expect(actualPaths.sort()).toEqual(expected.paths.map(joined).sort());
+      }
+      if (expected.preferred !== undefined) {
+        const preferred = snapshot.graph.paths
+          .filter((path) => path.preferred)
+          .map((path) =>
+            path.nodes.map((node) => alias(aliasById, node)).join(" → "),
+          );
+        expect(preferred.sort()).toEqual(
+          expected.preferred.map((path) => path.join(" → ")).sort(),
+        );
+      }
+      for (const edge of expected.edges ?? []) {
+        // Signature of every expected link against openssl verify (S-04-9).
+        const status = snapshot.graph.edges.find(
+          (entry) =>
+            entry.kind === "issued-by" &&
+            alias(aliasById, entry.from) === edge.child &&
+            alias(aliasById, entry.to) === edge.issuer,
+        );
+        const signature =
+          status?.kind === "issued-by" ? status.checks.signature : "missing";
+        expect(
+          edge.openssl === "ok"
+            ? ["valid", "unsupported"].includes(signature)
+            : signature === "invalid",
+          `${edge.child} → ${edge.issuer}: OpenSSL ${edge.openssl}, engine ${signature}`,
+        ).toBe(true);
       }
 
       const actualFindings = snapshot.findings

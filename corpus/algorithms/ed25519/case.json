@@ -47,10 +47,17 @@
         "ref": "key-pkcs8.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "5019ebb95bf76aab27dfbd283f05e77e91e010606fdf5f35c5a4c24d5c673128",
-        "sha1": "073d3a7138dd00a82d3c2e066dae68b1c3933e86",
+        "sha256": "75746bb792d83ceb4b1e525625ba28a3e0eaf1775bd00078def8a804116f4166",
+        "sha1": "c4dd4d4a16f832eeab4715941a6bd6316a21d0fd",
         "serial": "03",
         "subject": "CN=ed25519.algorithms.example.test",
         "issuer": "CN=Algorithms ED25519 Intermediate,O=PKI Inspector Tests",
@@ -61,26 +68,43 @@
         "notAfter": "2028-06-01T00:00:00Z"
       },
       {
-        "sha256": "9d7e16f785c0199ab351b5c51bcb36ac42a36b5b3240597dd6ebf78f111e619d",
-        "sha1": "120d53ca550c4388b904a38e5c299825e685d594",
-        "serial": "01",
-        "subject": "CN=Algorithms ED25519 Root,O=PKI Inspector Tests",
-        "issuer": "CN=Algorithms ED25519 Root,O=PKI Inspector Tests",
-        "sans": [],
-        "notBefore": "2026-01-01T00:00:00Z",
-        "notAfter": "2041-01-01T00:00:00Z"
-      },
-      {
-        "sha256": "a7870d35f2a2d6efb9da049c7ca6bef924685dfab04dfff10fd77bdc0f65ab20",
-        "sha1": "312e5ca06ca41032a568128a33159442f16f9d78",
+        "sha256": "c0962effb626c4d8aa2dab471dd3d5b245728388b972b1890394fadfb8b99592",
+        "sha1": "df519b7839c75f6df034c5184b4143bd42716466",
         "serial": "02",
         "subject": "CN=Algorithms ED25519 Intermediate,O=PKI Inspector Tests",
         "issuer": "CN=Algorithms ED25519 Root,O=PKI Inspector Tests",
         "sans": [],
         "notBefore": "2026-01-01T00:00:00Z",
         "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "e863f821bbab2469a12ce6b9bf9957a422276c1ecf8f9ecb84a5fdfe19b3eb3d",
+        "sha1": "b1d0ac1328638d610011d0abd32b71869341fb62",
+        "serial": "01",
+        "subject": "CN=Algorithms ED25519 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms ED25519 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:75746bb792d83ceb4b1e525625ba28a3e0eaf1775bd00078def8a804116f4166",
+    "intermediate": "sha256:c0962effb626c4d8aa2dab471dd3d5b245728388b972b1890394fadfb8b99592",
+    "root": "sha256:e863f821bbab2469a12ce6b9bf9957a422276c1ecf8f9ecb84a5fdfe19b3eb3d"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

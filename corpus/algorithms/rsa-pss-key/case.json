@@ -19,11 +19,22 @@
         "type": "certificate"
       }
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "CHAIN.ISSUER_MISSING",
+        "ref": "leaf->missing"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "missing"
+      ]
+    ],
     "certificates": [
       {
-        "sha256": "fb5d51eb019bf699b34ba0bfb4d46bc28d576cbd3f6772a1aa6c80d3c3641c62",
-        "sha1": "583bd7737cf883b5d52cec31bd3525dc4efe9443",
+        "sha256": "e40346da51fec2152536be573106b13ac6b81ce6f5d0ec927d77dd8c76bb1797",
+        "sha1": "b64df65a38c1299d63366f3b2f88a954f6db1430",
         "serial": "20",
         "subject": "CN=pss-key.algorithms.example.test",
         "issuer": "CN=Algorithms PSS Issuer,O=PKI Inspector Tests",
@@ -34,6 +45,9 @@
         "notAfter": "2028-06-01T00:00:00Z"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:e40346da51fec2152536be573106b13ac6b81ce6f5d0ec927d77dd8c76bb1797"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

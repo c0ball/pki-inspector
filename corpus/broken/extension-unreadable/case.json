@@ -22,13 +22,18 @@
     "findings": [
       {
         "code": "INPUT.EXTENSION_UNREADABLE",
-        "ref": "sha256:f3d27632f14bacbeb8b42dad7551ed8472e22ebd1d13bf12a1682af302d81e98"
+        "ref": "leaf"
       }
+    ],
+    "paths": [
+      [
+        "leaf"
+      ]
     ],
     "certificates": [
       {
-        "sha256": "f3d27632f14bacbeb8b42dad7551ed8472e22ebd1d13bf12a1682af302d81e98",
-        "sha1": "5bbada09310f88c304c93c928ee468a4d97a5f06",
+        "sha256": "1b85f80a62171178b4c3a0171b507d0803af6e92d672150d6b5163568b230241",
+        "sha1": "8581374a404f691ee3e4ad3390a289198d05f7a4",
         "serial": "30",
         "subject": "CN=broken-san.example.test",
         "issuer": "CN=broken-san.example.test",
@@ -39,6 +44,9 @@
         "notAfter": "2036-01-01T00:00:00Z"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:1b85f80a62171178b4c3a0171b507d0803af6e92d672150d6b5163568b230241"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

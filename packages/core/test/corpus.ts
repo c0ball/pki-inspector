@@ -52,6 +52,13 @@ export interface CorpusCase {
     }[];
     readonly certificates?: readonly OpensslCertificate[];
     readonly paths?: readonly (readonly string[])[];
+    readonly preferred?: readonly (readonly string[])[];
+    readonly edges?: readonly {
+      readonly child: string;
+      readonly issuer: string;
+      /** "ok" or the error OpenSSL reports for this link. */
+      readonly openssl: string;
+    }[];
     readonly findings: readonly {
       readonly code: string;
       readonly ref?: string;

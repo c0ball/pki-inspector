@@ -22,13 +22,18 @@
     "findings": [
       {
         "code": "VALIDITY.NOT_YET_VALID",
-        "ref": "sha256:b09aaa1bd35da877559483cf8b348e0516470a13d0cb0bd05e41e0137aee32be"
+        "ref": "leaf"
       }
+    ],
+    "paths": [
+      [
+        "leaf"
+      ]
     ],
     "certificates": [
       {
-        "sha256": "b09aaa1bd35da877559483cf8b348e0516470a13d0cb0bd05e41e0137aee32be",
-        "sha1": "47d7f2634477bce9a83e1febb69829d17600ada6",
+        "sha256": "1eff98bee0ae01e954d7b3dbfaf46916460a3085e49d8bbc3594b27e9a801ceb",
+        "sha1": "116ca40938c695c995f3aca01292056fcfd0a955",
         "serial": "30",
         "subject": "CN=validity-not-yet-valid.example.test",
         "issuer": "CN=validity-not-yet-valid.example.test",
@@ -37,6 +42,9 @@
         "notAfter": "2029-01-01T00:00:00Z"
       }
     ]
+  },
+  "aliases": {
+    "leaf": "sha256:1eff98bee0ae01e954d7b3dbfaf46916460a3085e49d8bbc3594b27e9a801ceb"
   },
   "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

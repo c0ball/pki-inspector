@@ -50,6 +50,13 @@
         "ref": "private_key.pem"
       }
     ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
     "certificates": [
       {
         "sha256": "2853785064ded13d5ff736b191f66899a07fa8bf3428f50cc7151cf73a6e344f",
@@ -83,7 +90,24 @@
         "notBefore": "2026-12-07T16:12:57Z",
         "notAfter": "2046-12-02T16:13:27Z"
       }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
     ]
   },
-  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)",
+  "aliases": {
+    "leaf": "sha256:2853785064ded13d5ff736b191f66899a07fa8bf3428f50cc7151cf73a6e344f",
+    "intermediate": "sha256:fed41ad21112ac0ed3bf964c2f21b7cc8b862d28637ba947b8b6686c7afcbbe2",
+    "root": "sha256:ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3"
+  }
 }
