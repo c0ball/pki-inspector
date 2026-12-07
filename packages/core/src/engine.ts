@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { EXPIRES_SOON_DAYS, validityAt } from "./analysis/validity.ts";
-import type { CryptoBackend } from "./crypto/types.ts";
+import type { CryptoBackend, KeyHandle } from "./crypto/types.ts";
 import {
   defaultDetectionLimits,
   detectInput,
@@ -36,6 +36,7 @@ import {
   parseCertificate,
   parseCsr,
 } from "./parse/certificate.ts";
+import { prepareKey } from "./parse/privateKey.ts";
 import { emptySnapshot, type Snapshot } from "./model/snapshot.ts";
 
 export interface EngineLimits {
@@ -81,6 +82,10 @@ interface Analyzed {
   readonly draft: DraftFragment;
   readonly objectId: ObjectId | null;
   readonly publicKey: PublicKeyInfo | null;
+  /** Keys: public key computed from the private key (S-03-3). */
+  readonly derived?: boolean;
+  /** Keys: the imported CryptoKey, `null` if the import failed, absent if not tried. */
+  readonly vaultKey?: KeyHandle | null;
   /** Parser result for certificates and CSRs. */
   readonly parsed?: ParseResult<CertificateObject> | ParseResult<CsrObject>;
 }
@@ -150,7 +155,28 @@ export function createEngine(options: EngineOptions): Engine {
               : await parseCsr(outcome.der, sha),
         });
       } else if (outcome.kind === "key") {
-        const facts = outcome.facts;
+        const prepared =
+          outcome.der !== null &&
+          outcome.facts !== null &&
+          outcome.format !== "pkcs8-encrypted" &&
+          outcome.format !== "pem-encrypted"
+            ? prepareKey(outcome.der, outcome.format, outcome.facts)
+            : null;
+        const facts = prepared?.facts ?? outcome.facts;
+        let vaultKey: KeyHandle | null | undefined;
+        if (prepared?.pkcs8 != null && prepared.algorithm !== null) {
+          try {
+            vaultKey = await subtle.importKey(
+              "pkcs8",
+              own(prepared.pkcs8),
+              prepared.algorithm,
+              false,
+              ["sign"],
+            );
+          } catch {
+            vaultKey = null;
+          }
+        }
         let publicKey: PublicKeyInfo | null = null;
         let objectId: ObjectId;
         if (facts?.spki != null && facts.publicKeyBits !== null) {
@@ -170,7 +196,13 @@ export function createEngine(options: EngineOptions): Engine {
           unnamedKeys += 1;
           objectId = `key:${id}-${String(unnamedKeys)}` as ObjectId;
         }
-        result.push({ draft, objectId, publicKey });
+        result.push({
+          draft,
+          objectId,
+          publicKey,
+          derived: prepared?.derived ?? false,
+          ...(vaultKey === undefined ? {} : { vaultKey }),
+        });
       } else {
         result.push({ draft, objectId: null, publicKey: null });
       }
@@ -568,8 +600,11 @@ function buildSnapshot(
                 ? "unavailable"
                 : entry.publicKey === null
                   ? "probe-only"
-                  : "embedded",
-            importable: null,
+                  : entry.derived === true
+                    ? "derived"
+                    : "embedded",
+            importable:
+              entry.vaultKey === undefined ? null : entry.vaultKey !== null,
           };
           objects.set(objectId, key);
         }
