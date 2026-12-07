@@ -150,6 +150,10 @@ test.describe("analysis", () => {
     await chooseFiles(page, "perf/fifty-certificates/bundle.pem");
     await expect(page.getByText("50 objects")).toBeVisible();
     await expect(findings(page).getByText(/checked at/u)).toBeVisible();
+    // The chain of the automatically selected leaf is shown too (S-05-6).
+    await expect(
+      page.locator('[data-area="graph"]').getByText("1 path, complete"),
+    ).toBeVisible();
     const elapsed = Date.now() - started;
     testInfo.annotations.push({
       type: "perf",
