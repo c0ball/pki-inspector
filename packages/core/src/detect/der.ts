@@ -336,3 +336,48 @@ export function readSmallInteger(
   }
   return value;
 }
+
+/** Encodes one node from a tag byte and its content (definite length). */
+export function encodeDer(
+  tag: number,
+  ...parts: readonly Uint8Array[]
+): Uint8Array {
+  const length = parts.reduce((sum, part) => sum + part.length, 0);
+  const lengthBytes: number[] = [];
+  if (length < 0x80) {
+    lengthBytes.push(length);
+  } else {
+    for (let rest = length; rest > 0; rest = Math.floor(rest / 256)) {
+      lengthBytes.unshift(rest % 256);
+    }
+    lengthBytes.unshift(0x80 | lengthBytes.length);
+  }
+  const out = new Uint8Array(1 + lengthBytes.length + length);
+  out[0] = tag;
+  out.set(lengthBytes, 1);
+  let position = 1 + lengthBytes.length;
+  for (const part of parts) {
+    out.set(part, position);
+    position += part.length;
+  }
+  return out;
+}
+
+/** Encodes a dotted OBJECT IDENTIFIER. */
+export function encodeOid(oid: string): Uint8Array {
+  const arcs = oid.split(".").map(Number);
+  const [first = 0, second = 0, ...rest] = arcs;
+  const bytes: number[] = [];
+  for (const arc of [first * 40 + second, ...rest]) {
+    const digits: number[] = [];
+    let value = arc;
+    do {
+      digits.unshift(value % 128);
+      value = Math.floor(value / 128);
+    } while (value > 0);
+    digits.forEach((digit, index) => {
+      bytes.push(index < digits.length - 1 ? digit | 0x80 : digit);
+    });
+  }
+  return encodeDer(0x06, Uint8Array.from(bytes));
+}

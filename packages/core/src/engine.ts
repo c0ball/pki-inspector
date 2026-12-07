@@ -1,19 +1,60 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CryptoBackend } from "./crypto/types.ts";
-import type { InputId } from "./model/ids.ts";
-import type { InputInfo, NewInput } from "./model/inputs.ts";
+import {
+  defaultDetectionLimits,
+  detectInput,
+  type DetectionLimits,
+  type DraftFragment,
+  type LimitName,
+} from "./detect/detect.ts";
+import {
+  findingDefinition,
+  type Finding,
+  type FindingCode,
+} from "./findings/catalog.ts";
+import type { FindingRef } from "./findings/types.ts";
+import type { FragmentId, InputId, ObjectId, SequenceId } from "./model/ids.ts";
+import type {
+  ContainerKind,
+  Fragment,
+  FragmentResult,
+  InputInfo,
+  Location,
+  NewInput,
+} from "./model/inputs.ts";
+import type {
+  InventoryObject,
+  PrivateKeyObject,
+  PublicKeyInfo,
+} from "./model/objects.ts";
 import { emptySnapshot, type Snapshot } from "./model/snapshot.ts";
+
+export interface EngineLimits {
+  /** Bytes per input (S-02-7: 5 MB). */
+  readonly maxInputBytes: number;
+  /** Bytes of all inputs together (S-02-7: 20 MB). */
+  readonly maxInventoryBytes: number;
+  readonly detection: DetectionLimits;
+}
+
+export const defaultEngineLimits: EngineLimits = {
+  maxInputBytes: 5 * 1024 * 1024,
+  maxInventoryBytes: 20 * 1024 * 1024,
+  detection: defaultDetectionLimits,
+};
 
 export interface EngineOptions {
   readonly crypto: CryptoBackend;
   /** Clock used when no explicit validation time is set. */
   readonly now?: () => Date;
+  readonly limits?: EngineLimits;
 }
 
 /**
  * The inventory and its analysis. Every change recomputes the complete
  * snapshot; with the inventory sizes the app targets this is cheaper and
- * safer than incremental updates.
+ * safer than incremental updates. Private key bytes stay inside the engine
+ * (the key vault of the worker) and never enter a snapshot.
  */
 export interface Engine {
   addInputs(inputs: readonly NewInput[]): Promise<Snapshot>;
@@ -22,50 +63,166 @@ export interface Engine {
   /** `null` returns to "now". */
   setValidationTime(time: string | null): Promise<Snapshot>;
   snapshot(): Snapshot;
+  /** Number of readable private keys held for matching (never their bytes). */
+  keyVaultSize(): number;
+}
+
+/** A draft with the identity the engine computed for it. */
+interface Analyzed {
+  readonly draft: DraftFragment;
+  readonly objectId: ObjectId | null;
+  readonly publicKey: PublicKeyInfo | null;
 }
 
 interface StoredInput {
-  readonly info: InputInfo;
-  readonly bytes: Uint8Array;
+  readonly id: InputId;
+  readonly name: string;
+  readonly kind: NewInput["kind"];
+  readonly byteLength: number;
+  readonly container: ContainerKind;
+  readonly analyzed: readonly Analyzed[];
+  /** A limit that stopped the input before detection. */
+  readonly rejected?: { readonly limit: LimitName; readonly value: number };
+}
+
+/** The value, or an error for states the engine never produces. */
+function required<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined) {
+    throw new Error(`Internal error: missing ${what}`);
+  }
+  return value;
+}
+
+function hex(buffer: ArrayBuffer): string {
+  return Array.from(new Uint8Array(buffer), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+/** Copies into a plain ArrayBuffer-backed array, as WebCrypto expects. */
+function own(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return new Uint8Array(bytes);
 }
 
 export function createEngine(options: EngineOptions): Engine {
   const now = options.now ?? (() => new Date());
+  const limits = options.limits ?? defaultEngineLimits;
+  const subtle = options.crypto.subtle;
   const inputs = new Map<InputId, StoredInput>();
   let validationTime: string | null = null;
   let nextInputNumber = 1;
   let current = emptySnapshot(now());
 
+  async function sha(
+    algorithm: "SHA-1" | "SHA-256",
+    bytes: Uint8Array,
+  ): Promise<string> {
+    return hex(await subtle.digest(algorithm, own(bytes)));
+  }
+
+  async function analyze(
+    id: InputId,
+    drafts: readonly DraftFragment[],
+  ): Promise<Analyzed[]> {
+    let unnamedKeys = 0;
+    const result: Analyzed[] = [];
+    for (const draft of drafts) {
+      const outcome = draft.outcome;
+      if (outcome.kind === "object") {
+        result.push({
+          draft,
+          objectId: `sha256:${await sha("SHA-256", outcome.der)}` as ObjectId,
+          publicKey: null,
+        });
+      } else if (outcome.kind === "key") {
+        const facts = outcome.facts;
+        let publicKey: PublicKeyInfo | null = null;
+        let objectId: ObjectId;
+        if (facts?.spki != null && facts.publicKeyBits !== null) {
+          const spkiSha256 = await sha("SHA-256", facts.spki);
+          publicKey = {
+            algorithm: facts.algorithm,
+            oid: facts.oid,
+            ...(facts.rsa === undefined ? {} : { rsa: facts.rsa }),
+            ...(facts.params.curve === undefined
+              ? {}
+              : { ec: { curve: facts.params.curve } }),
+            spkiSha256,
+            keyIdSha1: await sha("SHA-1", facts.publicKeyBits),
+          };
+          objectId = `key:${spkiSha256}` as ObjectId;
+        } else {
+          unnamedKeys += 1;
+          objectId = `key:${id}-${String(unnamedKeys)}` as ObjectId;
+        }
+        result.push({ draft, objectId, publicKey });
+      } else {
+        result.push({ draft, objectId: null, publicKey: null });
+      }
+    }
+    return result;
+  }
+
+  function storedBytes(): number {
+    let total = 0;
+    for (const input of inputs.values()) {
+      if (input.rejected === undefined) {
+        total += input.byteLength;
+      }
+    }
+    return total;
+  }
+
   function recompute(): Snapshot {
     const time = validationTime ?? now().toISOString();
-    // Detection, parsing and analysis arrive in sprints 2 to 4. Until then an
-    // input is recorded as it is, without fragments or objects.
     current = {
-      ...emptySnapshot(new Date(time)),
+      ...buildSnapshot([...inputs.values()]),
+      validationTime: new Date(time).toISOString(),
       revision: current.revision + 1,
-      inputs: [...inputs.values()].map((stored) => stored.info),
     };
     return current;
   }
 
   return {
-    addInputs(newInputs) {
+    async addInputs(newInputs) {
       for (const input of newInputs) {
         const id = `input-${String(nextInputNumber)}` as InputId;
         nextInputNumber += 1;
-        inputs.set(id, {
-          info: {
-            id,
-            name: input.name,
-            kind: input.kind,
-            byteLength: input.bytes.byteLength,
+        const base = {
+          id,
+          name: input.name,
+          kind: input.kind,
+          byteLength: input.bytes.byteLength,
+        };
+        if (input.bytes.byteLength > limits.maxInputBytes) {
+          inputs.set(id, {
+            ...base,
             container: "unknown",
-            fragments: [],
-          },
-          bytes: input.bytes,
+            analyzed: [],
+            rejected: { limit: "input-size", value: limits.maxInputBytes },
+          });
+          continue;
+        }
+        if (storedBytes() + input.bytes.byteLength > limits.maxInventoryBytes) {
+          inputs.set(id, {
+            ...base,
+            container: "unknown",
+            analyzed: [],
+            rejected: {
+              limit: "inventory-size",
+              value: limits.maxInventoryBytes,
+            },
+          });
+          continue;
+        }
+        const detection = detectInput(input.bytes, limits.detection);
+        inputs.set(id, {
+          ...base,
+          container: detection.container,
+          analyzed: await analyze(id, detection.fragments),
         });
       }
-      return Promise.resolve(recompute());
+      return recompute();
     },
 
     removeInput(id) {
@@ -91,5 +248,288 @@ export function createEngine(options: EngineOptions): Engine {
     snapshot() {
       return current;
     },
+
+    keyVaultSize() {
+      const keys = new Set<ObjectId>();
+      for (const input of inputs.values()) {
+        for (const entry of input.analyzed) {
+          if (
+            entry.draft.outcome.kind === "key" &&
+            entry.draft.outcome.der !== null &&
+            entry.objectId !== null
+          ) {
+            keys.add(entry.objectId);
+          }
+        }
+      }
+      return keys.size;
+    },
+  };
+}
+
+/* ---------------------------------------------------------------- snapshot */
+
+function finding(
+  code: FindingCode,
+  refs: readonly FindingRef[],
+  params: Readonly<Record<string, string | number>>,
+): Finding {
+  return { code, severity: findingDefinition(code).severity, refs, params };
+}
+
+function fragmentResult(
+  entry: Analyzed,
+  childIds: readonly FragmentId[],
+): FragmentResult {
+  const outcome = entry.draft.outcome;
+  switch (outcome.kind) {
+    case "object":
+    case "key":
+      return { ok: true, objectId: required(entry.objectId, "object id") };
+    case "container":
+      return { ok: true, children: childIds };
+    case "unsupported":
+      return { ok: false, reason: "not-yet-supported", detail: outcome.type };
+    case "unrecognized":
+      return {
+        ok: false,
+        reason: outcome.reason,
+        ...(outcome.label === undefined ? {} : { detail: outcome.label }),
+      };
+    case "unreadable":
+      return { ok: false, reason: outcome.reason };
+    case "limit":
+      return { ok: false, reason: "limit-exceeded", detail: outcome.limit };
+  }
+}
+
+function buildSnapshot(
+  stored: readonly StoredInput[],
+): Omit<Snapshot, "revision" | "validationTime"> {
+  const inputs: InputInfo[] = [];
+  const fragments: Fragment[] = [];
+  const objects = new Map<ObjectId, InventoryObject>();
+  const occurrences = new Map<ObjectId, FragmentId[]>();
+  const findings: Finding[] = [];
+
+  for (const input of stored) {
+    const inputRef: FindingRef = { kind: "input", id: input.id };
+    const ids = input.analyzed.map(
+      (_, index) => `${input.id}:f${String(index)}` as FragmentId,
+    );
+    if (input.rejected !== undefined) {
+      findings.push(
+        finding("INPUT.LIMIT_EXCEEDED", [inputRef], {
+          limit: input.rejected.limit,
+          value: input.rejected.value,
+        }),
+      );
+    }
+
+    const inputFindings: Finding[] = [];
+    const firstInSequence = new Map<string, FragmentId>();
+    const readableKeys = new Set<ObjectId>();
+    const encryptedKeys = new Set<ObjectId>();
+
+    input.analyzed.forEach((entry, index) => {
+      const draft = entry.draft;
+      const id = required(ids[index], "fragment id");
+      const ref: FindingRef = { kind: "fragment", id };
+      const childIds = ids.filter(
+        (_, childIndex) =>
+          input.analyzed[childIndex]?.draft.parentIndex === index,
+      );
+      const location: Location =
+        draft.location.kind === "pkcs7-entry" && draft.parentIndex !== undefined
+          ? {
+              ...draft.location,
+              parent: required(ids[draft.parentIndex], "parent fragment"),
+            }
+          : draft.location;
+      fragments.push({
+        id,
+        inputId: input.id,
+        location,
+        encoding: draft.encoding,
+        detectedType: draft.detectedType,
+        repairs: draft.repairs.map((kind) => ({ kind })),
+        ...(draft.sequence === undefined
+          ? {}
+          : {
+              sequence: {
+                id: `${input.id}:${draft.sequence.key}` as SequenceId,
+                index: draft.sequence.index,
+              },
+            }),
+        result: fragmentResult(entry, childIds),
+      });
+
+      if (draft.repairs.length > 0) {
+        inputFindings.push(
+          finding("INPUT.REPAIRED", [ref], {
+            repairs: draft.repairs.join(","),
+          }),
+        );
+      }
+      if (draft.labelMismatch !== undefined) {
+        inputFindings.push(
+          finding("INPUT.LABEL_MISMATCH", [ref], {
+            label: draft.labelMismatch.label,
+            detected: draft.labelMismatch.detected,
+          }),
+        );
+      }
+      if (draft.pkcs7Extra !== undefined) {
+        inputFindings.push(
+          finding("INPUT.PKCS7_EXTRA_CONTENT", [ref], {
+            content: draft.pkcs7Extra.join(","),
+          }),
+        );
+      }
+
+      const outcome = draft.outcome;
+      switch (outcome.kind) {
+        case "unrecognized":
+          inputFindings.push(
+            finding("INPUT.UNRECOGNIZED", [ref], {
+              reason: outcome.reason,
+              firstBytes: outcome.firstBytes,
+              ...(outcome.label === undefined ? {} : { label: outcome.label }),
+            }),
+          );
+          break;
+        case "unreadable":
+          inputFindings.push(
+            finding("INPUT.UNREADABLE", [ref], {
+              reason: outcome.reason,
+              firstBytes: outcome.firstBytes,
+              type: outcome.type,
+            }),
+          );
+          break;
+        case "unsupported":
+          inputFindings.push(
+            finding("INPUT.NOT_YET_SUPPORTED", [ref], { type: outcome.type }),
+          );
+          break;
+        case "limit":
+          inputFindings.push(
+            finding("INPUT.LIMIT_EXCEEDED", [inputRef], {
+              limit: outcome.limit,
+              value: outcome.value,
+            }),
+          );
+          break;
+        case "object":
+        case "key":
+        case "container":
+          break;
+      }
+
+      const objectId = entry.objectId;
+      if (objectId === null) {
+        return;
+      }
+      const seen = occurrences.get(objectId);
+      if (seen === undefined) {
+        occurrences.set(objectId, [id]);
+      } else {
+        seen.push(id);
+      }
+      if (outcome.kind === "object") {
+        if (!objects.has(objectId)) {
+          objects.set(objectId, {
+            id: objectId,
+            kind: outcome.objectKind,
+            der: outcome.der.slice(),
+            occurrences: [],
+            parseIssues: [],
+            parsed: false,
+          });
+        }
+        if (
+          outcome.objectKind === "certificate" &&
+          draft.sequence !== undefined
+        ) {
+          const key = `${draft.sequence.key}|${objectId}`;
+          const first = firstInSequence.get(key);
+          if (first === undefined) {
+            firstInSequence.set(key, id);
+          } else {
+            inputFindings.push(
+              finding(
+                "CHAIN.DUPLICATE",
+                [ref, { kind: "fragment", id: first }],
+                { first },
+              ),
+            );
+          }
+        }
+      }
+      if (outcome.kind === "key") {
+        if (outcome.der === null) {
+          encryptedKeys.add(objectId);
+        } else {
+          readableKeys.add(objectId);
+        }
+        if (!objects.has(objectId)) {
+          const facts = outcome.facts;
+          const key: PrivateKeyObject = {
+            id: objectId,
+            kind: "private-key",
+            // Never the key bytes: they stay in the engine (key vault).
+            der: new Uint8Array(0),
+            occurrences: [],
+            parseIssues: [],
+            format: outcome.format,
+            algorithm: facts?.algorithm ?? outcome.labelAlgorithm ?? "unknown",
+            params: facts?.params ?? {},
+            publicKey: entry.publicKey,
+            publicKeySource:
+              outcome.der === null
+                ? "unavailable"
+                : entry.publicKey === null
+                  ? "probe-only"
+                  : "embedded",
+          };
+          objects.set(objectId, key);
+        }
+      }
+    });
+
+    if (readableKeys.size > 0) {
+      findings.push(
+        finding("INPUT.PRIVATE_KEY", [inputRef], { count: readableKeys.size }),
+      );
+    }
+    if (encryptedKeys.size > 0) {
+      findings.push(
+        finding("INPUT.ENCRYPTED_KEY", [inputRef], {
+          count: encryptedKeys.size,
+        }),
+      );
+    }
+    findings.push(...inputFindings);
+
+    inputs.push({
+      id: input.id,
+      name: input.name,
+      kind: input.kind,
+      byteLength: input.byteLength,
+      container: input.container,
+      fragments: ids,
+    });
+  }
+
+  return {
+    inputs,
+    fragments,
+    objects: [...objects.values()].map((object) => ({
+      ...object,
+      occurrences: occurrences.get(object.id) ?? [],
+    })),
+    graph: { nodes: [], edges: [], paths: [] },
+    comparisons: [],
+    findings,
   };
 }

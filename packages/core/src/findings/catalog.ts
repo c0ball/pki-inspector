@@ -8,7 +8,43 @@ import type { FindingDefinition, FindingRef, Severity } from "./types.ts";
  *
  * Codes follow `AREA.NAME` and are stable: they appear in reports and tickets.
  */
-const definitions = [] as const satisfies readonly FindingDefinition[];
+const definitions = [
+  {
+    code: "INPUT.REPAIRED",
+    severity: "info",
+    category: "input",
+    source: { kind: "rfc", document: "RFC 7468" },
+  },
+  { code: "INPUT.UNRECOGNIZED", severity: "warning", category: "input" },
+  {
+    code: "INPUT.UNREADABLE",
+    severity: "error",
+    category: "input",
+    source: { kind: "rfc", document: "X.690" },
+  },
+  { code: "INPUT.NOT_YET_SUPPORTED", severity: "info", category: "input" },
+  {
+    code: "INPUT.PKCS7_EXTRA_CONTENT",
+    severity: "info",
+    category: "input",
+    source: { kind: "rfc", document: "RFC 5652", section: "5.1" },
+  },
+  {
+    code: "INPUT.LABEL_MISMATCH",
+    severity: "info",
+    category: "input",
+    source: { kind: "rfc", document: "RFC 7468" },
+  },
+  { code: "INPUT.PRIVATE_KEY", severity: "warning", category: "input" },
+  {
+    code: "INPUT.ENCRYPTED_KEY",
+    severity: "info",
+    category: "input",
+    source: { kind: "rfc", document: "RFC 5958" },
+  },
+  { code: "INPUT.LIMIT_EXCEEDED", severity: "error", category: "input" },
+  { code: "CHAIN.DUPLICATE", severity: "info", category: "chain" },
+] as const satisfies readonly FindingDefinition[];
 
 export type FindingCode = (typeof definitions)[number]["code"];
 
@@ -28,7 +64,7 @@ export function findingDefinition(
 ): FindingDefinition<FindingCode> {
   const definition = findingDefinitions.find((entry) => entry.code === code);
   if (definition === undefined) {
-    throw new Error(`Unknown finding code: ${String(code)}`);
+    throw new Error(`Unknown finding code: ${code}`);
   }
   return definition;
 }

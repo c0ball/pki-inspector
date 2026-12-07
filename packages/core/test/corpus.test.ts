@@ -12,36 +12,54 @@ import {
 
 const cases = loadCases();
 
-/** Readable reference for a finding: input name, object alias or raw id. */
+/** Readable location of a fragment, e.g. `bundle.pem:pem[1]`. */
+export function describeFragment(snapshot: Snapshot, id: string): string {
+  const fragment = snapshot.fragments.find((entry) => entry.id === id);
+  if (fragment === undefined) {
+    return id;
+  }
+  const input = snapshot.inputs.find((entry) => entry.id === fragment.inputId);
+  const name = input?.name ?? fragment.inputId;
+  const location = fragment.location;
+  switch (location.kind) {
+    case "whole":
+      return name;
+    case "pem-block":
+      return `${name}:pem[${String(location.index)}]`;
+    case "json":
+      return `${name}:${location.path}`;
+    case "json-pem-block":
+      return `${name}:${location.path}#${String(location.index)}`;
+    case "pkcs7-entry":
+      return `${describeFragment(snapshot, location.parent)}/p7[${String(location.index)}]`;
+  }
+}
+
+/** Readable reference for a finding: input name, fragment location, alias or id. */
 function describeFinding(
   finding: Finding,
   snapshot: Snapshot,
-  aliasByFingerprint: ReadonlyMap<string, string>,
+  aliasById: ReadonlyMap<string, string>,
 ): { code: string; ref?: string } {
   const ref = finding.refs[0];
   if (ref === undefined) {
     return { code: finding.code };
   }
-  if (ref.kind === "input") {
-    const input = snapshot.inputs.find((entry) => entry.id === ref.id);
-    return { code: finding.code, ref: input?.name ?? ref.id };
+  switch (ref.kind) {
+    case "input": {
+      const input = snapshot.inputs.find((entry) => entry.id === ref.id);
+      return { code: finding.code, ref: input?.name ?? ref.id };
+    }
+    case "fragment":
+      return { code: finding.code, ref: describeFragment(snapshot, ref.id) };
+    case "object":
+      return { code: finding.code, ref: aliasById.get(ref.id) ?? ref.id };
+    case "edge":
+      return { code: finding.code, ref: `${ref.from}->${ref.to}` };
+    case "placeholder":
+    case "comparison":
+      return { code: finding.code, ref: ref.id };
   }
-  if (ref.kind === "object") {
-    const object = snapshot.objects.find((entry) => entry.id === ref.id);
-    const fingerprint =
-      object?.kind === "certificate"
-        ? `sha256:${object.fingerprints.sha256}`
-        : undefined;
-    const alias =
-      fingerprint === undefined
-        ? undefined
-        : aliasByFingerprint.get(fingerprint);
-    return { code: finding.code, ref: alias ?? ref.id };
-  }
-  return {
-    code: finding.code,
-    ref: ref.kind === "edge" ? `${ref.from}->${ref.to}` : ref.id,
-  };
 }
 
 const byCodeAndRef = (
@@ -76,11 +94,9 @@ describe("corpus", () => {
     async (_name, testCase) => {
       const { expect: expected, aliases = {} } = testCase.definition;
       const snapshot = await analyse(testCase);
-      const aliasByFingerprint = new Map(
-        Object.entries(aliases).map(([alias, fingerprint]) => [
-          fingerprint,
-          alias,
-        ]),
+      // Certificate ids are the SHA-256 of their DER, as aliases name them.
+      const aliasById = new Map(
+        Object.entries(aliases).map(([alias, id]) => [id, alias]),
       );
 
       expect(snapshot.validationTime).toBe(
@@ -109,27 +125,14 @@ describe("corpus", () => {
       }
 
       if (expected.paths !== undefined) {
-        const idToAlias = new Map<string, string>();
-        for (const object of snapshot.objects) {
-          if (object.kind === "certificate") {
-            const alias = aliasByFingerprint.get(
-              `sha256:${object.fingerprints.sha256}`,
-            );
-            if (alias !== undefined) {
-              idToAlias.set(object.id, alias);
-            }
-          }
-        }
         const actualPaths = snapshot.graph.paths.map((path) =>
-          path.nodes.map((node) => idToAlias.get(node) ?? node),
+          path.nodes.map((node) => aliasById.get(node) ?? node),
         );
         expect(actualPaths).toEqual(expected.paths);
       }
 
       const actualFindings = snapshot.findings
-        .map((finding) =>
-          describeFinding(finding, snapshot, aliasByFingerprint),
-        )
+        .map((finding) => describeFinding(finding, snapshot, aliasById))
         .sort(byCodeAndRef);
       expect(actualFindings).toEqual([...expected.findings].sort(byCodeAndRef));
     },
