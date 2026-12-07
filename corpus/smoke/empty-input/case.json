@@ -5,7 +5,11 @@
   "validationTime": "2027-01-01T00:00:00Z",
   "expect": {
     "containers": [],
-    "objects": { "certificate": 0, "csr": 0, "privateKey": 0 },
+    "objects": {
+      "certificate": 0,
+      "csr": 0,
+      "privateKey": 0
+    },
     "paths": [],
     "findings": []
   }

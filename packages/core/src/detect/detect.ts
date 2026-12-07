@@ -588,6 +588,39 @@ function detectPemText(context: Context, text: string, depth: number): boolean {
   return true;
 }
 
+/** `Certificate: MII…` lines as printed by `ipa cert-show` (S-03-20). */
+const ipaLine =
+  /^[ \t]*(Certificate|Certificate chain):[ \t]*([A-Za-z0-9+/]{32,}={0,2})[ \t]*$/;
+
+function detectIpaText(context: Context, text: string): boolean {
+  const found: { line: number; label: string; der: Uint8Array }[] = [];
+  text.split(/\r?\n/u).forEach((line, index) => {
+    const match = ipaLine.exec(line);
+    const der = match === null ? null : base64Der(match[2] ?? "");
+    if (match !== null && der !== null && isKnownDer(der, context.limits.der)) {
+      found.push({ line: index + 1, label: match[1] ?? "Certificate", der });
+    }
+  });
+  found.forEach((entry, index) => {
+    if (!context.full) {
+      detectDer(
+        context,
+        entry.der,
+        {
+          location: { kind: "text-line", line: entry.line, label: entry.label },
+          encoding: "base64",
+          ...(found.length > 1
+            ? { sequence: { key: "ipa", index, ordered: true } }
+            : {}),
+          expectPki: true,
+        },
+        0,
+      );
+    }
+  });
+  return found.length > 0;
+}
+
 /** Base64 without header that decodes to a known DER type. */
 function base64Der(text: string): Uint8Array | null {
   const clean = text.replace(/\s+/gu, "");
@@ -838,6 +871,10 @@ export function detectInput(
       container: vaultTableRows(text) === null ? "pem" : "vault-table",
       fragments: context.fragments,
     };
+  }
+
+  if (detectIpaText(context, text)) {
+    return { container: "ipa", fragments: context.fragments };
   }
 
   const base64 = base64Der(text);

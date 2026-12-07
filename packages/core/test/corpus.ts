@@ -17,12 +17,25 @@ export const repositoryRoot = resolve(
 export const corpusRoot = join(repositoryRoot, "corpus");
 const localCorpusRoot = join(corpusRoot, "local");
 
+/** A certificate as OpenSSL reads it (S-03-9). */
+export interface OpensslCertificate {
+  readonly sha256: string;
+  readonly sha1: string;
+  readonly serial: string;
+  readonly subject: string;
+  readonly issuer: string;
+  readonly sans: readonly string[];
+  readonly notBefore: string;
+  readonly notAfter: string;
+}
+
 export interface CorpusCase {
   readonly description: string;
   readonly inputs: readonly string[];
   readonly validationTime: string;
   readonly generator?: string;
   readonly crossCheck?: string;
+  readonly openssl?: string;
   readonly aliases?: Readonly<Record<string, string>>;
   readonly expect: {
     readonly containers?: readonly string[];
@@ -37,6 +50,7 @@ export interface CorpusCase {
       readonly role?: string;
       readonly repairs?: readonly string[];
     }[];
+    readonly certificates?: readonly OpensslCertificate[];
     readonly paths?: readonly (readonly string[])[];
     readonly findings: readonly {
       readonly code: string;

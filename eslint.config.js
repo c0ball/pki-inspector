@@ -164,8 +164,10 @@ export default defineConfig(
               allow: { to: { element: { types: ["web-e2e", "web-config"] } } },
             },
             {
+              // Corpus tools read certificates through the public API of the
+              // core (`@pki-inspector/core`) to cross-check them with OpenSSL.
               from: { element: { type: "tools" } },
-              allow: { to: { element: { type: "tools" } } },
+              allow: { to: { element: { types: ["tools", "core"] } } },
             },
             {
               from: { element: { type: "scripts" } },

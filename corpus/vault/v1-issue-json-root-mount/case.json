@@ -43,6 +43,31 @@
         "code": "INPUT.PRIVATE_KEY",
         "ref": "response.json"
       }
+    ],
+    "certificates": [
+      {
+        "sha256": "2bc9df3c3b716ae1bc34f55a752df4d006c5eefb3065ec04a32a318081dbace1",
+        "sha1": "b4910153d69ae603b05ac1c133ef365508b549e6",
+        "serial": "42F771630D57A23D1D28AE5E89EA32E0690C306C",
+        "subject": "CN=v1-root.example.test",
+        "issuer": "CN=Corpus Vault Root",
+        "sans": [
+          "DNS:v1-root.example.test"
+        ],
+        "notBefore": "2026-12-07T16:12:59Z",
+        "notAfter": "2031-12-06T16:13:29Z"
+      },
+      {
+        "sha256": "ff0db5973f59b65e9f77c9c07417f4a1faaebc64e6220350a3e0ddb50133e7f3",
+        "sha1": "2a3c2012f7fb715285a171113eb154e9110f7ac7",
+        "serial": "070A3F82B7EC72C36E170F1DD39067EE2B56E549",
+        "subject": "CN=Corpus Vault Root",
+        "issuer": "CN=Corpus Vault Root",
+        "sans": [],
+        "notBefore": "2026-12-07T16:12:57Z",
+        "notAfter": "2046-12-02T16:13:27Z"
+      }
     ]
-  }
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }

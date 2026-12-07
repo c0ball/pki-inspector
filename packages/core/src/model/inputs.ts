@@ -19,6 +19,7 @@ export type ContainerKind =
   | "json"
   | "vault-json"
   | "vault-table"
+  | "ipa"
   | "pkcs7"
   | "unknown";
 
@@ -58,6 +59,12 @@ export type Location =
       readonly index: number;
       readonly label: string;
       readonly vaultRole?: VaultRole;
+    }
+  | {
+      /** A field line of a text output, e.g. `Certificate:` of `ipa cert-show`. */
+      readonly kind: "text-line";
+      readonly line: number;
+      readonly label: string;
     }
   | {
       readonly kind: "pkcs7-entry";

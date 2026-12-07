@@ -11,11 +11,13 @@
     "formats": "node src/formats.ts",
     "vault": "node src/vault.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "crosscheck": "node src/crosscheck.ts"
   },
   "devDependencies": {
     "@peculiar/asn1-schema": "3.1.0",
     "@peculiar/x509": "3.1.0",
+    "@pki-inspector/core": "workspace:*",
     "@types/node": "26.6.11",
     "playwright": "1.65.2",
     "reflect-metadata": "0.2.2",

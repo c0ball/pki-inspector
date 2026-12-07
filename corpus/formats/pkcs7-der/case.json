@@ -31,6 +31,41 @@
         "type": "certificate"
       }
     ],
-    "findings": []
-  }
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "13bc7ab4dcb0e6868b1da56595b180505426871e3d106504d2ee4a866beb7406",
+        "sha1": "3471e63dd39f9e538eb5ebfe213c15061282f6b2",
+        "serial": "0A01",
+        "subject": "O=PKI Inspector Tests,CN=Example Formats Root",
+        "issuer": "O=PKI Inspector Tests,CN=Example Formats Root",
+        "sans": [],
+        "notBefore": "2025-01-01T00:00:00Z",
+        "notAfter": "2045-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "ba2171816733ce4bd25a7ff53549ecce7ea771345c1842c6f4bf0e0a7199522c",
+        "sha1": "d4cbfab28139cc6795e3cfed91270790d04f7831",
+        "serial": "0A02",
+        "subject": "O=PKI Inspector Tests,CN=Example Formats Intermediate",
+        "issuer": "O=PKI Inspector Tests,CN=Example Formats Root",
+        "sans": [],
+        "notBefore": "2025-01-01T00:00:00Z",
+        "notAfter": "2040-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "eb2719492d20f9d955ce280cffe33a4825a328b05e43ae41d1de081109505f32",
+        "sha1": "d3a107665b5a1b150ff5a3b0d510da4ec53bdd1e",
+        "serial": "0A03",
+        "subject": "CN=formats.example.test",
+        "issuer": "O=PKI Inspector Tests,CN=Example Formats Intermediate",
+        "sans": [
+          "DNS:formats.example.test"
+        ],
+        "notBefore": "2026-06-01T00:00:00Z",
+        "notAfter": "2027-06-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
 }
