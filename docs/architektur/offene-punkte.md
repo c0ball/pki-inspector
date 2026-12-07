@@ -401,3 +401,8 @@ nach Möglichkeit geprüft und markiert, aber nicht abgelehnt.
 getestet; 1024 und 8192 Bit werden geprüft, wenn der Browser sie annimmt. Was
 WebCrypto nicht importiert oder nicht kennt (Ed448, Brainpool, DSA, ML-DSA),
 ergibt `SIG.UNSUPPORTED`, nie „ungültig“.
+
+**Ergebnis der Umsetzung (Sprint 4):** Chromium, Firefox und WebKit unter
+Linux prüfen 1024 und 8192 Bit; WebKit auf macOS lehnt den Import eines
+8192-Bit-Keys ab, die Kante heißt dort „nicht prüfbar“ (`key-import-failed`).
+Korpusfall `algorithms/rsa-sizes`, E2E-Test in drei Browsern.

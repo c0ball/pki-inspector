@@ -55,7 +55,20 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
 - `findings` ist die **vollständige** erwartete Menge. Ein zusätzlicher Befund
   lässt den Test scheitern; so fallen Regressionen und Fehlalarme auf.
 - `aliases` macht Pfade und Verweise lesbar, ohne Fingerprints im Test zu
-  wiederholen.
+  wiederholen. Seit Sprint 4 hat jeder Fall mit Zertifikaten `aliases` und
+  `paths`; `missing` steht in einem Pfad für den Platzhalter eines fehlenden
+  Ausstellers. Ein Befund an einer Kante heißt `child->issuer`
+  (`leaf->intermediate`).
+- `paths` ist die vollständige Menge aller Pfade je Start, ohne Reihenfolge.
+  `preferred` (optional) nennt für Fälle mit mehreren Pfaden den bevorzugten
+  je Start (S-04-11).
+- `edges` (seit Sprint 4) hält je geprüfter Kante fest, was
+  `openssl verify -partial_chain -no_check_time` mit genau diesem Aussteller
+  sagt. Der Korpus-Test verlangt: `ok` → eigene Prüfung gültig oder nicht
+  prüfbar; `certificate signature failure` → ungültig; jede andere Meldung
+  (OpenSSL lehnt Kanten mit falschem Namen oder AKI ab, bevor es die Signatur
+  prüft) → der Fall erwartet `CHAIN.KEY_ID_MISMATCH` oder
+  `CHAIN.NAME_MISMATCH` an dieser Kante.
 - `certificates` (seit Sprint 3) hält für jedes Zertifikat fest, was OpenSSL
   daraus liest: SHA-1, SHA-256, Seriennummer, Subject und Issuer
   (`-nameopt RFC2253,-esc_msb`), SANs, `notBefore` und `notAfter`; zugeordnet
@@ -68,8 +81,7 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
   nennt die Fundstelle: `chain.pem:pem[1]` (zweiter PEM-Block),
   `response.json:data.ca_chain[0]` (JSON-Pfad), `response.json:data.certificate#1`
   (zweiter Block in einem JSON-String), `chain.p7b/p7[0]` (erstes Zertifikat im
-  PKCS#7), `leaf.der` (ganze Datei). `paths` und `aliases` bleiben optional, bis
-  Sprint 4 Pfade baut.
+  PKCS#7), `leaf.der` (ganze Datei).
 - Erwartet werden Codes und Zählungen, keine übersetzten Texte.
 
 ## 3. Inhalte je Ordner
@@ -80,9 +92,9 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
 | `letsencrypt/` | `cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem` im certbot-Layout | certbot gegen Pebble (ACME-Testserver von Let’s Encrypt) im Container; keine echten LE-Chains (S-03-1) |
 | `idm/` | `ipa cert-show`-Ausgabe (Base64-DER hinter `Certificate:`), certmonger-PEM mit CA und Key | synthetisch aus einer eigenen Test-CA (`src/idm.ts`); echte Beispiele nur, wenn bereinigt (U6) |
 | `formats/` | (27 Fälle) CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
-| `algorithms/` | (10 Fälle) RSA 2048/3072/4096 mit PKCS#1 v1.5, RSA-PSS, ECDSA P-256/384/521, Ed25519 je als Root → Intermediate → Leaf mit CSR und dem Leaf-Key in jedem passenden Format, SEC1 auch ohne Public Key; Ed448, brainpoolP256r1 und DSA (`foreign`); ein `id-RSASSA-PSS`-Key mit Parametern | `src/parsing.ts` |
-| `broken/` | seit Sprint 3: unlesbare Erweiterung, unlesbare Struktur, abgelaufen, noch nicht gültig, läuft bald ab (`src/parsing.ts`); ab Sprint 4: falsche Signatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, Duplikat, fehlendes Intermediate, abgelaufen, CSR mit kaputter Signatur, Key passt nicht, abgeschnittenes DER, `issuing_ca` passt nicht | Generator |
-| `perf/` | Bundle aus 50 Zertifikaten in mehreren Chains | Generator |
+| `algorithms/` | (12 Fälle) RSA 2048/3072/4096 mit PKCS#1 v1.5, RSA-PSS, ECDSA P-256/384/521, Ed25519 je als Root → Intermediate → Leaf mit CSR und dem Leaf-Key in jedem passenden Format, SEC1 auch ohne Public Key; Ed448, brainpoolP256r1 und DSA (`foreign`, `SIG.UNSUPPORTED`); ein `id-RSASSA-PSS`-Key mit Parametern (`src/parsing.ts`). Seit Sprint 4: `cross-signed` (Intermediate von zwei Roots, zwei Pfade) und `rsa-sizes` (Root RSA 8192 → Intermediate RSA 1024 → Leaf) (`src/analysis.ts`) | Generator |
+| `broken/` | seit Sprint 3: unlesbare Erweiterung, unlesbare Struktur, abgelaufen, noch nicht gültig, läuft bald ab (`src/parsing.ts`). Seit Sprint 4 (`src/analysis.ts`): falsche Signatur, falsche Selbstsignatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, fremdes Zertifikat im Bundle, Zyklus, CSR mit kaputter Signatur, Vault-Antwort nach CA-Rotation (`issuing_ca` passt nicht), Key-Rollover mit Link-Zertifikat. Der Key-Abgleich folgt in Sprint 6 | Generator |
+| `perf/` | `fifty-certificates`: 50 Zertifikate in fünf Chains mit je vier Ebenen (`src/analysis.ts`) | Generator |
 
 ### 3.1 Vault-Abnahmeumfang
 
@@ -137,8 +149,8 @@ Unter `tools/corpus-gen/`:
 
 - **Generatoren in TypeScript** (Node, `@peculiar/x509` und `node:crypto`):
   `formats/` (`pnpm --filter @pki-inspector/corpus-gen formats`, Sprint 2), die
-  Parser-Fälle (`parsing`), `idm/` (`idm`), später `broken/` für die Analyse und
-  `perf/`. Sie brauchen volle Kontrolle über die Bytes: TBS nach dem Signieren
+  Parser-Fälle (`parsing`), `idm/` (`idm`), die Analyse-Fälle und `perf/`
+  (`analysis [Fall …]`, Sprint 4). Sie brauchen volle Kontrolle über die Bytes: TBS nach dem Signieren
   ändern, Namen mit anderem String-Typ kodieren, ein Bit der Signatur kippen, AKI
   absichtlich falsch setzen.
 - **Vault:** `tools/corpus-gen/vault/compose.yaml` startet den gepinnten
@@ -168,9 +180,20 @@ Unter `tools/corpus-gen/`:
   Das DER liefert die Erkennung, jeder Wert kommt aus OpenSSL. Nach jedem
   Generatorlauf auszuführen. In OpenSSL 4.1.1 verändert `-ext` im selben Aufruf
   den ausgegebenen Fingerprint; die SANs kommen deshalb aus einem eigenen Aufruf.
-- **Gegenprobe (optional):** Für fehlerhafte Fälle hält `case.json` fest, was
-  `openssl verify` dazu sagt. So ist belegt, dass der Fehler wirklich im
-  Zertifikat steckt und nicht im eigenen Parser.
+- **Struktur und Gegenprobe** (Sprint 4): `crosscheck` schreibt auch
+  `aliases`, `paths` und `edges`. Die beabsichtigte Struktur steht für alle
+  Generatoren an einer Stelle, in `src/structure.ts`: eine Tabelle nach Subject
+  nennt Alias, beabsichtigte Aussteller und CA-Eigenschaft. Sie liest nie das
+  Issuer-Feld, damit der Korpus-Test den Namens- und Key-Abgleich der Engine
+  gegen die Absicht prüft. Daraus folgen auch die strukturellen Befunde
+  `CHAIN.ISSUER_MISSING`, `CHAIN.ROOT_MISSING` und `CHAIN.MULTIPLE_PATHS`.
+  Abweichend von S-04-9 schreibt also nicht jeder Generator seine Pfade selbst;
+  die Tabelle hält die Vault-, Let’s-Encrypt- und Formatfälle frei von
+  doppelter Logik. Nur `src/analysis.ts`, dessen Fälle die Struktur absichtlich
+  brechen, bringt eigene `aliases`, `paths`, `preferred` und benannte Kanten
+  mit. Für jede Kante eines Pfads (und jede benannte) ruft `crosscheck`
+  `openssl verify` mit genau diesem Aussteller auf. So ist belegt, dass ein
+  Fehler wirklich im Zertifikat steckt und nicht im eigenen Parser.
 
 Die erzeugten Dateien werden committet. ECDSA-Signaturen sind zufällig, ein
 erneuter Lauf erzeugt also andere Bytes; die CI erzeugt den Korpus deshalb nicht
@@ -185,11 +208,11 @@ seinen Prüfzeitpunkt.
 
 | Test | Ort | Prüft |
 | --- | --- | --- |
-| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Fragmente, Objekte, Werte jedes Zertifikats gegen OpenSSL, Pfade, vollständige Befundmenge |
+| Korpus-Test | `packages/core/test` | jeden Fall gegen `case.json`: Behälter, Fragmente, Objekte, Werte jedes Zertifikats gegen OpenSSL, Pfade und bevorzugter Pfad, Urteil je Kante gegen `openssl verify`, vollständige Befundmenge |
 | Katalog-Abdeckung | `packages/core/test` | jeder Code aus dem Befundkatalog kommt in mindestens einem `expect.findings` vor |
-| Leistung | `packages/core/test` | `perf/` wird in unter 1 s analysiert (Node, in der CI mit Spielraum) |
+| Leistung | `packages/core/test` | `perf/` wird in unter 1 s analysiert (Node; 3 s auf CI-Runnern, S-04-15) |
 | Lokaler Korpus | `packages/core/test` | Fälle in `corpus/local/` ohne `case.json` mit Mindesterwartung: kein `INPUT.UNREADABLE`, kein `INPUT.UNRECOGNIZED`, jedes Zertifikat liegt auf einem Pfad |
-| E2E | `apps/web/e2e` | einige Fälle durch die echte Oberfläche in Chromium, Firefox und WebKit |
+| E2E | `apps/web/e2e` | einige Fälle durch die echte Oberfläche in Chromium, Firefox und WebKit; seit Sprint 4 jede MVP-Signatur, `rsa-sizes`, die Vault-Rotation und die Zeit für `perf/` bis zur Anzeige |
 
 ## 6. Sicherheit
 

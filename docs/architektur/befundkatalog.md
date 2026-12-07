@@ -1,6 +1,6 @@
 # Befundkatalog (MVP)
 
-Stand: 07.12.2026 · Entwurf zur Abstimmung
+Stand: 07.12.2026 · umgesetzt bis Sprint 4, `MATCH.*` folgt in Sprint 6
 
 Jeder Befund hat einen festen Code, einen festen Schweregrad und im Code-Katalog
 Texte auf Deutsch und Englisch: was gefunden wurde, warum das ein Problem ist,
@@ -33,7 +33,8 @@ Sprints.
 | `INPUT.LIMIT_EXCEEDED` | Fehler | Eingabe zu groß oder zu tief verschachtelt, oder die Analyse wurde nach dem Timeout abgebrochen | – |
 | `VAULT.ISSUING_CA_NOT_ISSUER` | Fehler | `issuing_ca` in der Vault-Antwort hat `certificate` nicht ausgestellt | – |
 
-Umgesetzt seit Sprint 2: alle Codes dieses Abschnitts, dazu `CHAIN.DUPLICATE`;
+Umgesetzt seit Sprint 2: alle Codes dieses Abschnitts außer
+`VAULT.ISSUING_CA_NOT_ISSUER` (Sprint 4, S-04-7), dazu `CHAIN.DUPLICATE`;
 `INPUT.EXTENSION_UNREADABLE` seit Sprint 3.
 
 ### Parameter
@@ -64,6 +65,12 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 | `SIG.UNSUPPORTED` | Warnung | Signaturalgorithmus kann nicht geprüft werden, z. B. ML-DSA oder Brainpool | – |
 | `SIG.CSR_INVALID` | Fehler | CSR-Signatur ungültig; der Besitz des Keys ist nicht belegt | RFC 2986, 3 und 4.2 |
 
+Umgesetzt seit Sprint 4 (S-04-2): `SIG.INVALID` nur, wenn kein möglicher
+Aussteller angenommen ist (dann an jeder geprüften Kante); `SIG.SELF_INVALID`
+bei Roots und selbstsignierten Leafs; `SIG.UNSUPPORTED` an der Kante, bei
+Roots, selbstsignierten Leafs und CSRs, seit Sprint 3 auch für Algorithmen
+außerhalb des MVP.
+
 ## Chain-Aufbau
 
 | Code | Schweregrad | Befund | Quelle |
@@ -81,7 +88,34 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 
 Entschieden in der Planung von Sprint 4 (S-04-6): `CHAIN.ISSUER_MISSING` ist
 aufgeteilt. Endet ein Pfad an einem Intermediate, gilt `CHAIN.ROOT_MISSING`; ohne
-Vertrauensanker (U2) ist das eine Faustregel, deshalb nur ein Hinweis.
+Vertrauensanker (U2) ist das eine Faustregel, deshalb nur ein Hinweis. Beide
+nur, wenn kein Zertifikat im Bestand überhaupt Kandidat war; sonst erklären die
+Befunde an der Kante, warum er nicht passt.
+
+Umgesetzt seit Sprint 4: alle Codes dieses Abschnitts (`CHAIN.DUPLICATE` seit
+Sprint 2). `CHAIN.ORDER` und `CHAIN.UNRELATED_IN_BUNDLE` gelten je Eingabe mit
+mehreren Zertifikaten in fester Reihenfolge (S-04-12).
+
+### Parameter
+
+Bezug `Kante` heißt `{ kind: 'edge', from: Kind, to: Aussteller oder Platzhalter }`.
+Die Texte nennen beide Enden als `{child}` und `{issuer}`; die Oberfläche setzt
+dafür die Namen aus dem Bezug ein, sie sind keine Parameter.
+
+| Code | Bezug | Parameter |
+| --- | --- | --- |
+| `SIG.INVALID` | Kante | `algorithm`: Signaturalgorithmus des Kindes |
+| `SIG.SELF_INVALID`, `SIG.CSR_INVALID` | Objekt | `algorithm` |
+| `SIG.UNSUPPORTED` | Kante oder Objekt | `algorithm`, `reason` (`algorithm-unknown`, `key-import-failed`) |
+| `CHAIN.ISSUER_MISSING`, `CHAIN.ROOT_MISSING` | Kante zum Platzhalter | `expectedSubject`, `aki`, `aia` (erste caIssuers-URL); leer, wenn nicht vorhanden |
+| `CHAIN.NAME_MISMATCH` | Kante | `issuerName` (Issuer des Kindes), `subjectName` (Subject des Ausstellers) |
+| `CHAIN.KEY_ID_MISMATCH` | Kante | `aki`, `ski` |
+| `CHAIN.NAME_ENCODING_DIFFERS` | Kante | `childType`, `issuerType`: String-Typen am ersten abweichenden Wert |
+| `CHAIN.ORDER` | Fragment | `issuerAt`: Fragment des Ausstellers, das zu früh steht |
+| `CHAIN.UNRELATED_IN_BUNDLE` | Fragment | – |
+| `CHAIN.MULTIPLE_PATHS` | Objekt (Start der Pfade) | `count` |
+| `CHAIN.CYCLE` | alle Objekte des Zyklus | `length` |
+| `VAULT.ISSUING_CA_NOT_ISSUER` | Kante vom Zertifikat zu `issuing_ca` | – |
 
 ## Laufzeit
 
@@ -95,10 +129,9 @@ Umgesetzt seit Sprint 3, je Zertifikat (auch Roots, nie CSRs). Gültig heißt
 `notBefore ≤ t ≤ notAfter`, beide Grenzen gehören dazu. Parameter, alle mit
 Bezug auf das Objekt: `VALIDITY.EXPIRED` `notAfter` (ISO 8601) und `days` (seit
 Ablauf), `VALIDITY.NOT_YET_VALID` `notBefore` und `days` (bis Beginn),
-`VALIDITY.EXPIRES_SOON` `notAfter`, `days` (verbleibend) und `threshold` (30).
-Die Oberfläche formatiert die Zeitpunkte in UTC. Bei Kurzzeit-Zertifikaten
-(einige Tage Laufzeit) greift die feste Schwelle immer; siehe U13 in den
-offenen Punkten.
+`VALIDITY.EXPIRES_SOON` `notAfter`, `days` (verbleibend) und `threshold`
+(Schwelle dieses Zertifikats in Tagen, seit Sprint 4 min(30, ⅓ der Laufzeit),
+U13). Die Oberfläche formatiert die Zeitpunkte in UTC.
 
 ## Abgleich
 

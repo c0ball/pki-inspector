@@ -9,7 +9,7 @@ Stand: 07.12.2026
 | 1. Gesamtarchitektur planen und abstimmen | abgestimmte Architektur, offene Punkte entschieden | [`../architektur/`](../architektur/README.md) | abgestimmt am 07.12.2026 |
 | 2. Plan in Sprints schneiden, Scope je Sprint festhalten | Sprint-Schnitt mit Ziel, Scope und Abnahme je Sprint | [`sprint-schnitt.md`](sprint-schnitt.md) | geschrieben am 07.12.2026 |
 | 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | S1 bis S3 geplant und umgesetzt; S4 geplant und abgestimmt |
-| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | S1 bis S3 umgesetzt |
+| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | S1 bis S3 umgesetzt; S4 umgesetzt, Endabnahme offen |
 
 Regeln:
 
@@ -33,6 +33,6 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 | S1b | Gestaltung | [sprint-01b-gestaltung.md](sprint-01b-gestaltung.md) | abgeschlossen |
 | S2 | Eingabe und Erkennung | [sprint-02-eingabe.md](sprint-02-eingabe.md) | abgeschlossen |
 | S3 | Parser und Detailansicht | [sprint-03-parser.md](sprint-03-parser.md) | abgeschlossen |
-| S4 | Analyse-Engine | [sprint-04-analyse.md](sprint-04-analyse.md) | abgestimmt am 07.12.2026, Umsetzung läuft (nächster Schritt) |
+| S4 | Analyse-Engine | [sprint-04-analyse.md](sprint-04-analyse.md) | umgesetzt am 07.12.2026 (PR #12); Endabnahme durch den Projektinhaber (nächster Schritt) |
 | S5 | Chain-Graph | – | – |
 | S6 | Abgleich und MVP-Abnahme | – | – |
