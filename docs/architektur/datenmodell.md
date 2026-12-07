@@ -33,7 +33,7 @@ interface InputInfo {               // im Snapshot
   name: string;
   kind: 'file' | 'paste';
   byteLength: number;
-  container: 'pem' | 'der' | 'base64' | 'json' | 'vault-json' | 'vault-table' | 'pkcs7' | 'unknown';
+  container: 'pem' | 'der' | 'base64' | 'json' | 'vault-json' | 'vault-table' | 'ipa' | 'pkcs7' | 'unknown';
   fragments: FragmentId[];
 }
 
@@ -58,6 +58,7 @@ type Location =
   | { kind: 'json'; path: string; vaultRole?: VaultRole }        // 'data.ca_chain[1]'
   | { kind: 'json-pem-block'; path: string; index: number; label: string;
       vaultRole?: VaultRole }                                     // pem_bundle, ca_chain als String
+  | { kind: 'text-line'; line: number; label: string }            // 'Certificate:' von ipa cert-show
   | { kind: 'pkcs7-entry'; parent: FragmentId; index: number };   // Zertifikat in PKCS#7
 
 type VaultRole = 'certificate' | 'issuing_ca' | 'ca_chain' | 'private_key' | 'csr';
@@ -95,11 +96,11 @@ type ReasonCode =                   // Grund, warum ein Fragment kein Objekt wur
 
 ```ts
 type PkiObject = CertificateObject | CsrObject | PrivateKeyObject;   // v2: CrlObject
-type InventoryObject = PkiObject | UnparsedObject;
+type InventoryObject = PkiObject | UnreadableObject;
 
-interface UnparsedObject extends ObjectBase {   // nur bis Sprint 3
+interface UnreadableObject extends ObjectBase {   // DER gültig, Struktur nicht lesbar (S-03-11)
   kind: 'certificate' | 'csr';
-  parsed: false;                    // erkannt und per SHA-256 identifiziert, Felder noch nicht gelesen
+  parseError: { reason: 'der-invalid' | 'structure-invalid'; detail: string };
 }
 
 interface ObjectBase {
@@ -144,11 +145,12 @@ interface CertificateObject extends ObjectBase {
 ```ts
 interface CsrObject extends ObjectBase {
   kind: 'csr';
+  version: number;
   subject: NameInfo;
   publicKey: PublicKeyInfo;
   signatureAlgorithm: AlgorithmInfo;
   requestedExtensions: ExtensionInfo[];       // aus dem Attribut extensionRequest
-  attributes: { oid: string; name?: string; masked?: true }[];   // challengePassword nur „vorhanden“
+  attributes: { oid: string; value?: string; masked?: true }[];  // challengePassword nur „vorhanden“
   summary: { subjectAltNames: GeneralName[]; keyUsage: string[] | null; extKeyUsage: string[] | null };
 }
 ```
@@ -159,10 +161,11 @@ interface CsrObject extends ObjectBase {
 interface PrivateKeyObject extends ObjectBase {   // im Snapshot, ohne geheime Bytes
   kind: 'private-key';
   format: 'pkcs1' | 'pkcs8' | 'sec1' | 'pkcs8-encrypted' | 'pem-encrypted';
-  algorithm: KeyAlgorithm;                    // 'rsa' | 'ec' | 'ed25519' | 'unknown'
+  algorithm: KeyAlgorithm;                    // 'rsa' | 'ec' | 'ed25519' | 'ed448' | 'dsa' | 'ml-dsa' | 'unknown'
   params: { bits?: number; curve?: string };
-  publicKey: PublicKeyInfo | null;            // wenn aus dem Key ablesbar
-  publicKeySource: 'embedded' | 'probe-only' | 'unavailable';
+  publicKey: PublicKeyInfo | null;            // enthalten oder abgeleitet
+  publicKeySource: 'embedded' | 'derived' | 'probe-only' | 'unavailable';
+  importable: boolean | null;                 // als CryptoKey importiert; null: nicht versucht (S-03-4)
 }
 
 interface KeyVaultEntry {                     // nur im Worker, nie im Snapshot
@@ -173,8 +176,12 @@ interface KeyVaultEntry {                     // nur im Worker, nie im Snapshot
 ```
 
 `publicKeySource`: `embedded`, wenn der Key den Public Key enthält (RSA immer,
-EC und Ed25519 oft); `probe-only`, wenn nur die Signatur-Probe hilft;
-`unavailable` bei verschlüsselten Keys.
+EC und Ed25519 oft); `derived`, wenn der Worker ihn mit `@noble/curves` aus dem
+Private Key berechnet hat (EC auf P-256, P-384, P-521 und Ed25519, S-03-3);
+`probe-only` für andere Kurven, bei denen nur die Signatur-Probe hilft;
+`unavailable` bei verschlüsselten Keys. Für den Import baut der Worker ein
+PKCS#8 mit Public Key, das auch WebKit importiert (R1). Versucht wird der Import
+für RSA, ECDSA auf den drei NIST-Kurven und Ed25519.
 
 ### 2.4 Gemeinsame Bausteine
 
@@ -183,20 +190,22 @@ interface PublicKeyInfo {
   algorithm: KeyAlgorithm;
   oid: string;
   rsa?: { bits: number; exponent: string };
-  ec?: { curve: string };                     // 'P-256', 'P-384', 'P-521', sonst OID
+  ec?: { curve: string };                     // 'P-256', 'P-384', 'P-521', 'brainpoolP256r1' …, sonst OID
+  pss?: { hash: string; mgfHash: string; saltLength: number };   // Schlüssel id-RSASSA-PSS
   spkiSha256: string;                         // Identität des Keys über alle Objekte hinweg
   keyIdSha1: string;                          // SHA-1 des subjectPublicKey (RFC 5280, 4.2.1.2, Methode 1)
 }
 
 interface NameInfo {
   der: Uint8Array;
-  display: string;                            // RFC 4514
-  normalized: string;                         // Vergleichsform nach RFC 5280, 7.1 (Details Sprint 4)
-  rdns: {
+  display: string;                            // RFC 4514, wie OpenSSL mit -nameopt RFC2253
+  // normalized: Vergleichsform nach RFC 5280, 7.1, kommt mit Sprint 4 (R2)
+  rdns: {                                     // in Kodierreihenfolge (C zuerst)
     type: string;                             // OID
     shortName?: string;                       // CN, O, OU …
     value: string;
-    stringType: 'PrintableString' | 'UTF8String' | 'IA5String' | 'TeletexString' | 'BMPString' | 'other';
+    stringType: 'PrintableString' | 'UTF8String' | 'IA5String' | 'TeletexString' | 'BMPString'
+      | 'UniversalString' | 'VisibleString' | 'other';   // other: Wert als #hex
   }[][];
 }
 
@@ -205,19 +214,45 @@ interface ExtensionInfo {
   critical: boolean;
   der: Uint8Array;
   parsed: ParsedExtension | null;             // typisierte Union je bekannter Erweiterung
-  error?: string;
+  error?: 'der-invalid' | 'structure-invalid';   // nur bei bekannten, unlesbaren Erweiterungen
 }
+
+type ParsedExtension =                        // S-03-13, Details in packages/core/src/model/objects.ts
+  | { kind: 'basicConstraints'; ca: boolean; pathLen: number | null }
+  | { kind: 'keyUsage'; usages: KeyUsageBit[] }
+  | { kind: 'extKeyUsage'; purposes: string[] }
+  | { kind: 'subjectAltName' | 'issuerAltName'; names: GeneralName[] }
+  | { kind: 'subjectKeyIdentifier'; keyId: string }
+  | { kind: 'authorityKeyIdentifier'; keyId: string | null; issuer: GeneralName[]; serial: string | null }
+  | { kind: 'certificatePolicies' | 'policyMappings' | 'policyConstraints' | 'inhibitAnyPolicy' … }
+  | { kind: 'nameConstraints'; permitted: GeneralName[]; excluded: GeneralName[] }
+  | { kind: 'crlDistributionPoints' | 'freshestCrl'; points: DistributionPoint[] }
+  | { kind: 'authorityInfoAccess' | 'subjectInfoAccess'; descriptions: AccessDescription[] }
+  | { kind: 'subjectDirectoryAttributes'; attributes: string[] }
+  | { kind: 'sctList'; timestamps: { version: number; logId: string; timestamp: string }[] }
+  | { kind: 'precertPoison' };
+
+type ParseIssue =
+  | { kind: 'extension-unreadable'; oid: string; reason: 'der-invalid' | 'structure-invalid' }
+  | { kind: 'attribute-unreadable'; oid: string };
 ```
+
+- **GeneralName:** `type` ist `dns`, `ip`, `email`, `uri`, `directory`,
+  `registered-id`, `other-name` oder `other`; `value` ist der Anzeigewert (IP mit
+  `/Präfix` in Name Constraints, Namen in RFC 4514, otherName als `<OID-Name>: <Wert>`).
+- **Fingerprints und Key-IDs** sind Hex in Kleinbuchstaben ohne Trenner; die
+  Oberfläche zeigt sie in Großbuchstaben und Bytepaaren.
 
 ### 2.5 Identität und Duplikate
 
 - **Zertifikate und CSRs:** `id` = SHA-256 des DER. Dasselbe Zertifikat aus drei
   Quellen ist ein Objekt mit drei Fundstellen.
-- **Private Keys:** `id` = `key:` + SHA-256 des SPKI, wenn der Public Key offen
-  in der Struktur liegt (RSA immer, SEC1 und PKCS#8-EC meist, Ed25519 in PKCS#8
-  v2). Sonst `key:<InputId>-<n>`, die laufende Nummer des Keys in seiner Eingabe;
-  Sprint 3 leitet den Public Key dann ab (E9). Es gibt keinen Hash über die
-  geheimen Bytes. Derselbe Key als PKCS#1 und als PKCS#8 wird so ein Objekt.
+- **Private Keys:** `id` = `key:` + SHA-256 des SPKI. Fehlt der Public Key in
+  der Struktur, leitet der Worker ihn seit Sprint 3 ab (EC auf den NIST-Kurven,
+  Ed25519; E9, S-03-3). Nur verschlüsselte Keys und Keys anderer Kurven heißen
+  `key:<InputId>-<n>`, nach ihrer laufenden Nummer in der Eingabe. Es gibt keinen
+  Hash über die geheimen Bytes. Derselbe Key als PKCS#1, PKCS#8 und SEC1 wird so
+  ein Objekt.
 - **Platzhalter:** `missing:` + AKI oder Hash des Issuer-Namens, damit zwei
   Zertifikate mit demselben fehlenden Aussteller auf denselben Platzhalter zeigen.
 

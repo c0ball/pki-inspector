@@ -181,15 +181,78 @@ Abzeichen, Rollen und Chain aus den Mockups bleiben für S4 und S5.
 
 ## Abnahme
 
-- [ ] Für alle Korpus-Zertifikate stimmen Fingerprints, Seriennummer, Subject, Issuer, SANs und Laufzeit mit `openssl x509 -text` überein.
-- [ ] Alle Algorithmen des MVP und alle drei Key-Formate werden gelesen; fehlende Public Keys werden abgeleitet.
-- [ ] Keys aller drei Algorithmen sind in Chromium, Firefox und WebKit importierbar.
-- [ ] Steuer- und Bidi-Zeichen in Namen werden sichtbar gemacht, nicht ausgeführt.
-- [ ] Katalog-Abdeckung grün für die vier neuen Codes; Abdeckung `packages/core` ≥ 90 %.
-- [ ] E2E: Zertifikat ablegen → Details in beiden Sprachen, Ampel passend zum Prüfzeitpunkt; anderer Prüfzeitpunkt schaltet die Ampel; keine CSP-Verstöße, keine Anfragen nach dem Laden.
-- [ ] Screenshot-Baselines für Bestand, Zertifikats-, CSR- und Key-Details und den Prüfzeitpunkt, hell und dunkel; axe ohne Verstöße.
-- [ ] Zwischenabnahme der Mockups für CSR und Key; Endabnahme durch den Projektinhaber.
+- [x] Für alle Korpus-Zertifikate stimmen Fingerprints, Seriennummer, Subject, Issuer, SANs und Laufzeit mit `openssl x509 -text` überein.
+- [x] Alle Algorithmen des MVP und alle drei Key-Formate werden gelesen; fehlende Public Keys werden abgeleitet.
+- [x] Keys aller drei Algorithmen sind in Chromium, Firefox und WebKit importierbar.
+- [x] Steuer- und Bidi-Zeichen in Namen werden sichtbar gemacht, nicht ausgeführt.
+- [x] Katalog-Abdeckung grün für die vier neuen Codes; Abdeckung `packages/core` ≥ 90 %.
+- [x] E2E: Zertifikat ablegen → Details in beiden Sprachen, Ampel passend zum Prüfzeitpunkt; anderer Prüfzeitpunkt schaltet die Ampel; keine CSP-Verstöße, keine Anfragen nach dem Laden.
+- [x] Screenshot-Baselines für Bestand, Zertifikats-, CSR- und Key-Details und den Prüfzeitpunkt, hell und dunkel; axe ohne Verstöße.
+- [x] Zwischenabnahme der Mockups für CSR und Key (07.12.2026).
+- [ ] Endabnahme durch den Projektinhaber.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 07.12.2026 auf `sprint/03-parser`, PR #9. Zwischenabnahme der
+Mockups 10 (CSR) und 11 (Key) am 07.12.2026 bestanden. Lokal grün: Lint, Typen,
+Lint-Probe, 167 Kern- und Korpustests (Abdeckung `packages/core` 94 % der
+Zeilen), 155 Web- und Komponententests, E2E in drei Browsern (bis auf die
+bekannte R1-Ausnahme von WebKit auf macOS, die nur den rohen WebCrypto-Import
+prüft), 56 Screenshot-Tests. Der Korpus hat 74 Fälle, 24 davon neu in diesem
+Sprint; jedes Zertifikat darin stimmt mit OpenSSL überein. Offen ist die
+Endabnahme.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Importieren alle drei Browser das ergänzte PKCS#8 eines EC-Keys ohne ursprünglichen Public Key? | ja; ein E2E-Test importiert RSA, EC ohne Public Key und Ed25519 in Chromium, Firefox und WebKit. Damit ist R1 für die App gelöst |
+| Liefert `openssl x509` alle Werte aus S-03-9 maschinenlesbar? | ja, auch für Ed448, Brainpool und DSA. Für ein kaputtes SAN gibt OpenSSL Unsinn aus; die SANs entfallen dann im Vergleich. In OpenSSL 4.1.1 verändert `-ext` den Fingerprint im selben Aufruf, deshalb ein eigener Aufruf |
+| Läuft Pebble mit certbot `standalone` ohne offene Ports nach außen? | ja; mit `PEBBLE_VA_ALWAYS_VALID` braucht es auch keinen `pebble-challtestsrv` |
+| Passt der React-Aria-`DatePicker` in die CSP? | nicht nötig: Kalender und Uhrzeitfeld stehen direkt im Dialog, ohne Popover. Keine CSP-Verstöße (E2E) |
+
+### Abweichungen vom Plan
+
+- **Prüfzeitpunkt:** `Calendar` und `TimeField` im Dialog statt `DatePicker`
+  mit Popover (S-03-6). Der Dialog-Baustein bekam dafür `primary`: Schließen
+  wird zu „Abbrechen“, die Hauptaktion steht am Ende.
+- **Let’s Encrypt ohne `pebble-challtestsrv`** (S-03-21), siehe oben. Pebble
+  bestimmt die Laufzeit; einmal bekam ein ECDSA-Zertifikat nur 6 Tage. Daraus
+  wurde der offene Punkt U13 (Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten).
+- **Namen wie OpenSSL:** Die Werte eines mehrwertigen RDN stehen umgekehrt, und
+  `emailAddress` heißt so statt `E`, damit die Anzeige mit
+  `openssl x509 -nameopt RFC2253` übereinstimmt. `NameInfo.normalized` fällt bis
+  S4 weg (R2), statt einen ungenauen Wert vorzuhalten.
+- **Erkennung:** Neben `Certificate:` liest sie auch `Certificate chain:` in
+  `ipa cert-show`; neuer Behälter `ipa`, neue Fundstelle `text-line`.
+- **Grenzregel:** `tools` dürfen die öffentliche API des Kerns nutzen; das
+  Werkzeug `crosscheck` liest das DER über die Erkennung.
+- **Testschlüssel:** `corpus/keys` hat drei neue Schlüssel (Ed448,
+  brainpoolP256r1, DSA). Die Salzlänge des `id-RSASSA-PSS`-Keys bleibt beim
+  Standard, weil die Node-Typen sie nur als Text annehmen.
+- **Bestand:** Kommen mehrere Eingaben auf einmal, bleiben ihre Zeilen zu; eine
+  einzelne neue Eingabe öffnet sich. Das Einfügefeld steht unten.
+- **Bundle:** Das Haupt-Bundle wuchs von 546 KB auf 808 KB (unkomprimiert),
+  vor allem durch die Texte aller Sprachen, die React Aria für Kalender,
+  Datumsfeld und Disclosure mitbringt. Parser und `@noble/curves` liegen nur im
+  Worker (114 KB). Kein Aufteilen in S3 (S-03-12).
+
+### Unterwegs behobene Fehler
+
+- Der Kalender war in der deutschen Oberfläche englisch und begann am Sonntag;
+  die App gibt React Aria ihre Sprache jetzt über `I18nProvider` weiter.
+- Firefox beendet Transitions auf versteckten Elementen nie; die Fragmentzeilen
+  einer zugeklappten Eingabe hielten so das Warten auf Animationen auf. Die
+  Zeilen haben keine Transition mehr.
+- Die Testhilfe, die den Prüfzeitpunkt für Screenshots setzt, las anfangs die
+  Überschrift des Kalenders falsch („Date, December 2026“ für Screenreader) und
+  blätterte zehn Jahre zurück; die Bilder zeigten das, bevor sie committet wurden.
+
+### Offen
+
+- Endabnahme durch den Projektinhaber; Durchsicht der Befundtexte DE/EN.
+- U13: Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten, in der Planung von S4.
+- Bundle: Die Sprachtexte von React Aria ließen sich mit
+  `@react-aria/optimize-locales-plugin` auf Deutsch und Englisch begrenzen;
+  Entscheidung in der Planung von S4.
+- Rollen, Signaturen, Chain: S4 und S5.

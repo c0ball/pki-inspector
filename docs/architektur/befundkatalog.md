@@ -33,8 +33,8 @@ Sprints.
 | `INPUT.LIMIT_EXCEEDED` | Fehler | Eingabe zu groß oder zu tief verschachtelt, oder die Analyse wurde nach dem Timeout abgebrochen | – |
 | `VAULT.ISSUING_CA_NOT_ISSUER` | Fehler | `issuing_ca` in der Vault-Antwort hat `certificate` nicht ausgestellt | – |
 
-Umgesetzt seit Sprint 2: alle Codes dieses Abschnitts außer
-`INPUT.EXTENSION_UNREADABLE` (Sprint 3), dazu `CHAIN.DUPLICATE`.
+Umgesetzt seit Sprint 2: alle Codes dieses Abschnitts, dazu `CHAIN.DUPLICATE`;
+`INPUT.EXTENSION_UNREADABLE` seit Sprint 3.
 
 ### Parameter
 
@@ -46,7 +46,8 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 | --- | --- | --- |
 | `INPUT.REPAIRED` | Fragment | `repairs`: Reparaturen, durch Komma getrennt (`escaped-newlines`, `missing-line-breaks`, `whitespace`, `line-length`, `padding`) |
 | `INPUT.UNRECOGNIZED` | Fragment oder Eingabe | `reason` (`binary-unknown`, `pem-label-unknown`, `openssh-key`, `json-without-pki`, `text-without-pki`, `der-unknown`), `firstBytes` (16 Bytes hex), `label` bei unbekanntem PEM-Label |
-| `INPUT.UNREADABLE` | Fragment | `reason` (`base64-invalid`, `pem-end-missing`, `der-truncated`, `der-invalid`), `firstBytes`, `type` |
+| `INPUT.UNREADABLE` | Fragment | `reason` (`base64-invalid`, `pem-end-missing`, `der-truncated`, `der-invalid`, seit Sprint 3 `structure-invalid`), `firstBytes`, `type` |
+| `INPUT.EXTENSION_UNREADABLE` | Objekt | `oid`, `reason` (`der-invalid`, `structure-invalid`); die Oberfläche zeigt den Namen aus dem OID-Verzeichnis |
 | `INPUT.NOT_YET_SUPPORTED` | Fragment | `type` (`pkcs12`, `crl`, `public-key`) |
 | `INPUT.PKCS7_EXTRA_CONTENT` | Fragment | `content` (`crl`, `signed-data`) |
 | `INPUT.LABEL_MISMATCH` | Fragment | `label`, `detected` |
@@ -88,6 +89,15 @@ Vertrauensanker (U2) lässt sich beides aber nicht sicher unterscheiden.
 | `VALIDITY.EXPIRED` | Fehler | Zum Prüfzeitpunkt abgelaufen | RFC 5280, 4.1.2.5 und 6.1.3 (a)(2) |
 | `VALIDITY.NOT_YET_VALID` | Fehler | Zum Prüfzeitpunkt noch nicht gültig | RFC 5280, 4.1.2.5 und 6.1.3 (a)(2) |
 | `VALIDITY.EXPIRES_SOON` | Warnung | Läuft in weniger als 30 Tagen ab | – |
+
+Umgesetzt seit Sprint 3, je Zertifikat (auch Roots, nie CSRs). Gültig heißt
+`notBefore ≤ t ≤ notAfter`, beide Grenzen gehören dazu. Parameter, alle mit
+Bezug auf das Objekt: `VALIDITY.EXPIRED` `notAfter` (ISO 8601) und `days` (seit
+Ablauf), `VALIDITY.NOT_YET_VALID` `notBefore` und `days` (bis Beginn),
+`VALIDITY.EXPIRES_SOON` `notAfter`, `days` (verbleibend) und `threshold` (30).
+Die Oberfläche formatiert die Zeitpunkte in UTC. Bei Kurzzeit-Zertifikaten
+(einige Tage Laufzeit) greift die feste Schwelle immer; siehe U13 in den
+offenen Punkten.
 
 ## Abgleich
 
