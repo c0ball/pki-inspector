@@ -5,9 +5,11 @@ import {
   findingTextsDe,
   findingTextsEn,
   type Finding,
+  type Severity,
 } from "@pki-inspector/core";
 import { useState } from "react";
 import { Panel } from "../../components/Panel.tsx";
+import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { EmptyState } from "../../components/StateMessage.tsx";
 import { StatusMark } from "../../components/status/StatusMark.tsx";
 import { formatMessage } from "../../i18n/i18n.ts";
@@ -34,10 +36,11 @@ export function FindingsPanel() {
   const locale = usePreferences((state) => state.locale);
   const snapshot = useEngine((state) => state.snapshot);
   const [open, setOpen] = useState<string | null>(null);
+  const [filter, setFilter] = useState<"all" | Severity>("all");
   const selected = useSelection((state) => state.selected);
   const select = useSelection((state) => state.select);
   const texts = locale === "de" ? findingTextsDe : findingTextsEn;
-  const findings = [...snapshot.findings]
+  const all = [...snapshot.findings]
     .map((finding, index) => ({
       finding,
       key: `${finding.code}-${String(index)}`,
@@ -46,6 +49,12 @@ export function FindingsPanel() {
       (a, b) =>
         severityOrder[a.finding.severity] - severityOrder[b.finding.severity],
     );
+  const count = (severity: Severity) =>
+    all.filter(({ finding }) => finding.severity === severity).length;
+  const findings =
+    filter === "all"
+      ? all
+      : all.filter(({ finding }) => finding.severity === filter);
 
   const render = (finding: Finding, text: string): string =>
     formatMessage(locale, text, localParams(snapshot, finding, t, locale));
@@ -55,11 +64,35 @@ export function FindingsPanel() {
     <Panel
       area="findings"
       title={t("panel.findings.title")}
+      tools={
+        all.length === 0 ? undefined : (
+          <SegmentedControl
+            size="small"
+            aria-label={t("findings.filter")}
+            items={[
+              { id: "all", label: t("findings.all"), count: all.length },
+              {
+                id: "error",
+                label: t("findings.errors"),
+                count: count("error"),
+              },
+              {
+                id: "warning",
+                label: t("findings.warnings"),
+                count: count("warning"),
+              },
+              { id: "info", label: t("findings.notes"), count: count("info") },
+            ]}
+            selected={filter}
+            onChange={setFilter}
+          />
+        )
+      }
       detail={
-        findings.length === 0
+        all.length === 0
           ? t("findings.checkedAt", { date: checkedAt })
           : t("findings.countCheckedAt", {
-              count: findings.length,
+              count: all.length,
               date: checkedAt,
             })
       }

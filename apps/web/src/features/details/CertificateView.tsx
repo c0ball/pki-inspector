@@ -26,7 +26,10 @@ import { UnsafeText } from "../../components/values/UnsafeText.tsx";
 import { useT } from "../../i18n/useT.ts";
 import { usePreferences } from "../../state/preferences.ts";
 import { algorithmLabel, kindOf, objectName } from "../inventory/objects.ts";
+import { inNoPath } from "../analysis/graphInfo.ts";
 import { generalName } from "./extensions.ts";
+import { IssuerSection } from "./IssuerSection.tsx";
+import { SignatureBadge } from "./SignatureBadge.tsx";
 import { ExtensionList, NameFields, Occurrences } from "./parts.tsx";
 import styles from "./Details.module.css";
 
@@ -60,7 +63,7 @@ export function CertificateView({
   return (
     <article className={styles.details}>
       <header className={styles.head}>
-        <RoleBadge role={kindOf(certificate, t).role} />
+        <RoleBadge role={kindOf(certificate, t, snapshot).role} />
         <h3 className={styles.name}>
           <UnsafeText value={objectName(certificate, t)} />
         </h3>
@@ -74,7 +77,7 @@ export function CertificateView({
             </>
           )}
         </p>
-        {validity.state !== "valid" && (
+        {
           <div className={styles.badges}>
             {validity.state === "expiring" && (
               <StatusMark
@@ -103,8 +106,16 @@ export function CertificateView({
                 })}
               />
             )}
+            <SignatureBadge snapshot={snapshot} id={certificate.id} />
+            {inNoPath(snapshot, certificate.id) && (
+              <StatusMark
+                state="info"
+                variant="badge"
+                label={t("details.inNoPath")}
+              />
+            )}
           </div>
-        )}
+        }
       </header>
 
       <Section title={t("details.validity")}>
@@ -160,6 +171,8 @@ export function CertificateView({
       <Section title={t("details.issuer")}>
         <NameFields name={certificate.issuer} />
       </Section>
+
+      <IssuerSection snapshot={snapshot} id={certificate.id} />
 
       <Section title={t("details.publicKey")}>
         <Fields

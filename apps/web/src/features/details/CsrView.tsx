@@ -8,6 +8,7 @@ import { UnsafeText } from "../../components/values/UnsafeText.tsx";
 import { useT } from "../../i18n/useT.ts";
 import { algorithmLabel, objectName } from "../inventory/objects.ts";
 import { generalName } from "./extensions.ts";
+import { SignatureBadge } from "./SignatureBadge.tsx";
 import { ExtensionList, NameFields, Occurrences } from "./parts.tsx";
 import styles from "./Details.module.css";
 
@@ -28,6 +29,9 @@ export function CsrView({
           <UnsafeText value={objectName(csr, t)} />
         </h3>
         <p className={styles.issuer}>{t("details.csrKind")}</p>
+        <div className={styles.badges}>
+          <SignatureBadge snapshot={snapshot} id={csr.id} />
+        </div>
       </header>
 
       <Section title={t("details.requestedSubject")}>
