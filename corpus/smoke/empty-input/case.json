@@ -1,0 +1,12 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "No input at all yields an empty snapshot",
+  "inputs": [],
+  "validationTime": "2027-01-01T00:00:00Z",
+  "expect": {
+    "containers": [],
+    "objects": { "certificate": 0, "csr": 0, "privateKey": 0 },
+    "paths": [],
+    "findings": []
+  }
+}
