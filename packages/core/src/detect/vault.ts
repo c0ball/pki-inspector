@@ -25,6 +25,9 @@ const vaultMarkers = [
   "expiration",
   "issuer_id",
   "key_id",
+  // vault read pki/cert/<serial> answers with these instead
+  "authority_key_id",
+  "revocation_time",
 ];
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

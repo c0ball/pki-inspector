@@ -1,0 +1,43 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V8: pki/root/sign-intermediate; ca_chain contains the issued certificate itself",
+  "inputs": [
+    "response.json"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault write -format=json pki/root/sign-intermediate csr=…",
+  "expect": {
+    "containers": [
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 0,
+      "privateKey": 0
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.ca_chain[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.ca_chain[1]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.certificate",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.issuing_ca",
+        "type": "certificate",
+        "role": "issuing_ca"
+      }
+    ],
+    "findings": []
+  }
+}

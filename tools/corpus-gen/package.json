@@ -9,6 +9,7 @@
     "keys": "node src/generate-keys.ts",
     "webcrypto-vectors": "node src/generate-webcrypto-vectors.ts",
     "formats": "node src/formats.ts",
+    "vault": "node src/vault.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

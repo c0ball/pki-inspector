@@ -1,0 +1,14 @@
+{
+  "request_id": "e12bf9ac-73c3-0314-4702-26660b00e51c",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "authority_key_id": "58:2f:27:2c:8c:f0:d0:b7:ce:41:e4:5c:0b:53:82:58:cc:63:62:e2",
+    "certificate": "-----BEGIN CERTIFICATE-----\nMIICkDCCAXigAwIBAgIUO0IBeHSSmL1PWr7jSkTgaXa90kUwDQYJKoZIhvcNAQEL\nBQAwJDEiMCAGA1UEAxMZQ29ycHVzIFZhdWx0IEludGVybWVkaWF0ZTAeFw0yNjEy\nMDcxNTI1MDVaFw0zMTEyMDYxNTI1MzVaMBoxGDAWBgNVBAMTD3Y3LmV4YW1wbGUu\ndGVzdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABL5jgBVZIYCxFw4mY8wn9IwN\nfCviuYc5infbeMW6zAGpRFnRATcx9KR+DZkF8+fgOYw+mm3zz/2Rk1ZbLPeSb0Cj\ngY4wgYswDgYDVR0PAQH/BAQDAgOoMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEF\nBQcDAjAdBgNVHQ4EFgQU95ORRu4WlgILKUFmXf8I9BHN1iUwHwYDVR0jBBgwFoAU\nWC8nLIzw0LfOQeRcC1OCWMxjYuIwGgYDVR0RBBMwEYIPdjcuZXhhbXBsZS50ZXN0\nMA0GCSqGSIb3DQEBCwUAA4IBAQDFElkQkUIEso8nhIDcHtg5d26OK5JeZH3S4flo\nRF7C2LXGCDbrwGTj1cBfjwix8HfuINhMEgUiR5XqVuuEqdnbKFDfDwvN7IvlCVuU\nsftefVcoGnc0WYYbB2TBJPfYMBfXXxInXCn4UsSMVmCY57XuSJDytTM2czfBpyQt\nyFjaKcuqCNY++Pzm+9oqUoHUJ+nDJ14zOx+L/7qINQaSK8xgGtC1j8lKFUZN/EZT\nZtZNzg5SHclcCzAQy0uxLeaRNwHxxnvhOi8bOGLEk72SnJ+TbyIBaTgPrGSVbyZD\nx5lgLlc/VCVu1nKXNQprGZs2GyRSrixeF1MztVmpsky+/EvG\n-----END CERTIFICATE-----",
+    "revocation_reason": 0,
+    "revocation_time": 0,
+    "revocation_time_rfc3339": ""
+  },
+  "warnings": null
+}

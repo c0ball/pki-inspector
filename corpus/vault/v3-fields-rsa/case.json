@@ -1,0 +1,50 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V3: -field=certificate, issuing_ca, ca_chain and private_key (four issuances); ca_chain in the Go list format",
+  "inputs": [
+    "certificate.pem",
+    "issuing_ca.pem",
+    "ca_chain.pem",
+    "private_key.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault write -field=<field> pki_int/issue/rsa …",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 0,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "certificate.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "issuing_ca.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "ca_chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "private_key.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "private_key.pem"
+      }
+    ]
+  }
+}
