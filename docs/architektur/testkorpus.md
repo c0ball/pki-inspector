@@ -21,7 +21,7 @@ corpus/
 ├── keys/                   feste Testschlüssel für alle Generatoren
 ├── smoke/                  Minimalfälle für den Runner selbst
 ├── vault/                  echte Ausgaben eines Vault-Dev-Servers
-├── letsencrypt/            certbot-Layout gegen Pebble; öffentliche LE-Chains
+├── letsencrypt/            certbot-Layout gegen Pebble
 ├── idm/                    Formate von Red Hat IdM/FreeIPA
 ├── formats/                Kodierungsvarianten und Reparaturfälle
 ├── algorithms/             je Algorithmus eine Chain Root → Intermediate → Leaf
@@ -70,7 +70,7 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
 | Ordner | Inhalt | Herkunft |
 | --- | --- | --- |
 | `vault/` | alle Ausgaben aus dem Abnahmeumfang (3.1), je Ausgabe ein Fall `v<n>-<thema>` (22 Fälle) | Vault-Dev-Server im Container, der Generator ruft CLI und API auf und speichert die Ausgaben unverändert; V9 kopiert er per Playwright aus der Weboberfläche |
-| `letsencrypt/` | `cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem` im certbot-Layout | certbot gegen Pebble (ACME-Testserver von Let’s Encrypt) im Container; dazu öffentliche Chains echter LE-Zertifikate, nur Zertifikate |
+| `letsencrypt/` | `cert.pem`, `chain.pem`, `fullchain.pem`, `privkey.pem` im certbot-Layout | certbot gegen Pebble (ACME-Testserver von Let’s Encrypt) im Container; keine echten LE-Chains (S-03-1) |
 | `idm/` | `ipa cert-show`-Ausgabe (einzeiliges Base64-DER ohne Header), certmonger-PEM | synthetisch aus einer eigenen Test-CA; echte Beispiele nur, wenn bereinigt (U6) |
 | `formats/` | (27 Fälle) CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
 | `algorithms/` | RSA 2048/3072/4096 mit PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519; zusätzlich je ein CSR und ein Key in PKCS#1, PKCS#8 und SEC1 | Generator |

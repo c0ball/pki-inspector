@@ -103,9 +103,9 @@ Inhalte selbst wieder auf:
    Verwerfen.
 
 Umgesetzt in `packages/core/src/detect/` (Sprint 2) mit einem eigenen, strengen
-DER-Leser für die Typbestimmung; `asn1js` und `@peculiar/x509` lesen erst ab
-Sprint 3 die Felder. Was erkannt, aber noch nicht gelesen ist, steht als
-`UnparsedObject` im Bestand (siehe [Datenmodell](datenmodell.md#2-objekte)).
+DER-Leser für die Typbestimmung. Auf demselben DER-Leser liest ab Sprint 3 der
+eigene Parser die Felder (2.2). Was erkannt, aber noch nicht gelesen ist, steht
+bis dahin als `UnparsedObject` im Bestand (siehe [Datenmodell](datenmodell.md#2-objekte)).
 
 #### Grenzen der Erkennung
 
@@ -127,12 +127,13 @@ unter dem Timeout.
 
 ### 2.2 Parser
 
-- **Stufe 1, ASN.1** (`asn1js`): gelingt bei jedem gültigen DER, auch wenn der
-  Inhalt fachlich kaputt ist. Byte-Positionen werden von Anfang an mitgeführt;
-  darauf baut die ASN.1-Ansicht in v1 auf.
-- **Stufe 2, Typ** (`@peculiar/x509` für Zertifikate, CSRs und PKCS#7 über
-  `X509Certificates`, eigene schlanke Parser für Keys): Scheitert sie, bleibt das
-  Objekt mit Fehlergrund im Bestand.
+- **Stufe 1, ASN.1** (eigener, strenger DER-Leser aus Sprint 2): gelingt bei
+  jedem gültigen DER, auch wenn der Inhalt fachlich kaputt ist. Byte-Positionen
+  werden von Anfang an mitgeführt; darauf baut die ASN.1-Ansicht in v1 auf.
+- **Stufe 2, Typ** (eigene Parser für Zertifikate, CSRs, PKCS#7 und Keys auf dem
+  DER-Baum, S-03-2): Scheitert sie, bleibt das Objekt mit Fehlergrund im Bestand.
+  Eine unlesbare Erweiterung lässt das übrige Objekt lesbar. Die Korrektheit
+  sichert der Abgleich jedes Korpus-Zertifikats mit OpenSSL.
 - **Private Keys:** PKCS#1 und SEC1 werden nach PKCS#8 umgesetzt, damit
   WebCrypto sie importieren kann. Import nur als nicht extrahierbarer
   `CryptoKey`.
@@ -182,13 +183,13 @@ deterministisch und erlaubt später „prüfen zum Zeitpunkt X“.
 | --- | --- | --- | --- |
 | E1 | Monorepo mit zwei Paketen: `packages/core` (reines TypeScript, ohne DOM und React) und `apps/web` | Grenze technisch erzwungen; Kern in Node testbar, das WebCrypto mitbringt; später eine CLI möglich | ein Paket mit Ordnergrenzen |
 | E2 | Ganze Pipeline im Worker, Key-Tresor dort | Keys erreichen die Oberfläche nie; fremde Eingaben isoliert, Worker bei Hängern beendbar; Oberfläche flüssig | nur Signaturprüfung im Worker |
-| E3 | Zweistufiges Parsen (ASN.1 immer, Typ wenn möglich) | „Tolerantes Einlesen“; Grundlage der ASN.1-Ansicht | nur typisiertes Parsen |
-| E4 | Eigener toleranter PEM-Scanner vor `@peculiar/x509` | `PemConverter` erwartet laut Doku die PEM-Grammatik und bricht bei falschen Headern ab | Eingabe vorher per Regex glätten |
+| E3 | Zweistufiges Parsen (ASN.1 immer, Typ wenn möglich), beides mit eigenem Code auf dem DER-Leser (Sprint 3, S-03-2) | „Tolerantes Einlesen“; Grundlage der ASN.1-Ansicht; Positionen und String-Typen liegen direkt vor; keine Laufzeit-Abhängigkeit für das Parsen | `asn1js` und `@peculiar/x509` (ursprüngliche Wahl, bis Sprint 3) |
+| E4 | Eigener toleranter PEM-Scanner vor dem Parser | strenge PEM-Leser wie `PemConverter` aus `@peculiar/x509` erwarten die PEM-Grammatik und brechen bei falschen Headern ab | Eingabe vorher per Regex glätten |
 | E5 | Generischer JSON-Walker plus Vault-Adapter | Vault in allen Varianten, Kubernetes und andere JSON-Quellen mit einem Mechanismus | fester Parser nur für Vault-Felder |
-| E6 | Eigener Graph-Aufbau statt `X509ChainBuilder` | Der Builder liefert laut Doku genau eine Kette; gebraucht werden alle Kandidaten, gescheiterte Kanten, Platzhalter und mehrere Pfade. Die Bibliothek dient für Parsen und `verify()` | Builder nutzen und ergänzen |
+| E6 | Eigener Graph-Aufbau statt `X509ChainBuilder` | Der Builder liefert laut Doku genau eine Kette; gebraucht werden alle Kandidaten, gescheiterte Kanten, Platzhalter und mehrere Pfade. Signaturen prüft WebCrypto direkt (S-03-2) | Builder nutzen und ergänzen |
 | E7 | Befunde als Daten (Code und Parameter), Texte nur im Katalog | Zweisprachigkeit, Tests über Codes, Berichte und JSON-Export später ohne Umbau | Texte in den Regeln |
 | E8 | elkjs für das Graph-Layout, in einem eigenen Worker | wie in den Anforderungen vorgeschlagen; gutes Schichtenlayout mit Kantenführung, auch bei Cross-Zertifikaten und mehreren Pfaden. Das harte Größenbudget entfällt (W9). `elk.bundled.js` (0.12.2) hat minifiziert 1,65 MB. Lizenz EPL-2.0 oder GPL-3.0; wir nutzen EPL-2.0 und nennen die Bezugsquelle des Quelltexts in den Drittlizenzen. Ob elkjs erst mit dem ersten Graph nachgeladen wird, entscheidet Sprint 5 | eigenes Schichtenlayout; `@dagrejs/dagre` |
-| E9 | Key-Abgleich strukturell über den Public Key; fehlt er im EC-Key, wird er mit `@noble/curves` abgeleitet; Signatur-Probe nur als letzte Prüfung | RSA-Keys enthalten n und e, EC- und Ed25519-Keys oft den Public Key. WebKit auf macOS importiert EC-Keys ohne Public Key nicht (R1, Sprint 1), die Probe allein reicht also nicht | nur Signatur-Probe |
+| E9 | Key-Abgleich strukturell über den Public Key; fehlt er im EC- oder Ed25519-Key, wird er mit `@noble/curves` abgeleitet (ab Sprint 3, S-03-3); Signatur-Probe nur als letzte Prüfung | RSA-Keys enthalten n und e, EC- und Ed25519-Keys oft den Public Key. WebKit auf macOS importiert EC-Keys ohne Public Key nicht (R1, Sprint 1), die Probe allein reicht also nicht | nur Signatur-Probe |
 | E10 | Algorithmen als Verzeichnis je OID | „nicht prüfbar“ statt „ungültig“; ML-DSA kommt später als Eintrag dazu | feste Fallunterscheidung |
 | E11 | Prüfzeitpunkt als Parameter | deterministische Tests; „prüfen zum Zeitpunkt X“ später | immer `Date.now()` |
 | E12 | Grenzen für Eingaben und Worker-Timeout; Werte seit Sprint 2 in [2.1](#grenzen-der-erkennung) | feindliche oder kaputte Dateien dürfen die App nicht aufhängen | keine Grenzen |
@@ -271,7 +272,7 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 | Oberfläche | React 19.3, React Aria Components, CSS Modules | zugängliche Bausteine ohne `<style>`-Injection (S-01-9) |
 | Schriften und Icons | Instrument Sans und Fragment Mono (Fontsource 5.3, OFL-1.1), selbst gehostet; Phosphor Icons 2.1 (MIT) plus eigene Rollen-Symbole | E18, S-01b-7, S-01b-8; ersetzt die Systemschriften aus S-01-10 |
 | Zustand | Zustand 5 | S-01-9 |
-| Parsing | `@peculiar/x509` 3.x (MIT), `asn1js` 4.x (BSD-3-Clause) | PKCS#7 über `X509Certificates` aus `@peculiar/x509`; `pkijs` 4.x (BSD-3-Clause) frühestens ab v2 für PKCS#12 und CRL |
+| Parsing | eigener DER-Leser und eigene Parser im Kern; `@noble/curves` 2.x (MIT) zum Ableiten fehlender Public Keys | E3, S-03-2, S-03-3; `@peculiar/x509` nur als Dev-Abhängigkeit des Korpus-Generators. Für PKCS#12 und CRL in v2 wird neu entschieden |
 | Krypto | WebCrypto | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 |
 | Graph-Layout | elkjs 0.12.x (EPL-2.0) | siehe E8 |
 | Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container; Screenshot-Tests in Chromium im Playwright-Container), axe-core | S-01-8, S-01-23, S-01-29, S-01b-9 |

@@ -32,7 +32,7 @@ sinnvollen Zeitpunkt.
 | U12 | Gegenprobe der Vault-Metadaten | vor v1 | offen |
 | R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | entschieden |
 | R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | offen |
-| R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | offen |
+| R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | entschieden |
 | R4 | Randfälle bei Algorithmen | Sprint-Planung Analyse | offen |
 
 ## Widersprüche
@@ -270,7 +270,7 @@ PKCS#7 herauszulösen ist wenig Aufwand.
 wenn `.p7b` in deinem Alltag vorkommt.
 
 **Entscheidung (07.12.2026):** PKCS#7 kommt ins MVP: die enthaltenen Zertifikate
-werden gelesen (über `X509Certificates` aus `@peculiar/x509`). Enthaltene CRLs
+werden gelesen (Sprint 2 mit eigenem Leser statt `X509Certificates` aus `@peculiar/x509`). Enthaltene CRLs
 oder signierte Daten meldet `INPUT.PKCS7_EXTRA_CONTENT`. Die Konvertierung
 PKCS#7 → PEM bleibt beim Export in v1.
 
@@ -342,6 +342,10 @@ der Analyse fest.
 Die ASN.1-Ansicht in v1 braucht für jedes Feld Offset und Länge. Ob `asn1js` das
 ausreichend liefert, ist zu prüfen; sonst ein eigener, kleiner DER-Walker für
 Stufe 1.
+
+**Entscheidung (07.12.2026, S-03-2):** Stufe 1 ist der eigene DER-Leser aus
+Sprint 2, der Positionen von Anfang an mitführt. Auch Stufe 2 ist eigener Code;
+`asn1js` und `@peculiar/x509` entfallen in der App.
 
 ### R4 · Randfälle bei Algorithmen
 
