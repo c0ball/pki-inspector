@@ -67,7 +67,17 @@ export default defineConfig(
   {
     files: ["**/*.{js,ts,tsx}"],
     plugins: { local: { rules: { "spdx-header": spdxHeaderRule } } },
-    rules: { "local/spdx-header": "error" },
+    rules: {
+      "local/spdx-header": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
   },
 
   // Browser code
