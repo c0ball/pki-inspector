@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.wrapper {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.banner {
+  padding: var(--space-3) var(--space-3) 0;
+  background: var(--color-window);
+}
+
+.banner:empty {
+  display: none;
+}
+
+.workspace {
+  --inventory-width: 19.5rem;
+  --details-width: 25rem;
+  --findings-height: 15.5rem;
+  flex: 1;
+  display: grid;
+  grid-template-columns:
+    var(--inventory-width) minmax(0, 1fr)
+    var(--details-width);
+  grid-template-rows: minmax(0, 1fr) var(--findings-height);
+  grid-template-areas:
+    "input graph details"
+    "input findings findings";
+  min-height: 0;
+  background: var(--color-surface);
+}
+
+.banner:not(:empty) + .workspace {
+  margin-top: var(--space-3);
+  border-top: var(--separator-width) solid var(--color-separator);
+}
+
+.workspace > [data-area="input"] {
+  border-inline-end: var(--separator-width) solid var(--color-separator);
+}
+
+.workspace > [data-area="details"] {
+  border-inline-start: var(--separator-width) solid var(--color-separator);
+}
+
+.workspace > [data-area="findings"] {
+  border-top: var(--separator-width) solid var(--color-separator);
+}
+
+/* Narrow windows: panes stack, each keeps a usable height. */
+@media (width < 1000px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "input"
+      "graph"
+      "details"
+      "findings";
+  }
+
+  .workspace > * {
+    min-height: 14rem;
+  }
+
+  .workspace > [data-area="input"],
+  .workspace > [data-area="details"] {
+    border-inline: 0;
+  }
+
+  .workspace > [data-area="graph"],
+  .workspace > [data-area="details"] {
+    border-top: var(--separator-width) solid var(--color-separator);
+  }
+}

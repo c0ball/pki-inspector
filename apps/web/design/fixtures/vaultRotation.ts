@@ -5,38 +5,12 @@
  * still names Issuing CA 1 as `issuing_ca`; the root is not in the bundle.
  * Hex values are random.
  */
-import type { CertificateObject, Severity } from "@pki-inspector/core";
-import type { Role } from "../../src/components/icons/RoleIcon.tsx";
-import type { StatusState } from "../../src/components/status/status.ts";
+import type { MockCertificate, MockFinding, MockName } from "./types.ts";
+
+export type { MockCertificate, MockFinding } from "./types.ts";
 
 /** Check time of the scenario (E11): fixed, so screenshots never drift. */
 export const checkTime = "2026-12-07T10:00:00Z";
-
-type Localized = Readonly<Record<"en" | "de", string>>;
-
-export interface MockName {
-  readonly rdns: readonly (readonly [string, string])[];
-}
-
-export interface MockCertificate extends Pick<
-  CertificateObject,
-  "serial" | "validity" | "fingerprints"
-> {
-  readonly id: string;
-  readonly role: Role;
-  readonly commonName: string;
-  readonly subject: MockName;
-  readonly issuer: MockName;
-  readonly algorithm: string;
-  readonly ski: string;
-  readonly aki: string;
-  readonly sans: readonly {
-    readonly type: "dns" | "ip";
-    readonly value: string;
-  }[];
-  readonly status: StatusState;
-  readonly inPath: boolean;
-}
 
 const exampleCorp = (cn: string): MockName => ({
   rdns: [
@@ -81,6 +55,10 @@ export const leaf: MockCertificate = {
   ],
   status: "expiring",
   inPath: true,
+  keyMatch: {
+    en: "Matches the private key in vault-issue.json",
+    de: "Passt zum Private Key aus vault-issue.json",
+  },
 };
 
 export const issuingCa2: MockCertificate = {
@@ -145,20 +123,6 @@ export const input = {
   name: "vault-issue.json",
   command: "vault write pki_int/issue/web-server common_name=api.example.com",
 };
-
-export type FindingSeverity = Severity;
-
-export interface MockFinding {
-  readonly id: string;
-  readonly code: string;
-  readonly severity: Severity;
-  readonly title: Localized;
-  readonly subject: string;
-  readonly what: Localized;
-  readonly why: Localized;
-  readonly fix: Localized;
-  readonly source?: string;
-}
 
 export const findings: readonly MockFinding[] = [
   {
