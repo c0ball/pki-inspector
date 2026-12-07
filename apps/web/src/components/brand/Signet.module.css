@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.signet {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.line,
+.node {
+  stroke: var(--color-text);
+}
+
+.root {
+  fill: var(--color-text);
+}
+
+.leaf {
+  fill: var(--color-accent);
+}

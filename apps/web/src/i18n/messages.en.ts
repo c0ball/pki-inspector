@@ -31,6 +31,22 @@ export const messagesEn = {
   "panel.findings.title": "Findings",
   "panel.findings.empty": "No findings.",
 
+  "status.error": "Error",
+  "status.warning": "Warning",
+  "status.info": "Note",
+  "status.ok": "Valid",
+  "status.unverifiable": "Not checkable",
+  "status.placeholder": "Missing",
+  "status.expiring": "Expires soon",
+  "status.privateKey": "Private key",
+
+  "role.root": "Root",
+  "role.intermediate": "Intermediate",
+  "role.leaf": "Leaf",
+  "role.csr": "CSR",
+  "role.key": "Private key",
+  "role.placeholder": "Missing issuer",
+
   "about.open": "About",
   "about.title": "About PKI Inspector",
   "about.version": "Version",

@@ -1,0 +1,98 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.inline,
+.badge,
+.symbolOnly {
+  --status-color: var(--status-neutral);
+  --status-bg: var(--status-neutral-bg);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--status-color);
+  min-width: 0;
+}
+
+.inline[data-family="error"],
+.badge[data-family="error"],
+.symbolOnly[data-family="error"] {
+  --status-color: var(--status-error);
+  --status-bg: var(--status-error-bg);
+}
+
+.inline[data-family="warning"],
+.badge[data-family="warning"],
+.symbolOnly[data-family="warning"] {
+  --status-color: var(--status-warning);
+  --status-bg: var(--status-warning-bg);
+}
+
+.inline[data-family="info"],
+.badge[data-family="info"],
+.symbolOnly[data-family="info"] {
+  --status-color: var(--status-info);
+  --status-bg: var(--status-info-bg);
+}
+
+.inline[data-family="ok"],
+.badge[data-family="ok"],
+.symbolOnly[data-family="ok"] {
+  --status-color: var(--status-ok);
+  --status-bg: var(--status-ok-bg);
+}
+
+.inline {
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+  letter-spacing: var(--text-footnote-tracking);
+  font-weight: var(--weight-medium);
+}
+
+.badge {
+  padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-1-5);
+  border-radius: var(--radius-full);
+  background: var(--status-bg);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-leading);
+  letter-spacing: var(--text-caption-tracking);
+  font-weight: var(--weight-semibold);
+}
+
+.icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.symbolOnly .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.label {
+  min-width: 0;
+}
+
+/* Inline marks wrap with the text around them; the symbol stays on the first
+   line. Badges are short and stay on one line. */
+.inline {
+  align-items: flex-start;
+}
+
+.inline .icon {
+  margin-top: calc((var(--text-footnote-leading) - 1.1em) / 2);
+}
+
+.badge .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
