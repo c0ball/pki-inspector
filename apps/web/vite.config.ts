@@ -6,6 +6,7 @@ import { resolveBuildInfo } from "./config/build-info.ts";
 import { securityHeaders } from "./config/security-headers.ts";
 import { createThirdPartyCollector } from "./config/third-party-notices.ts";
 import {
+  cssPackageLicensePlugin,
   pkiInspectorBuildPlugin,
   thirdPartyLicensePlugin,
 } from "./config/vite-plugin.ts";
@@ -19,6 +20,7 @@ export default defineConfig({
   plugins: [
     react(),
     thirdPartyLicensePlugin(thirdParty),
+    cssPackageLicensePlugin(thirdParty),
     pkiInspectorBuildPlugin(thirdParty),
   ],
   define: {

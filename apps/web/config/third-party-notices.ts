@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { Dependency } from "rollup-plugin-license";
 
 /** Licenses third-party code in the bundles may use. Anything else fails the build. */
@@ -11,6 +13,9 @@ export const allowedLicenses: ReadonlySet<string> = new Set([
   "EPL-2.0",
   "ISC",
   "MIT",
+  // Fonts (S-01b-7): the SIL Open Font License allows bundling and
+  // redistribution with software; the fonts must not be sold on their own.
+  "OFL-1.1",
 ]);
 
 /**
@@ -94,3 +99,71 @@ export function createThirdPartyCollector() {
 }
 
 export type ThirdPartyCollector = ReturnType<typeof createThirdPartyCollector>;
+
+const licenseFileNames = ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENCE"];
+const noticeFileNames = ["NOTICE", "NOTICE.md", "NOTICE.txt"];
+
+function readFirstExisting(
+  directory: string,
+  names: readonly string[],
+): string | null {
+  for (const name of names) {
+    const path = join(directory, name);
+    if (existsSync(path)) {
+      return readFileSync(path, "utf8");
+    }
+  }
+  return null;
+}
+
+interface PackageJson {
+  readonly name?: string;
+  readonly version?: string;
+  readonly description?: string;
+  readonly license?: string;
+  readonly homepage?: string;
+  readonly private?: boolean;
+  readonly repository?:
+    string | { readonly type: string; readonly url: string };
+}
+
+/**
+ * Finds the npm package a file in node_modules belongs to and describes it
+ * like rollup-plugin-license does. Needed for packages that contribute only
+ * CSS and assets (fonts), which the bundle scan of rollup-plugin-license
+ * never sees. Returns null for files outside node_modules.
+ */
+export function packageDependencyOf(file: string): Dependency | null {
+  if (!file.includes("/node_modules/")) {
+    return null;
+  }
+  let directory = dirname(file);
+  while (directory.includes("/node_modules/")) {
+    const manifestPath = join(directory, "package.json");
+    if (existsSync(manifestPath)) {
+      const manifest = JSON.parse(
+        readFileSync(manifestPath, "utf8"),
+      ) as PackageJson;
+      if (manifest.name !== undefined) {
+        const dependency: Dependency = {
+          name: manifest.name,
+          version: manifest.version ?? null,
+          description: manifest.description ?? null,
+          license: manifest.license ?? null,
+          licenseText: readFirstExisting(directory, licenseFileNames),
+          noticeText: readFirstExisting(directory, noticeFileNames),
+          repository: manifest.repository ?? null,
+          homepage: manifest.homepage ?? null,
+          private: manifest.private ?? false,
+          maintainers: [],
+          author: null,
+          contributors: [],
+          text: () => `${manifest.name ?? ""} ${manifest.version ?? ""}`,
+        };
+        return dependency;
+      }
+    }
+    directory = dirname(directory);
+  }
+  return null;
+}
