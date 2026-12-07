@@ -123,4 +123,35 @@ test.describe("parser and details", () => {
     await page.getByRole("option", { name: /EC P-256, private key/ }).click();
     await expect(page.getByText("Public key derived")).toBeVisible();
   });
+
+  test("the calendar is labelled in English and German after the locale plugin (S-04-10)", async ({
+    page,
+  }) => {
+    const cspViolations = await trackCspViolations(page);
+    for (const [locale, previous, next, hour] of [
+      ["en", "Previous", "Next", /^hour/],
+      ["de", "Zurück", "Weiter", /^Stunde/],
+    ] as const) {
+      await presetPreferences(page, { theme: "light", locale });
+      await page.goto("/");
+      await chooseFiles(page, "broken/validity-expires-soon/leaf.pem");
+      await page
+        .getByRole("button", { name: /^(Check at|Prüfen am) / })
+        .click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.locator('button[slot="previous"]')).toHaveAttribute(
+        "aria-label",
+        previous,
+      );
+      await expect(dialog.locator('button[slot="next"]')).toHaveAttribute(
+        "aria-label",
+        next,
+      );
+      await expect(dialog.getByRole("spinbutton").first()).toHaveAttribute(
+        "aria-label",
+        hour,
+      );
+    }
+    expect(await cspViolations()).toEqual([]);
+  });
 });
