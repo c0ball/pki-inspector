@@ -71,4 +71,37 @@ for (const theme of themes) {
     await settle(page);
     await expect(page).toHaveScreenshot(`app-check-time-${theme}.png`);
   });
+
+  test(`analysis findings with a filter, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "broken/vault-rotation/response.json");
+    await fixCheckTime(page);
+    await page
+      .getByRole("button", { name: /issuing_ca did not issue the certificate/ })
+      .click();
+    await page
+      .getByRole("radiogroup", { name: "Show findings" })
+      .getByRole("radio", { name: /Errors/ })
+      .click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-analysis-findings-${theme}.png`);
+  });
+
+  test(`issuer checks in the details, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "broken/key-id-mismatch/chain.pem");
+    await fixCheckTime(page);
+    await page.getByRole("option", { name: /key-id\.example\.test/ }).click();
+    // The section sits below the fold of the details panel.
+    await page
+      .locator('[data-area="details"]')
+      .getByText("Key ID differs")
+      .evaluate((element) => {
+        element.scrollIntoView({ block: "center" });
+      });
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-analysis-issuers-${theme}.png`);
+  });
 }

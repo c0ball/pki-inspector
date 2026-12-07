@@ -76,7 +76,7 @@ for (const theme of ["light", "dark"] as const) {
       "algorithms/ec-p256/key-sec1-without-public.pem",
     );
     for (const option of [
-      /ec-p256\.algorithms\.example\.test.*Certificate/,
+      /ec-p256\.algorithms\.example\.test.*Leaf/,
       /CSR/,
       /private key/,
     ]) {
@@ -87,6 +87,28 @@ for (const theme of ["light", "dark"] as const) {
     await fixCheckTime(page);
     await page.getByRole("button", { name: /^Check at / }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
+
+  test(`no WCAG AA violations with chain findings, filters and issuer checks, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await addCorpusFiles(
+      page,
+      "broken/vault-rotation/response.json",
+      "broken/key-id-mismatch/chain.pem",
+    );
+    await page.getByRole("option", { name: /key-id\.example\.test/ }).click();
+    await page
+      .getByRole("button", { name: /issuing_ca did not issue the certificate/ })
+      .click();
+    await page
+      .getByRole("radiogroup", { name: "Show findings" })
+      .getByRole("radio", { name: /Errors/ })
+      .click();
     await waitForAnimations(page);
     expect(await violations(page)).toEqual([]);
   });

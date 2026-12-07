@@ -156,7 +156,7 @@ describe("details", () => {
         document.querySelectorAll('[role="option"]'),
         (option) =>
           option.textContent.split(
-            /Certificate|CSR|Self-signed|CA certificate/,
+            /(?:Leaf|Intermediate|Root|CSR|Self-signed leaf|Certificate|Private key),/u,
           )[0] ?? "",
       );
     await expect.element(screen.getByRole("option").first()).toBeVisible();
