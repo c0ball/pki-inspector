@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { presetPreferences, waitForAnimations } from "./support.ts";
+import {
+  fillInventory,
+  presetPreferences,
+  waitForAnimations,
+} from "./support.ts";
 
 const wcagAA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -12,6 +16,21 @@ async function violations(page: Page): Promise<string[]> {
       `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`,
   );
 }
+
+test.beforeEach(async ({ page, browserName }) => {
+  if (browserName === "firefox") {
+    // Playwright's Firefox crashes when a script reads element references
+    // such as ariaLabelledByElements after any input action. The app never
+    // reads them; without them axe falls back to the aria-labelledby attribute.
+    await page.addInitScript(() => {
+      for (const name of Object.getOwnPropertyNames(Element.prototype)) {
+        if (/^aria\w+Elements?$/.test(name)) {
+          Reflect.deleteProperty(Element.prototype, name);
+        }
+      }
+    });
+  }
+});
 
 for (const theme of ["light", "dark"] as const) {
   test(`no WCAG AA violations in the ${theme} theme (S-01-29)`, async ({
@@ -25,6 +44,20 @@ for (const theme of ["light", "dark"] as const) {
 
     await page.getByRole("button", { name: "About" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
+
+  test(`no WCAG AA violations with a filled inventory in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await fillInventory(page);
+    await page
+      .getByRole("button", { name: /Content cannot be read/ })
+      .first()
+      .click();
     await waitForAnimations(page);
     expect(await violations(page)).toEqual([]);
   });

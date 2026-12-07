@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "@playwright/test";
-import { presetPreferences } from "../support.ts";
+import { fillInventory, presetPreferences } from "../support.ts";
 import { appUrl, settle, themes } from "./support.ts";
 
 for (const theme of themes) {
@@ -21,5 +21,17 @@ for (const theme of themes) {
       // The commit changes with every build (and reads "unknown" without git).
       mask: [page.getByRole("dialog").locator("code")],
     });
+  });
+
+  test(`filled inventory, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await fillInventory(page);
+    await page
+      .getByRole("button", { name: /Content cannot be read/ })
+      .first()
+      .click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-inventory-${theme}.png`);
   });
 }
