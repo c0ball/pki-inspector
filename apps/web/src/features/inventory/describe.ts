@@ -222,7 +222,11 @@ export function fragmentRow(
     return { ...withObject, role: "csr" };
   }
   const ca = caRoles.has(vaultRole(fragment) ?? "");
-  return { ...withObject, role: ca ? "intermediate" : kindOf(object, t).role };
+  const role = kindOf(object, t, snapshot).role;
+  return {
+    ...withObject,
+    role: ca && role === "certificate" ? "intermediate" : role,
+  };
 }
 
 /* ------------------------------------------------------------- findings */
@@ -275,6 +279,33 @@ export function localParams(
     }
     params.limit = word("limit", params.limit);
   }
+  const edge = finding.refs.find((ref) => ref.kind === "edge");
+  const objectRef = finding.refs.find((ref) => ref.kind === "object");
+  if (edge?.kind === "edge") {
+    params.child = nameOfRef(snapshot, edge.from, t);
+    params.issuer = nameOfRef(snapshot, edge.to, t);
+  } else if (objectRef?.kind === "object") {
+    params.child = nameOfRef(snapshot, objectRef.id, t);
+  }
+  for (const key of ["aki", "ski"] as const) {
+    const value = params[key];
+    if (typeof value === "string") {
+      params[key] =
+        value === "" ? t("findings.aiaNone") : hexGroups(value).toUpperCase();
+    }
+  }
+  if (params.aia === "") {
+    params.aia = t("findings.aiaNone");
+  }
+  if (typeof params.issuerAt === "string") {
+    const fragment = snapshot.fragments.find(
+      (entry) => entry.id === params.issuerAt,
+    );
+    params.issuerAt =
+      fragment === undefined
+        ? params.issuerAt
+        : locationOf(snapshot, fragment, t);
+  }
   if (typeof params.oid === "string") {
     params.oid = oidName(params.oid);
   }
@@ -306,6 +337,9 @@ export function objectOfFinding(
     if (ref.kind === "object") {
       return ref.id;
     }
+    if (ref.kind === "edge") {
+      return ref.from;
+    }
     if (ref.kind === "fragment") {
       const fragment = snapshot.fragments.find((entry) => entry.id === ref.id);
       const object =
@@ -316,6 +350,22 @@ export function objectOfFinding(
     }
   }
   return null;
+}
+
+/** Name of an object, or the expected subject of a placeholder. */
+export function nameOfRef(
+  snapshot: Snapshot,
+  id: string,
+  t: Translate,
+): string {
+  const object = snapshot.objects.find((entry) => entry.id === id);
+  if (object !== undefined) {
+    return objectName(object, t);
+  }
+  const placeholder = snapshot.graph.nodes.find(
+    (node) => node.kind === "placeholder" && node.id === id,
+  );
+  return placeholder?.kind === "placeholder" ? placeholder.expectedSubject : id;
 }
 
 /** Where a finding points: input name, plus the fragment location. */
@@ -332,8 +382,11 @@ export function subjectOf(
     return snapshot.inputs.find((input) => input.id === ref.id)?.name ?? "";
   }
   if (ref.kind === "object") {
-    const object = snapshot.objects.find((entry) => entry.id === ref.id);
-    return object === undefined ? "" : objectName(object, t);
+    return nameOfRef(snapshot, ref.id, t);
+  }
+  if (ref.kind === "edge") {
+    // "child → issuer" (mockup 06); a placeholder shows the expected subject.
+    return `${nameOfRef(snapshot, ref.from, t)} → ${nameOfRef(snapshot, ref.to, t)}`;
   }
   if (ref.kind === "fragment") {
     const fragment = snapshot.fragments.find((entry) => entry.id === ref.id);

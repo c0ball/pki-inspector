@@ -15,6 +15,12 @@ import {
   type UnreadableObject,
 } from "@pki-inspector/core";
 import type { ObjectListItem } from "../../components/ObjectList.tsx";
+import {
+  graphNode,
+  inNoPath,
+  roleIcon,
+  roleLabelKey,
+} from "../analysis/graphInfo.ts";
 import type { Role } from "../../components/icons/RoleIcon.tsx";
 import { formatDate, formatRelative } from "../../components/format/date.ts";
 import type { Locale, MessageParams } from "../../i18n/i18n.ts";
@@ -105,11 +111,20 @@ export function objectName(object: InventoryObject, t: Translate): string {
     : object.subject.display;
 }
 
-/** Provisional kind until S4 knows roles (S-03-16). */
+/**
+ * Role of an object: from the chain graph (S-04-13), or the provisional kind
+ * of S3 where the graph has none.
+ */
 export function kindOf(
   object: InventoryObject,
   t: Translate,
+  snapshot?: Snapshot,
 ): { readonly role: Role; readonly label: string } {
+  const node =
+    snapshot === undefined ? undefined : graphNode(snapshot, object.id);
+  if (node !== undefined && !isUnreadable(object)) {
+    return { role: roleIcon(node.role), label: t(roleLabelKey[node.role]) };
+  }
   if (isUnreadable(object)) {
     return { role: "placeholder", label: t("kind.unreadable") };
   }
@@ -133,8 +148,15 @@ export function objectListItem(
   time: string,
   t: Translate,
   locale: Locale,
+  snapshot?: Snapshot,
 ): ObjectListItem & { readonly rank: number; readonly sortTime: number } {
-  const { role, label } = kindOf(object, t);
+  const kind = kindOf(object, t, snapshot);
+  const role = kind.role;
+  // "Intermediate, in no path" (mockup 06).
+  const label =
+    snapshot !== undefined && inNoPath(snapshot, object.id)
+      ? t("meta.inNoPath", { kind: kind.label })
+      : kind.label;
   const base = { id: object.id, role, name: objectName(object, t) };
   if (isUnreadable(object)) {
     return {
@@ -234,7 +256,7 @@ export function objectList(
   locale: Locale,
 ): ObjectListItem[] {
   const items = snapshot.objects.map((object) =>
-    objectListItem(object, snapshot.validationTime, t, locale),
+    objectListItem(object, snapshot.validationTime, t, locale, snapshot),
   );
   items.sort((a, b) =>
     sort === "name"
