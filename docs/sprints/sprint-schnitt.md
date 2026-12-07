@@ -7,7 +7,7 @@ Getestetem. Hier stehen Ziel, Scope und Abnahme; die Details plant je Sprint
 eine eigene Session im Dokument `sprint-NN-<thema>.md`.
 
 ```
-S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain-Graph
+S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain
                                                                                                                  └─► S6 Abgleich und MVP-Abnahme
 ```
 
@@ -26,7 +26,7 @@ Für alle Sprints gilt: Code und READMEs sind englisch, Sprintdokumente und die
 | S2 | jede Eingabe wird erkannt, zerlegt und zusammengefasst | 10 (`INPUT.*`, `CHAIN.DUPLICATE`) | `formats/`, `vault/` (V1–V9) | U4, U8, Vault-Gegenprobe |
 | S3 | jedes Objekt wird gelesen und verständlich gezeigt (U1) | 4 (`VALIDITY.*`, `INPUT.EXTENSION_UNREADABLE`) | `algorithms/`, `idm/`, `letsencrypt/` | R3, OID-Umfang |
 | S4 | Kanten, Signaturen und Pfade mit Befunden | 13 (`SIG.*`, `CHAIN.*`, `VAULT.*`) | `broken/`, `perf/` | R2, R4, Rollen, bevorzugter Pfad, Aufteilung `CHAIN.ISSUER_MISSING` |
-| S5 | Chain-Graph (U4) | – | – | Nachladen von elkjs |
+| S5 | Chain als Rückgrat der Auswahl (U4) | – | Tiefengrenze, vier Pfade | Darstellung (E19, W10) |
 | S6 | CSR- und Key-Abgleich (U3, U7), MVP-Abnahme | 7 (`MATCH.*`) | `broken/` (Abgleich), `corpus/local/` | U5 |
 
 Damit sind alle 34 Codes des [Befundkatalogs](../architektur/befundkatalog.md)
@@ -198,28 +198,30 @@ Cross-Zertifikat, `perf/`.
 - [ ] `perf/` (50 Zertifikate) in unter 1 s analysiert.
 - [ ] Katalog-Abdeckung grün für alle Codes bis S4.
 
-## S5 · Chain-Graph
+## S5 · Chain
 
-**Ziel:** Der Bestand erscheint als Graph vom Root bis zum Leaf, mit Status je
-Kante und Knoten (U4).
+**Ziel:** Die Pfade des gewählten Objekts erscheinen als Rückgrat vom Root bis
+zum Leaf, mit Status je Kante und Knoten (U4). In der Planung am 07.12.2026 so
+entschieden statt eines Gesamtgraphen mit elkjs (E19, W10); Details in
+[sprint-05-chain.md](sprint-05-chain.md).
 
 **Gestaltungsreferenz:** Mockups [05 Chain mit zwei Pfaden](../design/mockups/05-chain-light.png) und [Referenzbildschirm](../design/mockups/reference-light.png): die Chain als typografisches Rückgrat (E18); Bausatz `Spine`.
 
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
-| Layout mit elkjs in einem eigenen Worker (E8) | Zeitachse (v1) |
-| SVG-Darstellung: Knoten mit Rolle, Ampel und Algorithmus; Kanten mit Signatur-, Namens- und AKI/SKI-Status; Status auch ohne Farbe erkennbar | Abgleichskanten CSR ↔ Zertifikat (S6) |
+| Rückgrat der Auswahl aus den Bausteinen `Spine`, ohne Layout-Bibliothek (E19) | Zeitachse (v1) |
+| Knoten mit Rolle, Ampel und Algorithmus; Kanten mit Signatur-, Namens- und AKI/SKI-Status; Status auch ohne Farbe erkennbar | Abgleichskanten CSR ↔ Zertifikat (S6) |
 | Platzhalter mit erwartetem Subject, AKI und AIA-URL | |
 | mehrere Pfade und Cross-Zertifikate; bevorzugter Pfad hervorgehoben | |
 | Keys und CSRs mit gleichem Public Key am Zertifikat (`same-key`, soweit strukturell bekannt) | |
-| Verschieben und Zoomen; Tastatur: Knoten durchlaufen, auswählen | |
-| gekoppelte Auswahl zwischen Graph, Bestand, Details und Befunden | |
+| Tastatur: Knoten durchlaufen, auswählen; Scrollen statt Verschieben und Zoomen | Gesamtgraph aller Objekte, elkjs (E19) |
+| gekoppelte Auswahl zwischen Chain, Bestand, Details und Befunden | |
 
 **Abnahme:**
 
-- [ ] Für die Vault-, Let’s-Encrypt- und `broken/`-Fälle zeigt der Graph die erwarteten Knoten, Kanten und Platzhalter.
-- [ ] Der Fall mit Cross-Zertifikat zeigt einen verzweigten Graph.
-- [ ] Der Graph ist vollständig per Tastatur bedienbar; Kontraste nach WCAG AA in hell und dunkel.
+- [ ] Für die Vault-, Let’s-Encrypt- und `broken/`-Fälle zeigt die Chain die erwarteten Knoten, Kanten und Platzhalter.
+- [ ] Der Fall mit Cross-Zertifikat zeigt Zweige.
+- [ ] Die Chain ist vollständig per Tastatur bedienbar; Kontraste nach WCAG AA in hell und dunkel.
 
 ## S6 · Abgleich und MVP-Abnahme
 

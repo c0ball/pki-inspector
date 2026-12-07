@@ -18,6 +18,7 @@ sinnvollen Zeitpunkt.
 | W7 | ML-DSA: nächste Ausbaustufe oder v2? | vor v1 | offen |
 | W8 | EKU-Verkettung und Laufzeit-Verschachtelung sind kein RFC 5280 | vor v1 | offen |
 | W9 | elkjs gegen das 2-MB-Budget | Sprint-Schnitt | entschieden |
+| W10 | Chain-Graph aller Objekte gegen das Rückgrat der Mockups | Sprint-Planung Chain | entschieden |
 | U1 | Bezugsgröße der 2 MB | Sprint 1 | entfällt |
 | U2 | Vertrauensanker: Was ist eine Root? | vor v1 | offen |
 | U3 | TLS beim internen Hosting, `file://` | Sprint 1 | entschieden |
@@ -146,6 +147,24 @@ Knoten und sind fast baumförmig.
 **Entscheidung (07.12.2026):** Die App darf größer werden; das harte Budget
 entfällt. elkjs wird genutzt wie in den Anforderungen vorgeschlagen (E8). Die
 CI berichtet die Größe bei jedem Build, ohne Limit.
+
+**Nachtrag (07.12.2026, Sprint 5):** elkjs kommt nicht ins Projekt; die Chain
+braucht kein Layout (E19, W10).
+
+### W10 · Chain-Graph aller Objekte gegen das Rückgrat der Mockups
+
+Die Anforderungen (Abschnitt Oberfläche, Punkt 1) verlangen „alle geladenen
+Objekte als Graph vom Root bis zum Leaf“, Cross-Zertifikate und mehrere Pfade
+„als verzweigter Graph, nicht als Liste“. Architektur (E8) und Sprint-Schnitt
+planten dafür elkjs mit Verschieben und Zoomen. Die Gestaltung nach E18 und
+alle Mockups zeigen dagegen die Chain des gewählten Objekts als Rückgrat; bei
+52 Objekten im Bestand zeigt Mockup 09 „1 path, complete“.
+
+**Entscheidung (07.12.2026, S-05-2):** Die Chain zeigt die Pfade der Auswahl
+als Rückgrat, weitere Pfade als Zweige am Abzweig (E19). Alle Objekte stehen im
+Bestand; jede Auswahl dort zeigt ihre Chain. Verzweigt ist die Darstellung
+über die Zweige, nicht über ein freies Layout. E8 ist abgelöst; das
+Anforderungsdokument bleibt unverändert.
 
 ## Unklarheiten
 
