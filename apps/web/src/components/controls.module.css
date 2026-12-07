@@ -1,76 +1,100 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* Shared styles for React Aria buttons and toggle groups. */
+/*
+ * Buttons and segmented controls (React Aria), direction C: quiet surfaces
+ * instead of frames; the selected segment rises as a surface and gains
+ * weight, so selection never relies on colour alone.
+ */
 
 .button {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-height: 1.75rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-m);
   background: var(--color-surface);
+  box-shadow:
+    0 0 0 var(--separator-width) var(--color-separator-strong),
+    var(--shadow-raised);
   color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
+  font-size: var(--text-footnote-size);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  cursor: default;
+  transition: background-color var(--duration-quick) var(--ease-out);
 }
 
 .button[data-hovered] {
-  background: var(--color-surface-raised);
+  background: var(--color-surface-hover);
+}
+
+.button[data-pressed] {
+  background: var(--color-surface-pressed);
 }
 
 .button[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: var(--focus-ring-offset);
 }
 
 .primary {
   composes: button;
   background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-text);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-on-accent);
 }
 
-.primary[data-hovered] {
-  background: var(--color-accent);
-  filter: brightness(1.1);
+.primary[data-hovered],
+.primary[data-pressed] {
+  background: var(--color-accent-hover);
 }
 
 .group {
   display: inline-flex;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  overflow: hidden;
+  gap: var(--space-0-5);
+  padding: var(--space-0-5);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
 }
 
 .toggle {
-  padding: var(--space-1) var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-height: 1.5rem;
+  padding: 0 var(--space-2-5);
   border: 0;
-  border-inline-start: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.toggle:first-child {
-  border-inline-start: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-footnote-size);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  cursor: default;
+  transition:
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
 }
 
 .toggle[data-hovered] {
-  background: var(--color-surface-raised);
+  color: var(--color-text);
 }
 
-/* Selection is shown by colour and by weight, not by colour alone. */
 .toggle[data-selected] {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-  font-weight: 600;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+:root[data-theme="dark"] .toggle[data-selected] {
+  background: var(--color-surface-pressed);
 }
 
 .toggle[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: -4px;
+  outline-offset: 0;
 }
