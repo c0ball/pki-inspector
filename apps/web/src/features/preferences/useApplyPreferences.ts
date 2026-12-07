@@ -1,8 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { resolveTheme, usePreferences } from "../../state/preferences.ts";
 
 const darkQuery = "(prefers-color-scheme: dark)";
+
+/**
+ * Sets theme and language on <html> right away, before React renders, so a
+ * dark-theme user never sees a light first frame. The stored preferences are
+ * read synchronously from localStorage by the store.
+ */
+export function applyPreferencesNow(): void {
+  const { theme, locale } = usePreferences.getState();
+  document.documentElement.dataset.theme = resolveTheme(
+    theme,
+    window.matchMedia(darkQuery).matches,
+  );
+  document.documentElement.lang = locale;
+}
 
 /** Applies theme and language to <html>, following system changes live. */
 export function useApplyPreferences(): void {
@@ -23,11 +37,12 @@ export function useApplyPreferences(): void {
     };
   }, []);
 
-  useEffect(() => {
+  // Layout effects run before the browser paints.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = resolveTheme(theme, prefersDark);
   }, [theme, prefersDark]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 }

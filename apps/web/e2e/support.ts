@@ -53,3 +53,15 @@ export async function presetPreferences(
     );
   }, preferences);
 }
+
+/**
+ * Waits until no CSS animation or transition runs. Contrast checks during a
+ * fade-in measure half-transparent text and fail at random.
+ */
+export async function waitForAnimations(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running"),
+  );
+}

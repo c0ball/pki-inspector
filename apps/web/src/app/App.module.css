@@ -1,86 +1,81 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
 .app {
-  min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  min-height: 32rem;
+  background: var(--color-window);
 }
 
 .skipLink {
   position: absolute;
+  top: var(--space-2);
   left: var(--space-2);
-  top: -3rem;
-  z-index: 20;
+  z-index: 60;
   padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-m);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  transform: translateY(-200%);
+  opacity: 0;
 }
 
 .skipLink:focus {
-  top: var(--space-2);
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.brand {
-  min-width: 0;
-}
-
-.wordmark {
-  margin: 0;
-  font-size: var(--font-size-large);
-  font-weight: 700;
-}
-
-.tagline {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  transform: none;
+  opacity: 1;
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
   min-height: 0;
-  padding: var(--space-3);
   outline: none;
 }
 
-.layout {
-  flex: 1;
-  display: grid;
-  gap: var(--space-3);
-  min-height: 0;
-  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr) minmax(
-      18rem,
-      26rem
-    );
-  grid-template-rows: minmax(16rem, 1fr) minmax(8rem, auto);
-  grid-template-areas:
-    "input graph details"
-    "findings findings findings";
+.main > [role="alert"] {
+  margin: var(--space-3) var(--space-3) 0;
 }
 
+/*
+ * Workspace (architecture 2.4, S-01b-4): inventory on the left over the full
+ * height, chain in the middle, details on the right, findings under chain and
+ * details. Panes sit edge to edge, divided by hairlines.
+ */
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 19.5rem minmax(0, 1fr) 25rem;
+  grid-template-rows: minmax(0, 1fr) 15.5rem;
+  grid-template-areas:
+    "input graph details"
+    "input findings findings";
+  min-height: 0;
+  background: var(--color-surface);
+}
+
+.workspace > [data-area="input"] {
+  border-inline-end: var(--separator-width) solid var(--color-separator);
+}
+
+.workspace > [data-area="details"] {
+  border-inline-start: var(--separator-width) solid var(--color-separator);
+}
+
+.workspace > [data-area="findings"] {
+  border-top: var(--separator-width) solid var(--color-separator);
+}
+
+/* Narrow windows: panes stack, each keeps a usable height. */
 @media (width < 1000px) {
-  .layout {
+  .app {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .workspace {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-template-areas:
@@ -89,26 +84,20 @@
       "details"
       "findings";
   }
-}
 
-.banner {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-error-surface);
-  border: 1px solid var(--color-error);
-  border-radius: var(--radius);
-}
+  .workspace > * {
+    min-height: 14rem;
+  }
 
-.bannerIcon {
-  color: var(--color-error);
-  font-size: var(--font-size-large);
-}
+  .workspace > [data-area="input"],
+  .workspace > [data-area="details"] {
+    border-inline: 0;
+  }
 
-.bannerText {
-  flex: 1;
-  margin: 0;
+  .workspace > [data-area="graph"],
+  .workspace > [data-area="details"] {
+    border-top: var(--separator-width) solid var(--color-separator);
+  }
 }
 
 .visuallyHidden {

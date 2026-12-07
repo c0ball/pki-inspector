@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { applyPreferencesNow } from "../src/features/preferences/useApplyPreferences.ts";
 import { isLocale } from "../src/i18n/i18n.ts";
 import { usePreferences } from "../src/state/preferences.ts";
-import "../src/styles/fonts.ts";
+import { loadAllFonts } from "../src/styles/fonts.ts";
 import "../src/styles/tokens.css";
 import "../src/styles/base.css";
 import { Gallery } from "./Gallery.tsx";
@@ -19,6 +20,9 @@ const lang = params.get("lang");
 if (isLocale(lang)) {
   usePreferences.setState({ locale: lang });
 }
+
+void loadAllFonts();
+applyPreferencesNow();
 
 const container = document.getElementById("root");
 if (container === null) {

@@ -138,23 +138,31 @@
   margin: 0;
 }
 
+.fieldsWide {
+  composes: fields;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+}
+
 .fieldRow {
   display: contents;
 }
 
-.fields dt {
+.fields dt,
+.fieldsWide dt {
   color: var(--color-text-secondary);
   font-size: var(--text-footnote-size);
   line-height: var(--text-body-leading);
 }
 
-.fields dd {
+.fields dd,
+.fieldsWide dd {
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.fields .monoLabel {
+.fields .monoLabel,
+.fieldsWide .monoLabel {
   font-family: var(--font-mono);
 }
 

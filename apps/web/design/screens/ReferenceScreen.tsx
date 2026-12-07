@@ -11,14 +11,12 @@ import {
   CaretRightIcon,
   CheckCircleIcon,
   FileTextIcon,
-  InfoIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
-import { Signet } from "../../src/components/brand/Signet.tsx";
+import { AppHeader } from "../../src/app/AppHeader.tsx";
 import controls from "../../src/components/controls.module.css";
-import { IconButton } from "../../src/components/IconButton.tsx";
 import { Notice } from "../../src/components/Notice.tsx";
 import { ObjectList } from "../../src/components/ObjectList.tsx";
 import { Panel } from "../../src/components/Panel.tsx";
@@ -37,12 +35,7 @@ import { Fields, Section } from "../../src/components/values/Fields.tsx";
 import { HexValue } from "../../src/components/values/HexValue.tsx";
 import { SerialNumber } from "../../src/components/values/SerialNumber.tsx";
 import { UnsafeText } from "../../src/components/values/UnsafeText.tsx";
-import {
-  LanguageSwitch,
-  ThemeSwitch,
-} from "../../src/features/preferences/PreferenceSwitches.tsx";
 import { formatMessage, type Locale } from "../../src/i18n/i18n.ts";
-import { useT } from "../../src/i18n/useT.ts";
 import { usePreferences } from "../../src/state/preferences.ts";
 import {
   checkTime,
@@ -86,7 +79,7 @@ export function ReferenceScreen() {
   const [selection, setSelection] = useState<Selection>("leaf");
   return (
     <div className={styles.screen}>
-      <Header />
+      <AppHeader />
       <div className={styles.workspace}>
         <Inventory selection={selection} onSelect={setSelection} />
         <div className={styles.center}>
@@ -98,23 +91,6 @@ export function ReferenceScreen() {
         </div>
       </div>
     </div>
-  );
-}
-
-export function Header() {
-  const t = useT();
-  return (
-    <header className={styles.header}>
-      <div className={styles.brand}>
-        <Signet />
-        <span className={styles.wordmark}>{t("app.name")}</span>
-      </div>
-      <div className={styles.headerTools}>
-        <LanguageSwitch />
-        <ThemeSwitch />
-        <IconButton label={t("about.open")} icon={<InfoIcon aria-hidden />} />
-      </div>
-    </header>
   );
 }
 
