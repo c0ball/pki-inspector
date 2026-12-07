@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Button } from "react-aria-components";
 import controls from "../../components/controls.module.css";
 import { useT } from "../../i18n/useT.ts";
+import { ServerChainHint } from "./ServerChainHint.tsx";
 import styles from "./InputPanel.module.css";
 
 interface PasteFieldProps {
@@ -62,6 +63,7 @@ export function PasteField({ label, onSubmit }: PasteFieldProps) {
           {t("input.analyse")}
         </Button>
       </div>
+      <ServerChainHint />
     </div>
   );
 }

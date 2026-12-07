@@ -41,6 +41,8 @@ async function run(command: Command): Promise<Snapshot> {
       return engine.clear();
     case "setValidationTime":
       return engine.setValidationTime(command.time);
+    case "setPairing":
+      return engine.setPairing(command.csr, command.certificate);
     case "debugHang":
       if (import.meta.env.MODE === "test") {
         // Blocks the worker so the client's timeout can be tested.

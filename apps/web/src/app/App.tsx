@@ -11,6 +11,9 @@ import { useT } from "../i18n/useT.ts";
 import { useEngine } from "../state/engine.ts";
 import { AppHeader } from "./AppHeader.tsx";
 import { EngineErrorBanner } from "./EngineErrorBanner.tsx";
+import { hasComparisonTab } from "../features/comparison/comparisonInfo.ts";
+import { useDetailsView } from "../state/detailsView.ts";
+import { useSelection } from "../state/selection.ts";
 import { Workspace } from "./Workspace.tsx";
 import styles from "./App.module.css";
 
@@ -24,6 +27,13 @@ export function App() {
   }, [startEngine]);
 
   const locale = usePreferences((state) => state.locale);
+  const snapshot = useEngine((state) => state.snapshot);
+  const selected = useSelection((state) => state.selected);
+  const tab = useDetailsView((state) => state.tab);
+  const comparing =
+    tab === "comparison" &&
+    selected !== null &&
+    hasComparisonTab(snapshot, selected);
   return (
     // React Aria formats dates and announces states in the app's language.
     <I18nProvider locale={locale === "de" ? "de-DE" : "en-GB"}>
@@ -34,7 +44,10 @@ export function App() {
         <AppHeader />
         <main id="main" className={styles.main} tabIndex={-1}>
           <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
-          <Workspace banner={<EngineErrorBanner />}>
+          <Workspace
+            banner={<EngineErrorBanner />}
+            layout={comparing ? "comparison" : "regular"}
+          >
             <InputPanel />
             <ChainPanel />
             <DetailsPanel />

@@ -243,3 +243,10 @@
   padding: 0;
   list-style: none;
 }
+
+/* "Matches … in …" under the head of a key (S-06-5). */
+.matches {
+  margin: 0;
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { InputId, Snapshot } from "@pki-inspector/core";
+import type { InputId, ObjectId, Snapshot } from "@pki-inspector/core";
 
 /**
  * Inputs as handed to the worker. Files travel as File objects, so the main
@@ -26,6 +26,13 @@ export type Command =
       readonly id: number;
       readonly type: "setValidationTime";
       readonly time: string | null;
+    }
+  | {
+      readonly id: number;
+      readonly type: "setPairing";
+      readonly csr: ObjectId;
+      /** `null` removes the pairing (S-06-2). */
+      readonly certificate: ObjectId | null;
     }
   /** Test builds only: blocks the worker to exercise the timeout. */
   | { readonly id: number; readonly type: "debugHang" };

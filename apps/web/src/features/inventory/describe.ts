@@ -309,6 +309,10 @@ export function localParams(
   if (typeof params.oid === "string") {
     params.oid = oidName(params.oid);
   }
+  // MATCH.EXTENSION_CHANGED (S-06-8).
+  if (typeof params.status === "string") {
+    params.status = word("extensionStatus", params.status);
+  }
   for (const key of ["notBefore", "notAfter"] as const) {
     const value = params[key];
     if (typeof value === "string") {

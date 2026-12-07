@@ -7,6 +7,7 @@
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import type { PrivateKeyObject, Snapshot } from "@pki-inspector/core";
 import { RoleBadge } from "../../components/icons/RoleIcon.tsx";
+import { inputNameOf, keyComparisonsOf } from "../comparison/comparisonInfo.ts";
 import { StatusMark } from "../../components/status/StatusMark.tsx";
 import { Fields, Section } from "../../components/values/Fields.tsx";
 import { HexValue } from "../../components/values/HexValue.tsx";
@@ -76,6 +77,25 @@ export function KeyView({
             )}
           </div>
         )}
+        {keyComparisonsOf(snapshot, privateKey.id).map((comparison) => {
+          const partner = snapshot.objects.find(
+            (entry) => entry.id === comparison.right,
+          );
+          return (
+            <p key={comparison.id} className={styles.matches}>
+              <StatusMark
+                state="ok"
+                label={t("details.matchesKey", {
+                  name:
+                    partner === undefined
+                      ? comparison.right
+                      : objectName(partner, t),
+                  input: inputNameOf(snapshot, comparison.right),
+                })}
+              />
+            </p>
+          );
+        })}
       </header>
 
       <Section title={t("details.key")}>
