@@ -116,12 +116,15 @@ Luftfahrt mit Magenta als Auswahl). Die Steckbriefe stehen in `docs/design/READM
 
 ### Versionen
 
-Stand 07.12.2026; beim Anlegen erneut geprüft und exakt gepinnt.
+Stand 07.12.2026; beim Anlegen erneut geprüft und exakt gepinnt. Die Schriftpakete
+stehen auf 5.3.0, weil 5.3.1 erst am 06.12.2026 erschien und die
+Mindestwartezeit von pnpm (`minimumReleaseAge`) noch nicht erfüllt; eine
+Ausnahme in `pnpm-workspace.yaml` wurde bewusst nicht eingetragen.
 
 | Paket | Version | Lizenz |
 | --- | --- | --- |
-| `@fontsource-variable/instrument-sans` | 5.3.1 | OFL-1.1 |
-| `@fontsource/fragment-mono` | 5.3.1 | OFL-1.1 |
+| `@fontsource-variable/instrument-sans` | 5.3.0 | OFL-1.1 |
+| `@fontsource/fragment-mono` | 5.3.0 | OFL-1.1 |
 | `@phosphor-icons/react` | 2.1.10 | MIT |
 | Playwright-Container für Baselines | passend zu Playwright 1.65.2, per Digest | Apache-2.0 |
 

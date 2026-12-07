@@ -6,6 +6,7 @@ import type { Plugin } from "vite";
 import { nginxSecurityHeaders, serializeCsp } from "./security-headers.ts";
 import {
   isAllowedLicense,
+  packageDependencyOf,
   type ThirdPartyCollector,
 } from "./third-party-notices.ts";
 
@@ -30,6 +31,38 @@ export function thirdPartyLicensePlugin(
       },
     },
   }) as Plugin;
+}
+
+/**
+ * License scanning for packages that reach the build only as CSS and assets,
+ * such as the font packages (S-01b-7). rollup-plugin-license scans JavaScript
+ * chunks and misses them. Same rule: a license outside the allow list fails
+ * the build.
+ */
+export function cssPackageLicensePlugin(
+  collector: ThirdPartyCollector,
+): Plugin {
+  return {
+    name: "pki-inspector:css-package-licenses",
+    apply: "build",
+    transform(_code, id) {
+      const file = id.split("?", 1)[0] ?? id;
+      if (!file.endsWith(".css")) {
+        return null;
+      }
+      const dependency = packageDependencyOf(file);
+      if (dependency === null) {
+        return null;
+      }
+      if (!isAllowedLicense(dependency.license)) {
+        this.error(
+          `License "${dependency.license ?? "none"}" of ${dependency.name ?? file} is not in the allow list`,
+        );
+      }
+      collector.collect([dependency]);
+      return null;
+    },
+  };
 }
 
 /**
