@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openGallery, themes } from "./support.ts";
 
 /**
@@ -17,6 +17,8 @@ const screens = [
   "07-comparison",
   "08-worker-error",
   "09-extreme",
+  "10-csr-details",
+  "11-key-details",
 ];
 
 for (const screen of screens) {
@@ -28,21 +30,29 @@ for (const screen of screens) {
   }
 }
 
+/** Scrolls only the details pane, so the heading sits below its header. */
+async function scrollDetailsTo(page: Page, heading: string): Promise<void> {
+  await page.getByRole("heading", { name: heading }).evaluate((element) => {
+    const pane = element.closest('[data-area="details"]');
+    if (pane !== null) {
+      pane.scrollTop +=
+        element.getBoundingClientRect().top -
+        pane.getBoundingClientRect().top -
+        56;
+    }
+  });
+}
+
 test("04-details, extensions", async ({ page }) => {
   await openGallery(page, "screens/04-details", "light");
-  // Scroll only the details pane, so the extensions sit below its header.
-  await page
-    .getByRole("heading", { name: "Extensions" })
-    .evaluate((heading) => {
-      const pane = heading.closest('[data-area="details"]');
-      if (pane !== null) {
-        pane.scrollTop +=
-          heading.getBoundingClientRect().top -
-          pane.getBoundingClientRect().top -
-          56;
-      }
-    });
+  await scrollDetailsTo(page, "Extensions");
   await expect(page).toHaveScreenshot("04-details-extensions-light.png");
+});
+
+test("10-csr-details, extensions and identifiers", async ({ page }) => {
+  await openGallery(page, "screens/10-csr-details", "light");
+  await scrollDetailsTo(page, "Requested extensions");
+  await expect(page).toHaveScreenshot("10-csr-details-lower-light.png");
 });
 
 test("reference, narrow window", async ({ page }) => {

@@ -191,6 +191,8 @@ Playwright-Container und ändern sich nur mit `pnpm visual:update`.
 | 07 CSR-Abgleich | S6 | [hell](mockups/07-comparison-light.png) | [dunkel](mockups/07-comparison-dark.png) |
 | 08 Worker-Fehler | S2 | [hell](mockups/08-worker-error-light.png) | [dunkel](mockups/08-worker-error-dark.png) |
 | 09 Extreme Daten: 50 Zertifikate, lange Namen, 40 SANs, Bidi-Zeichen | alle | [hell](mockups/09-extreme-light.png) | [dunkel](mockups/09-extreme-dark.png) |
+| 10 CSR-Details: beantragte Namen und Erweiterungen, Attribute ohne Geheimnis, Kennungen, Fundstellen | S3 | [hell](mockups/10-csr-details-light.png), [unterer Teil](mockups/10-csr-details-lower-light.png) | [dunkel](mockups/10-csr-details-dark.png) |
+| 11 Key-Details: Format, Kurve, Herkunft des Public Keys, Import, Fundstellen; nie der private Teil | S3 | [hell](mockups/11-key-details-light.png) | [dunkel](mockups/11-key-details-dark.png) |
 
 Was die Mockups zeigen, aber noch nicht festlegen: Texte stehen in
 `apps/web/design/kit/copy.ts` und den Bildschirmdateien, nicht im UI-Katalog;
