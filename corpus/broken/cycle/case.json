@@ -1,0 +1,104 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Two CAs that issue each other, and a leaf below them",
+  "inputs": [
+    "leaf.pem",
+    "ca-a.pem",
+    "ca-b.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "ca-a": "sha256:d96a1759700bd26e7d767c5219e61d321216d62e14d026eec01fb14e6502bd75",
+    "ca-b": "sha256:612ebe162608dbe0d47c6520d7f292600ee104498e2e41c88dfcdaf9ff82ad06",
+    "leaf": "sha256:187e19833e803f4196384dd4064911111899a8769fe944129319dc60cece75bb"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "ca-a.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "ca-b.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "ca-a",
+        "ca-b",
+        "ca-a"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.CYCLE",
+        "ref": "ca-a"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "187e19833e803f4196384dd4064911111899a8769fe944129319dc60cece75bb",
+        "sha1": "a38e3070621770dd3171dc60142af67b0dedffa8",
+        "serial": "0117",
+        "subject": "CN=cycle.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Cycle CA A,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "612ebe162608dbe0d47c6520d7f292600ee104498e2e41c88dfcdaf9ff82ad06",
+        "sha1": "79cbe2268ac55ca6a6781a3db2c5206c72a3470b",
+        "serial": "0116",
+        "subject": "CN=Cycle CA B,O=PKI Inspector Tests",
+        "issuer": "CN=Cycle CA A,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "d96a1759700bd26e7d767c5219e61d321216d62e14d026eec01fb14e6502bd75",
+        "sha1": "fd3611789f762d06be6043b3e0c7b2b7641e9dfd",
+        "serial": "0115",
+        "subject": "CN=Cycle CA A,O=PKI Inspector Tests",
+        "issuer": "CN=Cycle CA B,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "ca-a",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-a",
+        "issuer": "ca-b",
+        "openssl": "ok"
+      },
+      {
+        "child": "ca-b",
+        "issuer": "ca-a",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

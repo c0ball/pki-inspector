@@ -1,0 +1,146 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "An intermediate signed by two roots: two paths, the one to the longer-lived root preferred",
+  "inputs": [
+    "bundle.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root-a": "sha256:9bed923fa6192f0e8d2710e88b4d5ef5af739666210d27bdce71cefd78ce3b45",
+    "root-b": "sha256:af560b79b25c02e73ddb6f8964016b87eead172f8919b3b09be73a65ae997f5f",
+    "intermediate": "sha256:f815b724d5e45653c0d353918f61437f7ff7e07628bab1681c9c905a00a245d4",
+    "intermediate-cross": "sha256:e58c0c777e352ca90826697ee4cb2929fd50f1c24dd5d19f1b9674e38a384d48",
+    "leaf": "sha256:2d2a96456955a08fd67dfdfc6c1bf8bfd9114fa8ba466448f41d19cb3d1ef23a"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 5
+    },
+    "fragments": [
+      {
+        "ref": "bundle.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[3]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[4]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root-a"
+      ],
+      [
+        "leaf",
+        "intermediate-cross",
+        "root-b"
+      ]
+    ],
+    "preferred": [
+      [
+        "leaf",
+        "intermediate",
+        "root-a"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.MULTIPLE_PATHS",
+        "ref": "leaf"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "2d2a96456955a08fd67dfdfc6c1bf8bfd9114fa8ba466448f41d19cb3d1ef23a",
+        "sha1": "ded354a66ed7b9df560fb4029fc3f9274c70034b",
+        "serial": "0124",
+        "subject": "CN=cross.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Cross Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "9bed923fa6192f0e8d2710e88b4d5ef5af739666210d27bdce71cefd78ce3b45",
+        "sha1": "467f6f801aea909b3372e883b04e473fa899cf22",
+        "serial": "0120",
+        "subject": "CN=Cross Root A,O=PKI Inspector Tests",
+        "issuer": "CN=Cross Root A,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2046-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "af560b79b25c02e73ddb6f8964016b87eead172f8919b3b09be73a65ae997f5f",
+        "sha1": "33fce6685ac74d50cc64c6470264a448902e591a",
+        "serial": "0121",
+        "subject": "CN=Cross Root B,O=PKI Inspector Tests",
+        "issuer": "CN=Cross Root B,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "e58c0c777e352ca90826697ee4cb2929fd50f1c24dd5d19f1b9674e38a384d48",
+        "sha1": "c46ee35dc846526da4d980b0d1972fc55c1b7b74",
+        "serial": "0123",
+        "subject": "CN=Cross Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Cross Root B,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "f815b724d5e45653c0d353918f61437f7ff7e07628bab1681c9c905a00a245d4",
+        "sha1": "236a12d83c86428afad344c23e05ac8ee2d59424",
+        "serial": "0122",
+        "subject": "CN=Cross Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Cross Root A,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root-a",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "intermediate-cross",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate-cross",
+        "issuer": "root-b",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

@@ -1,0 +1,614 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Generates the analysis cases of sprint 4 (S-04-14): broken signatures,
+ * names and key identifiers, bundle order, unrelated certificates, a cycle,
+ * a CSR with a broken signature, a Vault response after a CA rotation, a key
+ * rollover, a cross-signed intermediate and the performance bundle.
+ *
+ *   pnpm --filter @pki-inspector/corpus-gen analysis
+ *
+ * Every case names its own aliases, paths and findings, because it breaks
+ * the structure on purpose. Keys are made per run and never written; run
+ * `crosscheck` afterwards for the OpenSSL values and the verdict per link.
+ */
+import { generateKeyPairSync, type KeyObject } from "node:crypto";
+import {
+  type CaseSpec,
+  type ExpectedFragment,
+  objectId,
+  pemFragments,
+  writeCase,
+} from "./cases.ts";
+import {
+  ATTR,
+  EXT,
+  KU,
+  certificate,
+  csr,
+  extension,
+  keyIdOf,
+  name,
+  pem,
+  prim,
+  printable,
+  seq,
+  signer,
+  simpleName,
+  spkiOf,
+  utc,
+} from "./x509build.ts";
+
+const generator = "tools/corpus-gen/src/analysis.ts";
+const validationTime = "2027-06-01T00:00:00Z";
+
+/* ----------------------------------------------------------- toolkit */
+
+interface Cert {
+  readonly alias: string;
+  readonly der: Uint8Array;
+  readonly subject: Uint8Array;
+  readonly key: KeyObject;
+  readonly spki: Uint8Array;
+}
+
+const newKey = (): KeyObject =>
+  generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey;
+let serial = 0x100;
+
+interface Options {
+  readonly key?: KeyObject;
+  readonly subject?: Uint8Array;
+  /** Issuer name written into the certificate, if not the issuer's subject. */
+  readonly issuerName?: Uint8Array;
+  /** Authority key identifier, if not the issuer's. */
+  readonly aki?: Uint8Array;
+  readonly notAfter?: string;
+  /** Sign with this key instead of the issuer's (e.g. self-issued links). */
+  readonly signingKey?: KeyObject;
+}
+
+function issue(
+  alias: string,
+  cn: string,
+  issuer: Cert | null,
+  ca: boolean,
+  options: Options = {},
+): Cert {
+  const key = options.key ?? newKey();
+  const spki = spkiOf(key);
+  const subject =
+    options.subject ??
+    simpleName([ATTR.O, "PKI Inspector Tests"], [ATTR.CN, cn]);
+  const issuerSubject = options.issuerName ?? issuer?.subject ?? subject;
+  const issuerSpki = issuer?.spki ?? spki;
+  serial += 1;
+  const der = certificate({
+    serial: serial.toString(16),
+    issuer: issuerSubject,
+    subject,
+    notBefore: utc("260101000000Z"),
+    notAfter: utc(options.notAfter ?? (ca ? "360101000000Z" : "280601000000Z")),
+    spki,
+    extensions: [
+      EXT.basicConstraints(ca),
+      EXT.keyUsage(ca ? [KU.keyCertSign, KU.cRLSign] : [KU.digitalSignature]),
+      EXT.ski(spki),
+      ...(issuer === null && options.aki === undefined
+        ? []
+        : [
+            extension(
+              "2.5.29.35",
+              seq(prim(0, options.aki ?? keyIdOf(issuerSpki))),
+            ),
+          ]),
+    ],
+    signer: signer(options.signingKey ?? issuer?.key ?? key),
+  });
+  return { alias, der, subject, key, spki };
+}
+
+/** The same bytes with the last byte of the signature changed. */
+function corrupt(cert: Cert): Cert {
+  const der = cert.der.slice();
+  der[der.length - 1] = (der[der.length - 1] ?? 0) ^ 0x01;
+  return { ...cert, der };
+}
+
+const aliasesOf = (...certs: readonly Cert[]): Record<string, string> =>
+  Object.fromEntries(certs.map((cert) => [cert.alias, objectId(cert.der)]));
+
+const bundle = (...certs: readonly Cert[]): string =>
+  certs.map((cert) => pem("CERTIFICATE", cert.der)).join("");
+
+function chain(prefix: string): { root: Cert; intermediate: Cert } {
+  const root = issue("root", `${prefix} Root`, null, true);
+  const intermediate = issue(
+    "intermediate",
+    `${prefix} Intermediate`,
+    root,
+    true,
+  );
+  return { root, intermediate };
+}
+
+function base(
+  path: string,
+  description: string,
+  files: Record<string, string>,
+): Pick<
+  CaseSpec,
+  | "path"
+  | "description"
+  | "generator"
+  | "validationTime"
+  | "files"
+  | "containers"
+> {
+  return {
+    path,
+    description,
+    generator,
+    validationTime,
+    files,
+    containers: Object.keys(files).map(() => "pem"),
+  };
+}
+
+const certFragments = (file: string, count: number): ExpectedFragment[] =>
+  pemFragments(file, ...Array<string>(count).fill("certificate"));
+
+/* ------------------------------------------------------------- cases */
+
+function signatureInvalid(): CaseSpec {
+  const { root, intermediate } = chain("Broken Signature");
+  const leaf = corrupt(
+    issue("leaf", "signature.example.test", intermediate, false),
+  );
+  return {
+    ...base(
+      "broken/signature-invalid",
+      "A leaf whose signature does not match its named issuer",
+      {
+        "leaf.pem": bundle(leaf),
+        "chain.pem": bundle(intermediate, root),
+      },
+    ),
+    objects: { certificate: 3 },
+    fragments: [
+      ...certFragments("leaf.pem", 1),
+      ...certFragments("chain.pem", 2),
+    ],
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [
+      ["leaf", "missing"],
+      ["intermediate", "root"],
+    ],
+    edges: [["leaf", "intermediate"]],
+    findings: [{ code: "SIG.INVALID", ref: "leaf->intermediate" }],
+  };
+}
+
+function selfSignatureInvalid(): CaseSpec {
+  const root = corrupt(issue("root", "Broken Self-Signature Root", null, true));
+  return {
+    ...base(
+      "broken/self-signature-invalid",
+      "A root whose self-signature is broken",
+      { "root.pem": bundle(root) },
+    ),
+    objects: { certificate: 1 },
+    fragments: certFragments("root.pem", 1),
+    aliases: aliasesOf(root),
+    paths: [["root"]],
+    findings: [{ code: "SIG.SELF_INVALID", ref: "root" }],
+  };
+}
+
+function keyIdMismatch(): CaseSpec {
+  const { root, intermediate } = chain("Key ID Mismatch");
+  const leaf = issue("leaf", "key-id.example.test", intermediate, false, {
+    aki: Uint8Array.from({ length: 20 }, (_, i) => i),
+  });
+  return {
+    ...base(
+      "broken/key-id-mismatch",
+      "A leaf whose Authority Key ID differs from its issuer's Subject Key ID",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+      },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("chain.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [{ code: "CHAIN.KEY_ID_MISMATCH", ref: "leaf->intermediate" }],
+  };
+}
+
+function nameMismatch(): CaseSpec {
+  const { root, intermediate } = chain("Name Mismatch");
+  const leaf = issue("leaf", "name.example.test", intermediate, false, {
+    issuerName: simpleName(
+      [ATTR.O, "PKI Inspector Tests"],
+      [ATTR.CN, "Renamed Intermediate"],
+    ),
+  });
+  return {
+    ...base(
+      "broken/name-mismatch",
+      "A leaf signed by its issuer, with the issuer's key identifier but another issuer name",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+      },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("chain.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [{ code: "CHAIN.NAME_MISMATCH", ref: "leaf->intermediate" }],
+  };
+}
+
+function nameEncoding(): CaseSpec {
+  const { root, intermediate } = chain("Name Encoding");
+  const leaf = issue("leaf", "encoding.example.test", intermediate, false, {
+    issuerName: name(
+      [[ATTR.O, printable("PKI Inspector Tests")]],
+      [[ATTR.CN, printable("Name Encoding Intermediate")]],
+    ),
+  });
+  return {
+    ...base(
+      "broken/name-encoding-differs",
+      "Issuer name as PrintableString, the issuer's subject as UTF8String",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+      },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("chain.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [
+      { code: "CHAIN.NAME_ENCODING_DIFFERS", ref: "leaf->intermediate" },
+    ],
+  };
+}
+
+function order(): CaseSpec {
+  const { root, intermediate } = chain("Bundle Order");
+  const leaf = issue("leaf", "order.example.test", intermediate, false);
+  return {
+    ...base(
+      "broken/order",
+      "A bundle with the root first, then the leaf, then the intermediate",
+      {
+        "bundle.pem": bundle(root, leaf, intermediate),
+      },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("bundle.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [{ code: "CHAIN.ORDER", ref: "bundle.pem:pem[2]" }],
+  };
+}
+
+function unrelated(): CaseSpec {
+  const { root, intermediate } = chain("Unrelated Bundle");
+  const leaf = issue("leaf", "unrelated.example.test", intermediate, false);
+  const stranger = issue("stranger", "Some Other Root", null, true);
+  return {
+    ...base(
+      "broken/unrelated-in-bundle",
+      "A bundle with a root that belongs to no path of its leaf",
+      {
+        "bundle.pem": bundle(leaf, intermediate, root, stranger),
+      },
+    ),
+    objects: { certificate: 4 },
+    fragments: certFragments("bundle.pem", 4),
+    aliases: aliasesOf(root, intermediate, leaf, stranger),
+    paths: [["leaf", "intermediate", "root"], ["stranger"]],
+    findings: [{ code: "CHAIN.UNRELATED_IN_BUNDLE", ref: "bundle.pem:pem[3]" }],
+  };
+}
+
+function cycle(): CaseSpec {
+  const keyA = newKey();
+  const keyB = newKey();
+  const nameA = simpleName(
+    [ATTR.O, "PKI Inspector Tests"],
+    [ATTR.CN, "Cycle CA A"],
+  );
+  const nameB = simpleName(
+    [ATTR.O, "PKI Inspector Tests"],
+    [ATTR.CN, "Cycle CA B"],
+  );
+  const stubA: Cert = {
+    alias: "ca-a",
+    der: new Uint8Array(),
+    subject: nameA,
+    key: keyA,
+    spki: spkiOf(keyA),
+  };
+  const stubB: Cert = {
+    alias: "ca-b",
+    der: new Uint8Array(),
+    subject: nameB,
+    key: keyB,
+    spki: spkiOf(keyB),
+  };
+  const a = issue("ca-a", "Cycle CA A", stubB, true, { key: keyA });
+  const b = issue("ca-b", "Cycle CA B", stubA, true, { key: keyB });
+  const leaf = issue("leaf", "cycle.example.test", stubA, false);
+  return {
+    ...base(
+      "broken/cycle",
+      "Two CAs that issue each other, and a leaf below them",
+      {
+        "leaf.pem": bundle(leaf),
+        "ca-a.pem": bundle(a),
+        "ca-b.pem": bundle(b),
+      },
+    ),
+    objects: { certificate: 3 },
+    fragments: [
+      ...certFragments("leaf.pem", 1),
+      ...certFragments("ca-a.pem", 1),
+      ...certFragments("ca-b.pem", 1),
+    ],
+    aliases: aliasesOf(a, b, leaf),
+    paths: [["leaf", "ca-a", "ca-b", "ca-a"]],
+    findings: [{ code: "CHAIN.CYCLE", ref: "ca-a" }],
+  };
+}
+
+function csrInvalid(): CaseSpec {
+  const key = newKey();
+  const request = csr({
+    subject: simpleName([ATTR.CN, "csr.example.test"]),
+    spki: spkiOf(key),
+    extensions: [EXT.sanDns("csr.example.test")],
+    signer: signer(key),
+  });
+  const broken = request.slice();
+  broken[broken.length - 1] = (broken[broken.length - 1] ?? 0) ^ 0x01;
+  return {
+    ...base(
+      "broken/csr-signature-invalid",
+      "A CSR whose signature does not match the key it contains",
+      {
+        "request.csr": pem("CERTIFICATE REQUEST", broken),
+      },
+    ),
+    objects: { csr: 1 },
+    fragments: pemFragments("request.csr", "csr"),
+    aliases: { csr: objectId(broken) },
+    findings: [{ code: "SIG.CSR_INVALID", ref: "csr" }],
+  };
+}
+
+function vaultRotation(): CaseSpec {
+  const root = issue("root", "Rotation Root", null, true);
+  const ca1 = issue("issuing-ca-1", "Rotation Issuing CA 1", root, true);
+  const ca2 = issue("issuing-ca-2", "Rotation Issuing CA 2", root, true);
+  const leaf = issue("leaf", "rotation.example.test", ca2, false);
+  const text = (cert: Cert) => pem("CERTIFICATE", cert.der).trim();
+  const response = {
+    request_id: "00000000-0000-0000-0000-000000000000",
+    lease_id: "",
+    lease_duration: 0,
+    renewable: false,
+    data: {
+      ca_chain: [text(ca1), text(root)],
+      certificate: text(leaf),
+      expiration: 1843430400,
+      issuing_ca: text(ca1),
+      serial_number: "01:23",
+    },
+    warnings: null,
+  };
+  return {
+    ...base(
+      "broken/vault-rotation",
+      "Vault response after a CA rotation: the leaf comes from CA 2, issuing_ca still names CA 1 (synthetic)",
+      {
+        "response.json": `${JSON.stringify(response, null, 2)}\n`,
+      },
+    ),
+    containers: ["vault-json"],
+    objects: { certificate: 3 },
+    fragments: [
+      {
+        ref: "response.json:data.ca_chain[0]",
+        type: "certificate",
+        role: "ca_chain",
+      },
+      {
+        ref: "response.json:data.ca_chain[1]",
+        type: "certificate",
+        role: "ca_chain",
+      },
+      {
+        ref: "response.json:data.certificate",
+        type: "certificate",
+        role: "certificate",
+      },
+      {
+        ref: "response.json:data.issuing_ca",
+        type: "certificate",
+        role: "issuing_ca",
+      },
+    ],
+    aliases: aliasesOf(root, ca1, leaf),
+    paths: [
+      ["leaf", "missing"],
+      ["issuing-ca-1", "root"],
+    ],
+    findings: [
+      { code: "CHAIN.ISSUER_MISSING", ref: "leaf->missing" },
+      { code: "VAULT.ISSUING_CA_NOT_ISSUER", ref: "leaf->issuing-ca-1" },
+    ],
+  };
+}
+
+function keyRollover(): CaseSpec {
+  const oldKey = newKey();
+  const newKeyObject = newKey();
+  const rootName = simpleName(
+    [ATTR.O, "PKI Inspector Tests"],
+    [ATTR.CN, "Rollover Root"],
+  );
+  const oldRoot = issue("root-old", "Rollover Root", null, true, {
+    key: oldKey,
+  });
+  const newRoot = issue("root-new", "Rollover Root", null, true, {
+    key: newKeyObject,
+    notAfter: "410101000000Z",
+  });
+  // Old root vouches for the new key: self-issued, signed with the old key.
+  const link = issue("link", "Rollover Root", oldRoot, true, {
+    key: newKeyObject,
+    subject: rootName,
+  });
+  const leaf = issue("leaf", "rollover.example.test", newRoot, false);
+  return {
+    ...base(
+      "broken/key-rollover",
+      "Key rollover: the old root signs the new root's key; the leaf is reachable both ways",
+      {
+        "leaf.pem": bundle(leaf),
+        "link.pem": bundle(link),
+        "root-old.pem": bundle(oldRoot),
+        "root-new.pem": bundle(newRoot),
+      },
+    ),
+    objects: { certificate: 4 },
+    fragments: [
+      ...certFragments("leaf.pem", 1),
+      ...certFragments("link.pem", 1),
+      ...certFragments("root-old.pem", 1),
+      ...certFragments("root-new.pem", 1),
+    ],
+    aliases: aliasesOf(oldRoot, newRoot, link, leaf),
+    paths: [
+      ["leaf", "root-new"],
+      ["leaf", "link", "root-old"],
+    ],
+    preferred: [["leaf", "root-new"]],
+    findings: [{ code: "CHAIN.MULTIPLE_PATHS", ref: "leaf" }],
+  };
+}
+
+function crossSigned(): CaseSpec {
+  const rootA = issue("root-a", "Cross Root A", null, true, {
+    notAfter: "460101000000Z",
+  });
+  const rootB = issue("root-b", "Cross Root B", null, true, {
+    notAfter: "410101000000Z",
+  });
+  const key = newKey();
+  const intermediate = issue(
+    "intermediate",
+    "Cross Intermediate",
+    rootA,
+    true,
+    { key },
+  );
+  const cross = issue("intermediate-cross", "Cross Intermediate", rootB, true, {
+    key,
+  });
+  const leaf = issue("leaf", "cross.example.test", intermediate, false);
+  return {
+    ...base(
+      "algorithms/cross-signed",
+      "An intermediate signed by two roots: two paths, the one to the longer-lived root preferred",
+      {
+        "bundle.pem": bundle(leaf, intermediate, cross, rootA, rootB),
+      },
+    ),
+    objects: { certificate: 5 },
+    fragments: certFragments("bundle.pem", 5),
+    aliases: aliasesOf(rootA, rootB, intermediate, cross, leaf),
+    paths: [
+      ["leaf", "intermediate", "root-a"],
+      ["leaf", "intermediate-cross", "root-b"],
+    ],
+    preferred: [["leaf", "intermediate", "root-a"]],
+    findings: [{ code: "CHAIN.MULTIPLE_PATHS", ref: "leaf" }],
+  };
+}
+
+function performance(): CaseSpec {
+  const leaves: Cert[] = [];
+  const middles: Cert[] = [];
+  const tops: Cert[] = [];
+  const roots: Cert[] = [];
+  const paths: string[][] = [];
+  for (let c = 1; c <= 5; c += 1) {
+    const root = issue(
+      `c${String(c)}-root`,
+      `Perf ${String(c)} Root`,
+      null,
+      true,
+    );
+    const top = issue(
+      `c${String(c)}-ca1`,
+      `Perf ${String(c)} CA 1`,
+      root,
+      true,
+    );
+    const middle = issue(
+      `c${String(c)}-ca2`,
+      `Perf ${String(c)} CA 2`,
+      top,
+      true,
+    );
+    roots.push(root);
+    tops.push(top);
+    middles.push(middle);
+    for (let n = 1; n <= 7; n += 1) {
+      const leaf = issue(
+        `c${String(c)}-leaf${String(n)}`,
+        `leaf${String(n)}.perf${String(c)}.example.test`,
+        middle,
+        false,
+      );
+      leaves.push(leaf);
+      paths.push([leaf.alias, middle.alias, top.alias, root.alias]);
+    }
+  }
+  const all = [...leaves, ...middles, ...tops, ...roots];
+  return {
+    ...base(
+      "perf/fifty-certificates",
+      "50 certificates in five chains of four levels, for the performance test (S-04-15)",
+      {
+        "bundle.pem": bundle(...all),
+      },
+    ),
+    objects: { certificate: 50 },
+    fragments: certFragments("bundle.pem", 50),
+    aliases: aliasesOf(...all),
+    paths,
+  };
+}
+
+for (const spec of [
+  signatureInvalid(),
+  selfSignatureInvalid(),
+  keyIdMismatch(),
+  nameMismatch(),
+  nameEncoding(),
+  order(),
+  unrelated(),
+  cycle(),
+  csrInvalid(),
+  vaultRotation(),
+  keyRollover(),
+  crossSigned(),
+  performance(),
+]) {
+  writeCase(spec);
+}

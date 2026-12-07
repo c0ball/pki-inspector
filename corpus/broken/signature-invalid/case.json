@@ -1,0 +1,99 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A leaf whose signature does not match its named issuer",
+  "inputs": [
+    "leaf.pem",
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:7a58d57f89cb8df71b1e3a661a2600977e91cb68fd231458a1d556895645c598",
+    "intermediate": "sha256:eae6c7eccec2584877dd83f6a3112878b1e457171d9003e0517bf039364fd5f7",
+    "leaf": "sha256:ff19758b1a9e668a1ad0e17197828be7b003becc404e75beb1faf6402814fed8"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "missing"
+      ],
+      [
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "SIG.INVALID",
+        "ref": "leaf->intermediate"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "7a58d57f89cb8df71b1e3a661a2600977e91cb68fd231458a1d556895645c598",
+        "sha1": "1a0a30303d2ca778e05dcc67c7c033e5fa558996",
+        "serial": "0101",
+        "subject": "CN=Broken Signature Root,O=PKI Inspector Tests",
+        "issuer": "CN=Broken Signature Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "eae6c7eccec2584877dd83f6a3112878b1e457171d9003e0517bf039364fd5f7",
+        "sha1": "8eb421fbac5622e834239d106427e9409897e430",
+        "serial": "0102",
+        "subject": "CN=Broken Signature Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Broken Signature Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "ff19758b1a9e668a1ad0e17197828be7b003becc404e75beb1faf6402814fed8",
+        "sha1": "7591a1f34280696249032fad8916fd7c3caa0006",
+        "serial": "0103",
+        "subject": "CN=signature.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Broken Signature Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "certificate signature failure"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

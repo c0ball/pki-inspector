@@ -1,0 +1,50 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A root whose self-signature is broken",
+  "inputs": [
+    "root.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:d6cabc4bca854e14a0cc9ce8f9165ac3d8fb895bf0b0e877fb2ef344673f3481"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "root.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "SIG.SELF_INVALID",
+        "ref": "root"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "d6cabc4bca854e14a0cc9ce8f9165ac3d8fb895bf0b0e877fb2ef344673f3481",
+        "sha1": "11ef27219360d01f0a97241bcf441d56d1f10e70",
+        "serial": "0104",
+        "subject": "CN=Broken Self-Signature Root,O=PKI Inspector Tests",
+        "issuer": "CN=Broken Self-Signature Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

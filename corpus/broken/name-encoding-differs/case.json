@@ -1,0 +1,94 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Issuer name as PrintableString, the issuer's subject as UTF8String",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:efddd79f69777675578f252f3da347287125368eea13bf544ce6b3396f6542f9",
+    "intermediate": "sha256:c2defdb2a009f76d5a30aaf7b142e330303138fc631d57bf6f64a8c831e0c9ea",
+    "leaf": "sha256:8b02bcd085d3d18eb7b93ff7e4da855d0ebef2c8d5e41702756b19d1fd33abf5"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.NAME_ENCODING_DIFFERS",
+        "ref": "leaf->intermediate"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "8b02bcd085d3d18eb7b93ff7e4da855d0ebef2c8d5e41702756b19d1fd33abf5",
+        "sha1": "59007e548d872eecc9afe96d471577120d136d9e",
+        "serial": "010D",
+        "subject": "CN=encoding.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Name Encoding Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "c2defdb2a009f76d5a30aaf7b142e330303138fc631d57bf6f64a8c831e0c9ea",
+        "sha1": "0b207350f4eb0701e21d97db844b093d770019ee",
+        "serial": "010C",
+        "subject": "CN=Name Encoding Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Name Encoding Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "efddd79f69777675578f252f3da347287125368eea13bf544ce6b3396f6542f9",
+        "sha1": "6d048977dab45d9af984ca9df90273dbfa8d52eb",
+        "serial": "010B",
+        "subject": "CN=Name Encoding Root,O=PKI Inspector Tests",
+        "issuer": "CN=Name Encoding Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
