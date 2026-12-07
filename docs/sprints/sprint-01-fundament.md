@@ -248,3 +248,5 @@ Fehlschlag fest.
 3. Dependabot schlug als Erstes nginx 1.31.7 (Mainline) vor. Die Konfiguration
    bleibt jetzt bei Patch-Updates der stabilen Linie 1.30.x und schlägt für das
    Node-Image keine neue Hauptversion vor; beides wird bewusst von Hand gehoben.
+4. Ebenso schlug Dependabot TypeScript 7 vor. Bis typescript-eslint es
+   unterstützt, ignoriert Dependabot Hauptversionen von TypeScript (S-01-5).
