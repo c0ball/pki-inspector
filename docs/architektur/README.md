@@ -179,7 +179,11 @@ deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
   auf Knoten, Befund oder Bestandseintrag zeigt dasselbe Objekt überall.
 - **Chain:** die Pfade des gewählten Objekts als Rückgrat (Root oben, Leaf
   unten), weitere Pfade als Zweige, in HTML und CSS aus den Bausteinen `Spine`
-  (E19); per Tastatur durchlaufbar.
+  (E19); per Tastatur durchlaufbar. Ein reines Ansichtsmodell
+  (`features/chain/chainView.ts`) leitet Rückgrat, Zweige, Kästen und
+  Zusammenfassung aus dem Graph ab. Die Chain hat einen Anker: Er folgt der
+  Auswahl, außer das gewählte Objekt ist in der gezeigten Chain sichtbar. Ist
+  nichts gewählt, wählt die App das erste Leaf der Objektliste.
 - **Fremde Strings:** Namen und SANs stammen aus fremden Dateien. React escaped
   sie; `dangerouslySetInnerHTML` ist verboten; Steuer- und Bidi-Zeichen werden
   sichtbar gemacht statt ausgeführt.

@@ -165,9 +165,11 @@ Galerie in allen Zuständen zu sehen.
 | DateTimeValue | `values/DateTimeValue.tsx` | UTC absolut, relativ zum Prüfzeitpunkt |
 | UnsafeText | `values/UnsafeText.tsx` | jeder fremde Text |
 | CopyButton | `values/CopyButton.tsx` | Kopieren mit Bestätigung, auch für Screenreader |
+| Spine, SpineNode, SpineEdge, SpineAside, SpineAsideObject, SpineUrl | `chain/Spine.tsx` | die Chain als Rückgrat: Knoten mit Marke, Kanten mit Status, Kästen daneben, kompakt als Zweig; Pfeiltasten im Rückgrat, Knoten ohne `onSelect` ohne Tab-Stopp (seit S5, E19) |
 
-Das Rückgrat der Chain gibt es bisher nur als Mockup-Bausatz in
-[`apps/web/design/kit/`](../../apps/web/design/kit/); S5 übernimmt es von dort.
+Das Rückgrat der Chain lag bis S4 nur im Mockup-Bausatz; seit S5 steht es in
+`components/chain/`, und der Bausatz nutzt es von dort (S-05-15). Die Mockups
+05, 06, 09 und die Referenz rendern also mit dem Code der App.
 Eingabe, Eingabekarte und eine einfache Befundliste stehen seit S2 in
 `src/features/input`, `src/features/inventory` und `src/features/findings`; seit
 S3 die Detailansichten in `src/features/details` und Bestand und Prüfzeitpunkt in
@@ -189,7 +191,7 @@ Playwright-Container und ändern sich nur mit `pnpm visual:update`.
 | 02 Eingabe mit Erkennungs-Zusammenfassung und Key-Hinweis | S2 | [hell](mockups/02-input-light.png) | [dunkel](mockups/02-input-dark.png) |
 | 03 Bestand mit Laufzeit-Ampel | S2, S3 | [hell](mockups/03-inventory-light.png) | [dunkel](mockups/03-inventory-dark.png) |
 | 04 Detailansicht eines Zertifikats | S3 | [hell](mockups/04-details-light.png), [Erweiterungen](mockups/04-details-extensions-light.png) | [dunkel](mockups/04-details-dark.png) |
-| 05 Chain mit zwei Pfaden über ein Cross-Zertifikat | S4, S5 | [hell](mockups/05-chain-light.png) | [dunkel](mockups/05-chain-dark.png) |
+| 05 Chain mit zwei Pfaden über ein Cross-Zertifikat | S5 | [hell](mockups/05-chain-light.png) | [dunkel](mockups/05-chain-dark.png) |
 | 06 Befundliste mit allen Schweregraden | S4 | [hell](mockups/06-findings-light.png) | [dunkel](mockups/06-findings-dark.png) |
 | 07 CSR-Abgleich | S6 | [hell](mockups/07-comparison-light.png) | [dunkel](mockups/07-comparison-dark.png) |
 | 08 Worker-Fehler | S2 | [hell](mockups/08-worker-error-light.png) | [dunkel](mockups/08-worker-error-dark.png) |
@@ -256,6 +258,29 @@ Signatur-Abzeichen aus Mockup 03 und 04 sind nachgezogen. Abweichungen:
 Screenshot-Tests: `app-analysis-findings-*.png` (Vault-Rotation, Filter
 „Errors“) und `app-analysis-issuers-*.png` (AKI ≠ SKI im Abschnitt „Issuers“).
 
+### Stand nach Sprint 5
+
+Mockup 05 und der Referenzbildschirm samt schmaler Fassung sind umgesetzt
+(E19, S-05-2): die Chain der Auswahl als Rückgrat, weitere Pfade als Zweige,
+Kästen daneben. Die Zwischenabnahme am 07.12.2026 bestätigte die Zustände
+ohne Mockup. Abweichungen:
+
+| Teil | Mockup | Stand S5 |
+| --- | --- | --- |
+| Fehlender Aussteller | CN, „Missing“, AIA-URL | dazu die erwartete Key-ID; der volle DN steht im Abschnitt „Issuers“ der Details |
+| Zweig | „Second path“, Knoten mit Rolle oder „cross-signed“ | „Path 2“, „Path 3“ …; Knoten nur mit der Laufzeit, weil der Kasten schmal ist; „also issues …“ unten, „joins at …“ oben, wenn der Zweig wieder ins Rückgrat mündet |
+| Zahl der Zweige | – | zwei sichtbar, weitere hinter „Show N more paths“ (Prüfung im Sprint; geplant waren drei) |
+| Lange Namen | Umbruch an Bindestrichen | dazu Umbruchstellen nach jedem Punkt, damit Hostnamen neben einem Kasten nicht mitten im Label brechen |
+| Knoten neben einem Kasten | mittig zum Kasten | an den Enden der Linie (Root oben, Anker unten) oben ausgerichtet, damit die Linie die Marke erreicht |
+| Gewählte CA | – | die CA unten im Rückgrat, darunter „Issues N certificates:“ mit Links zu den Kindern |
+| Zyklus, Tiefengrenze | – | oben „Cycle“ mit „back to …“ bzw. „Path continues; shown up to 10 certificates“ über gestrichelter Linie |
+| Klick im Rückgrat | – | die Chain behält ihren Anker, solange die Auswahl in ihr sichtbar ist; die Details wechseln (S-05-7) |
+| Nach dem Laden | Auswahl gesetzt | die App wählt das erste Leaf der Objektliste, solange nichts gewählt ist (S-05-6) |
+
+Screenshot-Tests: `app-chain-cross-signed|vault-rotation|key-rollover|cycle|depth-limit|ca-*.png`
+in hell und dunkel. Durch Chain und automatische Auswahl zeigen auch die
+übrigen App-Bilder jetzt eine Chain und Details.
+
 ## Galerie und Screenshot-Tests
 
 ```sh
@@ -272,6 +297,9 @@ pnpm visual:update     # Baselines neu schreiben (Bilder prüfen, dann committen
   `visual`. Nur so stimmen Schriften und Kantenglättung auf allen Rechnern
   überein. Wird Playwright aktualisiert, muss das Image mitwandern; ein Test
   prüft das.
+- `pnpm visual:update` schreibt ein Bild nur neu, wenn es um mehr als die
+  Toleranz (0,2 % der Pixel) abweicht. Ein geändertes Wort in kleiner Schrift
+  liegt darunter; dann das alte Bild löschen und neu erzeugen.
 - Wer Bilder ändert, sieht sie vor dem Commit an. Zwei Fehler dieses Sprints
   fielen nur so auf: verschwindende Punkte in Hostnamen und ein Zweig des
   Rückgrats ohne Breite.

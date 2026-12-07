@@ -79,7 +79,7 @@ pnpm --filter @pki-inspector/corpus-gen vault        # corpus/vault, needs Docke
 pnpm --filter @pki-inspector/corpus-gen parsing      # algorithms, broken, formats/names-*
 pnpm --filter @pki-inspector/corpus-gen idm          # corpus/idm
 pnpm --filter @pki-inspector/corpus-gen letsencrypt  # corpus/letsencrypt, needs Docker
-pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, perf; all or named cases
+pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, four paths, depth limit, perf; all or named cases
 pnpm --filter @pki-inspector/corpus-gen crosscheck   # OpenSSL facts, aliases, paths, edges; all or named cases
 ```
 
@@ -91,6 +91,9 @@ generator's certificates is one table by subject in
 engine's name and key matching is checked against intent. The cases of
 `analysis`, which break the structure on purpose, bring their own aliases,
 paths and named links instead.
+
+The web tests also read the corpus: `apps/web/src/features/chain/chainView.test.ts`
+checks the chain view of every case with paths against `paths` and `preferred`.
 
 `analysis` makes a fresh key for every certificate on each run, so all of its
 cases change; pass case paths (`algorithms/rsa-sizes`) to rewrite only those.
