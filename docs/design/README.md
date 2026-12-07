@@ -281,6 +281,27 @@ Screenshot-Tests: `app-chain-cross-signed|vault-rotation|key-rollover|cycle|dept
 in hell und dunkel. Durch Chain und automatische Auswahl zeigen auch die
 übrigen App-Bilder jetzt eine Chain und Details.
 
+### Stand nach Sprint 6
+
+Mockup 07 ist umgesetzt: Tabs „Details | Comparison“ im Details-Bereich, die
+Abgleichstabelle und die breite Anordnung (`data-layout="comparison"`, Details
+40 rem). Abweichungen und Neues:
+
+| Teil | Mockup | Stand S6 |
+| --- | --- | --- |
+| Werte der Erweiterungen | „TLS Web Server Authentication“ | wie in den Details mit OID in Klammern; Ergebnis bei veränderten Listen je Eintrag „… added“ oder „… removed“ |
+| SANs in der Tabelle | nur DNS-Namen | DNS-Namen ohne Präfix, andere Arten mit Präfix (`IP: …`) |
+| Spalten | frei | feste Anteile (18 / 28 / 28 / 26 %), damit Namen nicht mitten im Label brechen; Umbruch nach Punkten |
+| Key-Zeile | – | „Private key: matches the key in <Eingabe>“ über der Tabelle; beim Key selbst „Matches <Objekt> in <Eingabe>“ unter dem Kopf |
+| Mehrere Partner | – | Umschalter „Compared with“ über der Tabelle |
+| CSR ohne Partner | – | „Compare with …“ mit den Leafs im Bestand; nach der Wahl „Compared by hand.“ mit „Remove comparison“ |
+| Chain | Kasten „same key“ | dazu roter Kasten „compared, key differs“ am Zertifikat (S-06-9); ein verglichener CSR zeigt die Chain seines Partners |
+| OpenSSL-Hinweis | – | Link unter dem Einfügefeld, aufgeklappt Host, Port, Umschalter „macOS / Linux \| Windows“, Befehl in Mono mit Kopieren; der Befehl bricht nur zwischen Wörtern um (S-06-17) |
+
+Screenshot-Tests: `app-comparison-table|compare-with|key-differs-*.png` und
+`app-server-chain-hint-*.png` in hell und dunkel; im Bild des Hinweises ist
+der Prüfzeitpunkt maskiert, weil er ohne Eingabe „jetzt“ ist.
+
 ## Galerie und Screenshot-Tests
 
 ```sh

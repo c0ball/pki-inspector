@@ -384,6 +384,7 @@ interface Comparison {
   sameKey: boolean | 'unknown';              // unknown: Key ohne Public Key
   origin: 'same-key' | 'single-pair' | 'manual';   // Herkunft der Zuordnung (S-06-2)
   subject?: 'same' | 'changed';
+  subjectChanges?: { removed: string[]; added: string[] };   // Attribute als `OU=…`
   subjectAltNames?: { kept: GeneralName[]; missing: GeneralName[]; added: GeneralName[] };
   extensions?: { oid: string; status: 'kept' | 'changed' | 'missing' | 'added' }[];
 }

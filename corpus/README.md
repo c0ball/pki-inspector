@@ -53,7 +53,9 @@ A case is a folder with its input files and a `case.json`:
   `response.json:data.certificate#1` (second block inside a JSON string),
   `chain.p7b/p7[0]` (first certificate inside a PKCS#7), `leaf.der` (whole
   file).
-- `aliases` names every certificate (`leaf` → `sha256:…`). `paths` is the
+- `aliases` names every certificate (`leaf` → `sha256:…`), and since sprint 6
+  every CSR and private key (`csr`, `key`, `key-2` …; key ids are
+  `key:<SPKI SHA-256>` or `key:<input>-<n>`). `paths` is the
   complete set of chain paths per start, in any order; `missing` stands for the
   placeholder of an issuer that is not in the inventory. `preferred` (optional)
   lists the preferred path per start. A finding on a link uses the reference
@@ -79,7 +81,7 @@ pnpm --filter @pki-inspector/corpus-gen vault        # corpus/vault, needs Docke
 pnpm --filter @pki-inspector/corpus-gen parsing      # algorithms, broken, formats/names-*
 pnpm --filter @pki-inspector/corpus-gen idm          # corpus/idm
 pnpm --filter @pki-inspector/corpus-gen letsencrypt  # corpus/letsencrypt, needs Docker
-pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, four paths, depth limit, perf; all or named cases
+pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, four paths, depth limit, comparisons, perf; all or named cases
 pnpm --filter @pki-inspector/corpus-gen crosscheck   # OpenSSL facts, aliases, paths, edges; all or named cases
 ```
 
