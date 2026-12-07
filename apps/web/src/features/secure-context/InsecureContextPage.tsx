@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { LockSimpleOpenIcon } from "@phosphor-icons/react";
+import { Signet } from "../../components/brand/Signet.tsx";
 import { useT } from "../../i18n/useT.ts";
 import { LanguageSwitch } from "../preferences/PreferenceSwitches.tsx";
 import { useApplyPreferences } from "../preferences/useApplyPreferences.ts";
@@ -10,12 +12,18 @@ export function InsecureContextPage() {
   const t = useT();
   return (
     <main className={styles.page}>
-      <div className={styles.card}>
-        <p className={styles.app}>{t("app.name")}</p>
+      <div className={styles.content}>
+        <p className={styles.brand}>
+          <Signet />
+          <span>{t("app.name")}</span>
+        </p>
+        <LockSimpleOpenIcon className={styles.icon} aria-hidden />
         <h1 className={styles.title}>{t("insecure.title")}</h1>
         <p>{t("insecure.body")}</p>
-        <p>{t("insecure.fix")}</p>
-        <LanguageSwitch />
+        <p className={styles.fix}>{t("insecure.fix")}</p>
+        <div className={styles.switch}>
+          <LanguageSwitch />
+        </div>
       </div>
     </main>
   );

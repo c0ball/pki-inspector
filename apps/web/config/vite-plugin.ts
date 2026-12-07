@@ -35,9 +35,9 @@ export function thirdPartyLicensePlugin(
 
 /**
  * License scanning for packages that reach the build only as CSS and assets,
- * such as the font packages (S-01b-7). rollup-plugin-license scans JavaScript
- * chunks and misses them. Same rule: a license outside the allow list fails
- * the build.
+ * such as the font packages (S-01b-7): stylesheets and font files imported
+ * from node_modules. rollup-plugin-license scans JavaScript chunks and misses
+ * them. Same rule: a license outside the allow list fails the build.
  */
 export function cssPackageLicensePlugin(
   collector: ThirdPartyCollector,
@@ -47,7 +47,7 @@ export function cssPackageLicensePlugin(
     apply: "build",
     transform(_code, id) {
       const file = id.split("?", 1)[0] ?? id;
-      if (!file.endsWith(".css")) {
+      if (!/\.(?:css|woff2?)$/u.test(file)) {
         return null;
       }
       const dependency = packageDependencyOf(file);

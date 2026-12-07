@@ -22,7 +22,7 @@ export const messagesEn = {
   "language.en": "English",
 
   "panel.input.title": "Input and inventory",
-  "panel.input.empty": "Nothing loaded yet.",
+  "panel.input.empty": "Nothing loaded yet",
   "panel.graph.title": "Chain graph",
   "panel.graph.empty":
     "The chain graph appears here once certificates are loaded.",

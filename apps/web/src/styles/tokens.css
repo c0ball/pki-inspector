@@ -93,22 +93,6 @@
   /* Layout */
   --header-height: 3rem;
   --pane-header-height: 2.5rem;
-
-  /* Aliases for the sprint 1 shell, removed once the shell uses the tokens
-     above (sprint 1b, task 7). */
-  --color-bg: var(--color-window);
-  --color-surface-raised: var(--color-surface-hover);
-  --color-border: var(--color-border-control);
-  --color-text-muted: var(--color-text-secondary);
-  --color-accent-text: var(--color-on-accent);
-  --color-ok: var(--status-ok);
-  --color-warning: var(--status-warning);
-  --color-error: var(--status-error);
-  --color-error-surface: var(--status-error-bg);
-  --font-size-small: var(--text-footnote-size);
-  --font-size-base: var(--text-body-size);
-  --font-size-large: var(--text-title3-size);
-  --radius: var(--radius-m);
 }
 
 :root,

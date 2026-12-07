@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect } from "react";
-import { EmptyState, Panel } from "../components/Panel.tsx";
-import { AboutDialog } from "../features/about/AboutDialog.tsx";
-import {
-  LanguageSwitch,
-  ThemeSwitch,
-} from "../features/preferences/PreferenceSwitches.tsx";
+import { Panel } from "../components/Panel.tsx";
+import { EmptyState } from "../components/StateMessage.tsx";
 import { useApplyPreferences } from "../features/preferences/useApplyPreferences.ts";
 import { useT } from "../i18n/useT.ts";
 import { useEngine } from "../state/engine.ts";
+import { AppHeader } from "./AppHeader.tsx";
 import { EngineErrorBanner } from "./EngineErrorBanner.tsx";
 import styles from "./App.module.css";
 
@@ -26,23 +23,15 @@ export function App() {
       <a className={styles.skipLink} href="#main">
         {t("a11y.skipToContent")}
       </a>
-      <header className={styles.header}>
-        <div className={styles.brand}>
-          <p className={styles.wordmark}>{t("app.name")}</p>
-          <p className={styles.tagline}>{t("app.tagline")}</p>
-        </div>
-        <div className={styles.toolbar}>
-          <LanguageSwitch />
-          <ThemeSwitch />
-          <AboutDialog />
-        </div>
-      </header>
+      <AppHeader />
       <main id="main" className={styles.main} tabIndex={-1}>
         <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
         <EngineErrorBanner />
-        <div className={styles.layout}>
-          <Panel area="input" title={t("panel.input.title")}>
-            <EmptyState>{t("panel.input.empty")}</EmptyState>
+        <div className={styles.workspace}>
+          <Panel area="input" tone="window" title={t("panel.input.title")}>
+            <EmptyState title={t("panel.input.empty")}>
+              {t("app.tagline")}
+            </EmptyState>
           </Panel>
           <Panel area="graph" title={t("panel.graph.title")}>
             <EmptyState>{t("panel.graph.empty")}</EmptyState>

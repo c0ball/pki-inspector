@@ -17,7 +17,7 @@ export const messagesDe = {
   "language.en": "English",
 
   "panel.input.title": "Eingabe und Bestand",
-  "panel.input.empty": "Noch nichts geladen.",
+  "panel.input.empty": "Noch nichts geladen",
   "panel.graph.title": "Chain-Graph",
   "panel.graph.empty":
     "Der Chain-Graph erscheint hier, sobald Zertifikate geladen sind.",

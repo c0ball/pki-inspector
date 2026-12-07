@@ -10,9 +10,16 @@ export interface Field {
 }
 
 /** Label–value pairs in two aligned columns. */
-export function Fields({ fields }: { readonly fields: readonly Field[] }) {
+export function Fields({
+  fields,
+  wideLabels = false,
+}: {
+  readonly fields: readonly Field[];
+  /** Wider label column, e.g. in dialogs with longer labels. */
+  readonly wideLabels?: boolean;
+}) {
   return (
-    <dl className={styles.fields}>
+    <dl className={wideLabels ? styles.fieldsWide : styles.fields}>
       {fields.map((field, index) => (
         <div key={index} className={styles.fieldRow}>
           <dt

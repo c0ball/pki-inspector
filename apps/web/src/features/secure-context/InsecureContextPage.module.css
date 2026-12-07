@@ -1,28 +1,50 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
 .page {
+  display: grid;
+  place-items: center;
   min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-window);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(34rem, 100%);
+}
+
+.brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
+  font-size: var(--text-headline-size);
+  font-weight: var(--weight-semibold);
 }
 
-.card {
-  width: min(40rem, 100%);
-  padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-}
-
-.app {
-  margin: 0 0 var(--space-2);
-  color: var(--color-text-muted);
-  font-weight: 600;
+.icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--status-warning);
 }
 
 .title {
-  font-size: var(--font-size-large);
-  margin-bottom: var(--space-3);
+  font-size: var(--text-title1-size);
+  line-height: var(--text-title1-leading);
+  letter-spacing: var(--text-title1-tracking);
+}
+
+.fix {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 var(--separator-width) var(--color-separator),
+    var(--shadow-raised);
+}
+
+.switch {
+  margin-top: var(--space-4);
 }
