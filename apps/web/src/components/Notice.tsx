@@ -37,7 +37,7 @@ export function Notice({
   const t = useT();
   return (
     <div className={styles.notice} data-state={state} role={role}>
-      <StatusMark state={state} variant="symbol" label={title} />
+      <StatusMark state={state} variant="symbol" decorative />
       <div className={styles.text}>
         <p className={styles.title}>{title}</p>
         {children !== undefined && (

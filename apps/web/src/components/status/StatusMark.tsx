@@ -35,6 +35,8 @@ interface StatusMarkProps {
    * - `symbol`: symbol only; the label stays for screen readers and as tooltip
    */
   readonly variant?: "inline" | "badge" | "symbol";
+  /** Symbol only, hidden from screen readers: the text next to it says it. */
+  readonly decorative?: boolean;
 }
 
 /** A status is never shown by colour alone: symbol and text always come with it. */
@@ -42,11 +44,23 @@ export function StatusMark({
   state,
   label,
   variant = "inline",
+  decorative = false,
 }: StatusMarkProps) {
   const t = useT();
   const text = label ?? t(statusLabelKey[state]);
   const Symbol = icons[state];
   const weight = state === "placeholder" ? "bold" : "fill";
+  if (variant === "symbol" && decorative) {
+    return (
+      <span
+        className={styles.symbolOnly}
+        data-family={statusFamily[state]}
+        aria-hidden
+      >
+        <Symbol className={styles.icon} weight={weight} />
+      </span>
+    );
+  }
   if (variant === "symbol") {
     return (
       <span
