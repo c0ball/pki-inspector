@@ -68,7 +68,8 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 
 | Code | Schweregrad | Befund | Quelle |
 | --- | --- | --- | --- |
-| `CHAIN.ISSUER_MISSING` | Warnung | Aussteller nicht im Bestand; mit erwartetem Subject, AKI und AIA-URL | RFC 5280, 4.2.2.1 |
+| `CHAIN.ISSUER_MISSING` | Warnung | Aussteller eines Leafs oder mitten im Pfad nicht im Bestand; mit erwartetem Subject, AKI und AIA-URL | RFC 5280, 4.2.2.1 |
+| `CHAIN.ROOT_MISSING` | Hinweis | Pfad endet an einem Intermediate, dessen Aussteller fehlt: vermutlich die Root, in Server-Bundles üblich | RFC 5246, 7.4.2; RFC 8446, 4.4.2 |
 | `CHAIN.NAME_MISMATCH` | Fehler | AKI = SKI, aber Issuer des Kindes ≠ Subject des Ausstellers | RFC 5280, 6.1.3 (a)(4) |
 | `CHAIN.KEY_ID_MISMATCH` | Fehler | Namen passen, aber AKI ≠ SKI; viele Clients verwerfen dann den Aussteller | RFC 5280, 4.2.1.1 |
 | `CHAIN.NAME_ENCODING_DIFFERS` | Warnung | Namen gleich, aber anders kodiert (z. B. PrintableString vs. UTF8String); Clients mit Byte-Vergleich finden den Aussteller nicht | RFC 5280, 4.1.2.6 und 7.1 |
@@ -78,9 +79,9 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 | `CHAIN.MULTIPLE_PATHS` | Hinweis | Mehrere mögliche Pfade, z. B. durch ein Cross-Zertifikat | RFC 4158 |
 | `CHAIN.CYCLE` | Warnung | Zertifikate bilden einen Zyklus | RFC 4158 |
 
-Offen für Sprint 4: Ob `CHAIN.ISSUER_MISSING` aufgeteilt wird. Eine fehlende Root
-ist in Server-Bundles üblich, ein fehlendes Zwischenzertifikat meist nicht. Ohne
-Vertrauensanker (U2) lässt sich beides aber nicht sicher unterscheiden.
+Entschieden in der Planung von Sprint 4 (S-04-6): `CHAIN.ISSUER_MISSING` ist
+aufgeteilt. Endet ein Pfad an einem Intermediate, gilt `CHAIN.ROOT_MISSING`; ohne
+Vertrauensanker (U2) ist das eine Faustregel, deshalb nur ein Hinweis.
 
 ## Laufzeit
 
@@ -88,7 +89,7 @@ Vertrauensanker (U2) lässt sich beides aber nicht sicher unterscheiden.
 | --- | --- | --- | --- |
 | `VALIDITY.EXPIRED` | Fehler | Zum Prüfzeitpunkt abgelaufen | RFC 5280, 4.1.2.5 und 6.1.3 (a)(2) |
 | `VALIDITY.NOT_YET_VALID` | Fehler | Zum Prüfzeitpunkt noch nicht gültig | RFC 5280, 4.1.2.5 und 6.1.3 (a)(2) |
-| `VALIDITY.EXPIRES_SOON` | Warnung | Läuft in weniger als 30 Tagen ab | – |
+| `VALIDITY.EXPIRES_SOON` | Warnung | Läuft bald ab: Restlaufzeit unter min(30 Tage, ⅓ der Gesamtlaufzeit), ab Sprint 4 (S-04-8) | – |
 
 Umgesetzt seit Sprint 3, je Zertifikat (auch Roots, nie CSRs). Gültig heißt
 `notBefore ≤ t ≤ notAfter`, beide Grenzen gehören dazu. Parameter, alle mit

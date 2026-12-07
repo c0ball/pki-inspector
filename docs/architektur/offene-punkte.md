@@ -30,12 +30,12 @@ sinnvollen Zeitpunkt.
 | U10 | Repository-Plattform, CI, Image-Registry | Sprint 1 | entschieden |
 | U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | offen |
 | U12 | Gegenprobe der Vault-Metadaten | vor v1 | offen |
-| U13 | Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten | Sprint-Planung Analyse | offen |
+| U13 | Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten | Sprint-Planung Analyse | entschieden |
 | U14 | Zertifikate über eine URL abrufen | nach Sprint 3 | verworfen |
 | R1 | Ed25519 und EC-Key-Import in den Zielbrowsern | Sprint 1 | entschieden |
-| R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | offen |
+| R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | entschieden |
 | R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | entschieden |
-| R4 | Randfälle bei Algorithmen | Sprint-Planung Analyse | offen |
+| R4 | Randfälle bei Algorithmen | Sprint-Planung Analyse | entschieden |
 
 ## Widersprüche
 
@@ -319,6 +319,10 @@ sie ist die Warnung vom ersten Tag an da und damit Rauschen.
 30 Tage; oder eine eigene Stufe für Kurzzeit-Zertifikate. Entscheidung in der
 Planung von Sprint 4 zusammen mit den Rollen.
 
+**Entscheidung (07.12.2026, S-04-8):** Die Warnung kommt, wenn die Restlaufzeit
+unter min(30 Tage, ⅓ der Gesamtlaufzeit) liegt. 90-Tage-Zertifikate warnen wie
+bisher ab 30 Tagen, ein 6-Tage-Zertifikat ab 2 Tagen.
+
 ### U14 · Zertifikate über eine URL abrufen
 
 Neben Datei, Ablage und Einfügen könnte man eine URL eingeben, und die App holt
@@ -372,6 +376,11 @@ vergleichen Bytes.
 `CHAIN.NAME_ENCODING_DIFFERS` melden. Umfang der Normalisierung legt die Planung
 der Analyse fest.
 
+**Entscheidung (07.12.2026, S-04-3):** Vergleich je RDN, mehrwertige RDNs als
+Menge; Werte nach Unicode-NFKC, Kleinschreibung, zusammengefassten Leerzeichen
+und ohne Ränder, unabhängig vom String-Typ. Nur normalisiert gleich ergibt
+`CHAIN.NAME_ENCODING_DIFFERS`.
+
 ### R3 · Byte-Positionen aus `asn1js`
 
 Die ASN.1-Ansicht in v1 braucht für jedes Feld Offset und Länge. Ob `asn1js` das
@@ -387,3 +396,8 @@ Sprint 2, der Positionen von Anfang an mitführt. Auch Stufe 2 ist eigener Code;
 Das MVP nennt RSA mit 2048 bis 4096 Bit. Alte Roots haben 1024 Bit, manche CAs
 8192. „Unterstützt“ sollte heißen: getestet und garantiert. Andere Größen werden
 nach Möglichkeit geprüft und markiert, aber nicht abgelehnt.
+
+**Entscheidung (07.12.2026, S-04-2):** RSA 2048–4096 Bit garantiert und
+getestet; 1024 und 8192 Bit werden geprüft, wenn der Browser sie annimmt. Was
+WebCrypto nicht importiert oder nicht kennt (Ed448, Brainpool, DSA, ML-DSA),
+ergibt `SIG.UNSUPPORTED`, nie „ungültig“.
