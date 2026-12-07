@@ -78,9 +78,10 @@
   text-align: start;
 }
 
+/* No transition: rows of a closed input are hidden, and Firefox never
+   finishes transitions on hidden elements. */
 button.fragment {
   cursor: default;
-  transition: background-color var(--duration-quick) var(--ease-out);
 }
 
 button.fragment:hover {
