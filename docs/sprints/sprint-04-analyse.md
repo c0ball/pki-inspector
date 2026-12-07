@@ -1,6 +1,6 @@
 # Sprint 04: Analyse-Engine
 
-Stand: 07.12.2026 · Planung
+Stand: 07.12.2026 · abgestimmt
 
 ## Ziel
 
