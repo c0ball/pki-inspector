@@ -12,6 +12,7 @@ Dokumenten:
 - [Testkorpus](testkorpus.md): Aufbau, Erzeugung, Testarten
 - [Auslieferung](auslieferung.md): Dockerfile, nginx, CSP und Sicherheits-Header
 - [Offene Punkte](offene-punkte.md): Unklarheiten und Widersprüche in den Anforderungen
+- [Gestaltung](../design/README.md): Zielbild, Prinzipien, Tokens, Bausteine, Mockups
 
 ## 1. Umfang des MVP
 
@@ -147,6 +148,9 @@ deterministisch und erlaubt später „prüfen zum Zeitpunkt X“.
   sichtbar gemacht statt ausgeführt.
 - **Warnung bei Keys:** Enthält eine Eingabe einen Private Key, erscheint ein
   deutlicher Hinweis an der Eingabe und im Bestand.
+- **Gestaltung:** Richtung C „Präzisionswerkzeug“ (E18). Tokens, Bausteine und
+  die Mockups aller Hauptansichten stehen in der
+  [Gestaltungsreferenz](../design/README.md); jede Ansicht folgt ihrem Mockup.
 
 ## 3. Entscheidungen zur Abstimmung
 
@@ -169,6 +173,7 @@ deterministisch und erlaubt später „prüfen zum Zeitpunkt X“.
 | E15 | Eigene kleine i18n-Lösung: typisierte Kataloge DE/EN und `Intl.PluralRules` | zwei Sprachen, fehlende Übersetzungen fallen beim Typprüfen auf | i18next |
 | E16 | pnpm-Workspace, eingefrorenes Lockfile, exakte Node-Version und Image-Digests gepinnt | reproduzierbarer Build | npm-Workspaces |
 | E17 | GitHub: Repository, GitHub Actions als CI, Image in der GitHub Container Registry (`ghcr.io`) | Entscheidung U10; alles an einem Ort, öffentlich nachvollziehbar | GitLab |
+| E18 | Gestaltung nach Richtung C „Präzisionswerkzeug“ (Sprint 1b): Hierarchie über Schrift statt Rahmen, Farbe nur für Status, Auswahl und Fokus, Status immer mit Symbol und Text, die Chain als typografisches Rückgrat, selbst gehostete Schriften (Instrument Sans, Fragment Mono), Tokens und Bausteine aus `apps/web/src/components`, Screenshot-Tests im gepinnten Playwright-Container | eigene, ruhige Gestalt für Arbeit unter Zeitdruck; Kontraste und Farbfehlsichtigkeit per Test abgesichert; Mockups und Code laufen nicht auseinander. Details in der [Gestaltungsreferenz](../design/README.md) | Systemschriften und neutrale Palette aus Sprint 1; Richtungen A „Sicherheitsdruck“ und B „Leitstand“ |
 
 ## 4. Projektstruktur
 
@@ -206,6 +211,7 @@ pki-inspector/
 │   └── web/                       @pki-inspector/web – React-Oberfläche
 │       ├── index.html             mit CSP-Meta-Tag
 │       ├── public/
+│       ├── design/                Galerie: Bausteine, Referenzbildschirm, Mockups (nicht im Image)
 │       ├── src/
 │       │   ├── worker/            Worker-Einstieg, Nachrichtenprotokoll, Key-Tresor, Timeout
 │       │   ├── state/             Store: Snapshot und UI-Zustand (Auswahl, Sprache, Theme)
@@ -217,9 +223,9 @@ pki-inspector/
 │       │   │   ├── details/       Detailansicht
 │       │   │   ├── compare/       CSR ↔ Zertifikat, Key-Abgleich
 │       │   │   └── findings/      Befundliste
-│       │   ├── components/        gemeinsame Bausteine (Panels, Status-Badges, Tabellen)
-│       │   └── styles/            Design-Tokens, hell und dunkel
-│       └── e2e/                   Playwright-Tests
+│       │   ├── components/        Bausteine (Panel, StatusMark, ObjectList, Werte, Dialog …)
+│       │   └── styles/            Design-Tokens hell und dunkel, Schriften
+│       └── e2e/                   Playwright-Tests; e2e/visual/ für Screenshot-Tests
 ├── corpus/                        Testkorpus, siehe testkorpus.md
 ├── tools/
 │   └── corpus-gen/                Generator (TypeScript), Docker-Setups für Vault und Pebble
@@ -239,11 +245,12 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 | Sprache | TypeScript 6.0.3, `strict`, `erasableSyntaxOnly` | TypeScript 7, sobald typescript-eslint es unterstützt (S-01-5) |
 | Build | Vite 8 | Worker als eigenes Modul, Code-Splitting |
 | Oberfläche | React 19.3, React Aria Components, CSS Modules | zugängliche Bausteine ohne `<style>`-Injection (S-01-9) |
+| Schriften und Icons | Instrument Sans und Fragment Mono (Fontsource 5.3, OFL-1.1), selbst gehostet; Phosphor Icons 2.1 (MIT) plus eigene Rollen-Symbole | E18, S-01b-7, S-01b-8; ersetzt die Systemschriften aus S-01-10 |
 | Zustand | Zustand 5 | S-01-9 |
 | Parsing | `@peculiar/x509` 3.x (MIT), `asn1js` 4.x (BSD-3-Clause) | PKCS#7 über `X509Certificates` aus `@peculiar/x509`; `pkijs` 4.x (BSD-3-Clause) frühestens ab v2 für PKCS#12 und CRL |
 | Krypto | WebCrypto | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521, Ed25519 |
 | Graph-Layout | elkjs 0.12.x (EPL-2.0) | siehe E8 |
-| Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container), axe-core | S-01-8, S-01-23, S-01-29 |
+| Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container; Screenshot-Tests in Chromium im Playwright-Container), axe-core | S-01-8, S-01-23, S-01-29, S-01b-9 |
 | Lint und Format | ESLint 10 mit typescript-eslint und `eslint-plugin-boundaries`, Prettier 3 | core darf nichts aus web und kein DOM importieren; SPDX-Kopf in jeder Quelldatei |
 | Paketmanager | pnpm 12, per `packageManager` gepinnt | im Image per `npm install -g`, weil Node 26 kein Corepack mehr mitbringt |
 | Node | 26 LTS, exakt gepinnt | S-01-4 |
@@ -280,4 +287,5 @@ Was das MVP vorbereitet, damit spätere Phasen keinen Umbau brauchen:
 | PWA (v1) | Service Worker braucht eine eigene CSP (W3) |
 | PKCS#12 (v2) | Passwort geht direkt in den Worker; alte Exporte mit RC2 oder 3DES brauchen JS-Krypto, weil WebCrypto beide nicht kennt |
 | ML-DSA (v2) | Prüfer-Verzeichnis je OID (E10) |
+| Wiedererkennungszeichen je Zertifikat (Idee, S-01b-21) | aus dem SHA-256 berechnete Rosette aus Richtung A, damit dasselbe Zertifikat und Duplikate überall auffallen; bei S5 neu prüfen |
 | zlint als WebAssembly (später) | braucht `'wasm-unsafe-eval'` und eine Lösung für `connect-src` (W3) |

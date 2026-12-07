@@ -45,6 +45,11 @@ a recommended answer, then written into the planning document. Design work
 AI output.
 
 Do not start implementing a sprint whose planning document is not agreed.
+
+User interface work follows the design reference in `docs/design/README.md`
+(direction C, decision E18): use the tokens and the components in
+`apps/web/src/components/`, build each view after its mockup, and record
+deviations there. Strings from certificates always go through `UnsafeText`.
 Decisions that outlive a sprint go back into the architecture documents.
 
 ## Language
@@ -64,6 +69,9 @@ pnpm lint:probe      # proves boundary, SPDX and raw-HTML rules fire
 pnpm test            # unit, corpus, component tests
 pnpm build
 pnpm e2e             # Playwright, three browsers, against vite preview
+pnpm design          # design gallery with hot reload on http://localhost:5174
+pnpm visual          # screenshot tests in the pinned Playwright container (Docker)
+pnpm visual:update   # rewrite screenshot baselines; look at every changed image
 ```
 
 Node 26.14.0 (`.nvmrc`), pnpm 12.26.0. Node 26 has no Corepack; install pnpm

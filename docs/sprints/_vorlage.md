@@ -14,6 +14,10 @@ Ein, zwei Sätze: Was kann man nach dem Sprint, was vorher nicht ging?
 
 Bezug zu den Anforderungen: Anwendungsfälle (U1–U7), Formate, Befundcodes.
 
+**Gestaltungsreferenz:** die Mockups aus [`../design/README.md`](../design/README.md),
+die dieser Sprint umsetzt, und die Bausteine, die er nutzt oder ergänzt.
+Abweichungen vom Mockup werden in der Gestaltungsreferenz eingetragen.
+
 ## Vorab geprüft
 
 - Stimmen Architektur und Sprint-Schnitt noch? Abweichungen und ihre Folgen.

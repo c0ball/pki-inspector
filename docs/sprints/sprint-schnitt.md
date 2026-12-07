@@ -79,7 +79,7 @@ nach Bedarf `emil-design-eng`, für Belastungstests mit extremen Daten
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
 | Zielbild: wer die App wie nutzt (dichte Information, schnelles Erfassen von Status, Arbeit unter Zeitdruck), daraus Gestaltungsprinzipien | fachliche Funktionen (ab S2) |
-| zwei bis drei visuelle Richtungen als Mockups, Entscheidung durch den Projektinhaber | Layout-Berechnung des Graphen (S5) |
+| zwei bis drei visuelle Richtungen, Entscheidung durch den Projektinhaber (in der Planung anhand von Steckbriefen getroffen: Richtung C, S-01b-5) | Layout-Berechnung des Graphen (S5) |
 | Design-Tokens hell und dunkel: Farben inklusive Statusfarben, Typo-Skala, Abstände, Radien, Schatten, Bewegung | |
 | Basisbausteine: Panel, Statusabzeichen (Symbol und Text), Tabelle, Liste, Buttons, Umschalter, Dialog, Leer- und Fehlerzustände, Darstellung von Fingerprints, Seriennummern und Namen | |
 | Anwendung auf das bestehende Gerüst: Kopfzeile, Bereiche, „Über“-Dialog, Secure-Context-Seite | |
@@ -89,6 +89,9 @@ nach Bedarf `emil-design-eng`, für Belastungstests mit extremen Daten
 **Abnahme:**
 
 - [ ] Eine visuelle Richtung ist gewählt und mit ihren Prinzipien dokumentiert.
+
+Ergebnis: [Gestaltungsreferenz](../design/README.md); Abnahme im
+[Planungsdokument](sprint-01b-gestaltung.md).
 - [ ] Tokens und Basisbausteine sind umgesetzt; das Gerüst nutzt sie in hell und dunkel.
 - [ ] Mockups der Hauptansichten liegen im Repository und sind als Referenz in den Sprintdokumenten S2 bis S6 verlinkt.
 - [ ] axe-core weiter ohne Verstöße gegen WCAG AA; CSP unverändert streng (keine externen Schriften oder Ressourcen).
@@ -100,6 +103,8 @@ nach Bedarf `emil-design-eng`, für Belastungstests mit extremen Daten
 verständlich zusammengefasst, z. B. „Vault-JSON: 1 Zertifikat, 2 CA-Zertifikate,
 1 Private Key“. „CA-Zertifikat“ ergibt sich hier aus der Vault-Rolle;
 fachliches Parsen folgt in S3.
+
+**Gestaltungsreferenz:** Mockups [01 Erster Start](../design/mockups/01-first-start-light.png), [02 Eingabe](../design/mockups/02-input-light.png), [03 Bestand](../design/mockups/03-inventory-light.png), [08 Worker-Fehler](../design/mockups/08-worker-error-light.png); Bausatz `InputCard` in `apps/web/design/kit/`.
 
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
@@ -134,6 +139,8 @@ fachliches Parsen folgt in S3.
 **Ziel:** Jedes erkannte Zertifikat, jeder CSR und jeder Key wird gelesen und
 verständlich gezeigt (U1).
 
+**Gestaltungsreferenz:** Mockups [03 Bestand mit Laufzeit-Ampel](../design/mockups/03-inventory-light.png), [04 Detailansicht](../design/mockups/04-details-light.png) und [Erweiterungen](../design/mockups/04-details-extensions-light.png), [09 Extreme Daten](../design/mockups/09-extreme-light.png); Bausatz `CertificateDetails`.
+
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
 | zweistufiges Parsen: ASN.1 mit Byte-Positionen, dann Typ (E3) | Signaturen und Beziehungen (S4) |
@@ -162,6 +169,8 @@ verständlich gezeigt (U1).
 **Ziel:** Der Kern baut Kanten, prüft Signaturen, findet alle Pfade und meldet
 die Befunde zu Signaturen und Chain-Aufbau. Die Befundliste in der Oberfläche
 wird vollständig.
+
+**Gestaltungsreferenz:** Mockups [06 Befundliste](../design/mockups/06-findings-light.png) und [Referenzbildschirm](../design/mockups/reference-light.png); Bausatz `FindingsList`.
 
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
@@ -194,6 +203,8 @@ Cross-Zertifikat, `perf/`.
 **Ziel:** Der Bestand erscheint als Graph vom Root bis zum Leaf, mit Status je
 Kante und Knoten (U4).
 
+**Gestaltungsreferenz:** Mockups [05 Chain mit zwei Pfaden](../design/mockups/05-chain-light.png) und [Referenzbildschirm](../design/mockups/reference-light.png): die Chain als typografisches Rückgrat (E18); Bausatz `Spine`.
+
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
 | Layout mit elkjs in einem eigenen Worker (E8) | Zeitachse (v1) |
@@ -214,6 +225,8 @@ Kante und Knoten (U4).
 
 **Ziel:** CSR, Zertifikat und Key lassen sich abgleichen (U3, U7). Das MVP ist
 abgenommen.
+
+**Gestaltungsreferenz:** Mockup [07 CSR-Abgleich](../design/mockups/07-comparison-light.png); Bausteine `Tabs` und `Table`.
 
 | Im Sprint | Nicht im Sprint |
 | --- | --- |
@@ -243,7 +256,7 @@ verändert); die CSR-Fälle aus V5.
 | Sprint | Punkte aus [offene-punkte.md](../architektur/offene-punkte.md) |
 | --- | --- |
 | S1 | W6 Einstellungen in `localStorage`, R1 WebCrypto in den Browsern |
-| S1b | S-01-10 neu prüfen: Systemschrift oder selbst gehostete Schrift unter freier Lizenz |
+| S1b | S-01-10 neu prüfen: entschieden, selbst gehostete Schriften unter OFL-1.1 (S-01b-7) |
 | S2 | U4 Bestand anhäufen, U8 verschlüsselte Keys |
 | S3 | R3 Byte-Positionen aus `asn1js` |
 | S4 | R2 Namensvergleich, R4 Randfälle bei Algorithmen |

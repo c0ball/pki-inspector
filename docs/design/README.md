@@ -1,0 +1,216 @@
+# Gestaltung
+
+Stand: 07.12.2026 · Richtung C „Präzisionswerkzeug“, festgelegt in Sprint 1b
+([Planungsdokument](../sprints/sprint-01b-gestaltung.md), Architektur E18)
+
+Dieses Dokument ist die Gestaltungsreferenz für alle Ansichten. Wer eine
+Ansicht baut, nutzt die Tokens und Bausteine von hier und richtet sich nach
+dem passenden Mockup. Abweichungen werden hier eingetragen, nicht im Code
+versteckt.
+
+## Zielbild (Arbeitsannahme)
+
+U11 (Zielgruppe) ist erst vor v1 fällig; bis dahin gilt diese Annahme
+(S-01b-3):
+
+- **Hauptnutzer:** Plattform- und Ops-Engineers, die unter Zeitdruck eine kaputte
+  Chain oder Vault-Ausgabe verstehen wollen („warum vertraut der Client dem
+  nicht?“).
+- **Zweitnutzer:** PKI-Verantwortliche, die Zertifikate im Detail prüfen.
+- **Nutzung:** am Desktop, oft neben Terminal und Editor, mit eingefügtem Text aus
+  der Vault-CLI.
+
+Daraus folgt: Status in Sekunden erfassbar; hohe Dichte, ohne laut zu wirken;
+technische Werte exakt lesbar und kopierbar; Fachbegriffe englisch.
+
+## Prinzipien
+
+1. **Hierarchie über Schrift, nicht über Rahmen.** Gewicht, Größe und Laufweite
+   ordnen. Bereiche liegen Kante an Kante und sind durch Haarlinien getrennt; es
+   gibt keine Kartenstapel und keinen Rahmen um alles.
+2. **Farbe heißt Status, Auswahl oder Fokus.** Sonst ist die Oberfläche
+   neutral. Indigo bedeutet immer „ausgewählt“ oder „Fokus“.
+3. **Status nie nur über Farbe.** Jeder Zustand hat Symbol und Text. Die
+   Familien bleiben auch bei Protanopie und Deuteranopie unterscheidbar.
+4. **Ein lautes Element: die Chain als Rückgrat.** Eine durchgehende Linie mit
+   großen Namen von Root bis Leaf, Status als kleine Marken an Knoten und
+   Kanten. Alles andere ist zurückhaltend.
+5. **Werte sind Werkzeuge.** Fingerprints, Seriennummern und Kennungen stehen in
+   Fragment Mono, in Bytepaaren und gleichmäßigen Zeilen, sind als Ganzes
+   markierbar und haben eine Kopieren-Schaltfläche.
+6. **Fremde Texte sind fremd.** Namen aus Zertifikaten laufen immer durch
+   `UnsafeText`: Steuer-, Bidi- und unsichtbare Zeichen erscheinen als Marke
+   wie `U+202E`, nie als Wirkung.
+7. **Bewegung antwortet.** Nur auf Handlungen, kurz, mit Ease-out; nichts
+   bewegt sich von selbst (S-01b-14).
+8. **Material nur über Inhalt.** Durchscheinend sind nur Köpfe, unter denen
+   Inhalt scrollt; Systemeinstellungen für weniger Transparenz und mehr Kontrast
+   machen sie deckend (S-01b-15).
+
+## Richtung C „Präzisionswerkzeug“
+
+Vorbild sind Inspektoren in macOS-Werkzeugen (Schlüsselbund, Xcode). Hell
+zuerst, dunkel gleichwertig und eigens gestaltet; ruhige Flächen; Farbe fast
+nur für Status. Die Wortmarke steht in Instrument Sans neben dem Signet, einem
+kurzen Rückgrat aus drei Knoten, dessen Leaf das Indigo trägt.
+
+### Verworfene Richtungen
+
+In der Planung standen drei Steckbriefe zur Wahl (S-01b-5); A und B wurden nicht
+gebaut.
+
+| Richtung | Kern | Warum nicht |
+| --- | --- | --- |
+| A „Sicherheitsdruck“ | Urkunden und Pässe: kühles Papierweiß, Tintenblau, Siegelgrün; Source Serif 4, Source Sans 3, Source Code Pro; je Zertifikat eine aus dem SHA-256 berechnete Guilloché-Rosette | Projektinhaber wählte C. Die Rosette als Wiedererkennungszeichen steht in der Vorausschau der Architektur (S-01b-21) |
+| B „Leitstand“ | Cockpit-Anzeigen: B612 und B612 Mono, Farbkonvention der Luftfahrt (Rot, Amber, Cyan, Grün), Magenta als Auswahl, hohe Dichte | Projektinhaber wählte C |
+
+## Tokens
+
+Quelle: [`apps/web/src/styles/tokens.css`](../../apps/web/src/styles/tokens.css).
+Werte gelten für hell und dunkel getrennt; die Tabelle zeigt hell / dunkel.
+
+### Farben
+
+| Token | Hell | Dunkel | Verwendung |
+| --- | --- | --- | --- |
+| `--color-window` | `#f2f3f5` | `#1b1c20` | Fensterfläche, Bestand, Kopfzeile |
+| `--color-surface` | `#ffffff` | `#232428` | Bereiche, Dialoge |
+| `--color-surface-sunken` | `#f6f7f9` | `#1f2024` | Wertefelder (Fingerprints) |
+| `--color-text` | `#1c1d21` | `#ecedf0` | Text |
+| `--color-text-secondary` | `#5d616a` | `#a2a6af` | Meta-Zeilen, Beschriftungen |
+| `--color-accent` | `#3a43c8` | `#8b91ff` | Auswahl, Fokus, Links |
+| `--color-selection` | `#e9eafb` | `#2e3060` | ausgewählte Zeile oder Knoten |
+| `--color-border-control` | `#7d828c` | `#6e737d` | Rahmen von Eingabefeldern (3:1) |
+
+Ein Unit-Test (`tokens.test.ts`) rechnet jedes Paar nach: Text 4.5:1, Rahmen,
+Symbole und Fokusring 3:1, auf jeder Fläche, auf der sie vorkommen.
+
+### Statuszustände
+
+Acht Zustände in fünf Farbfamilien (S-01b-10); Baustein `StatusMark`.
+
+| Zustand | Familie | Symbol | Bedeutung |
+| --- | --- | --- | --- |
+| `error` | error | X im Kreis | Befund „Fehler“: bricht die Verwendung |
+| `warning` | warning | Dreieck | Befund „Warnung“ |
+| `info` | info | i im Kreis | Befund „Hinweis“ |
+| `ok` | ok | Haken im Kreis | Signatur gültig, Laufzeit in Ordnung |
+| `unverifiable` | neutral | Fragezeichen | nicht prüfbar (E10); ausdrücklich nicht „ungültig“ |
+| `placeholder` | neutral | gestrichelter Kreis | fehlender Aussteller im Graph |
+| `expiring` | warning | Uhr | läuft in weniger als 30 Tagen ab |
+| `privateKey` | warning | Schlüssel | Private Key geladen |
+
+Kleinster Abstand der Familien in OKLab: 0.057 (hell) und 0.111 (dunkel), auch
+bei simulierter Protanopie und Deuteranopie; der Test verlangt mindestens 0.05.
+
+### Typografie
+
+| Rolle | Schrift | Größe / Zeilenhöhe | Laufweite | Gewicht |
+| --- | --- | --- | --- | --- |
+| Title 1 (Leaf im Rückgrat) | Instrument Sans | 28 / 34 px | −0.02 em | 610 |
+| Title 2 (Namen, Details) | Instrument Sans | 22 / 28 px | −0.015 em | 610 |
+| Title 3 | Instrument Sans | 17 / 22 px | −0.01 em | 610 |
+| Headline (Bereichstitel) | Instrument Sans | 15 / 20 px | −0.005 em | 610 |
+| Body | Instrument Sans | 14 / 20 px | 0 | 440 |
+| Footnote (Meta-Zeilen) | Instrument Sans | 13.5 / 18 px | 0.01 em | 440 |
+| Caption (Abschnittstitel) | Instrument Sans | 12 / 16 px | 0.02 em | ≥ 520 |
+| Werte | Fragment Mono | 13 / 20 px | 0 | 400 |
+
+- Laufweite hängt von der Größe ab: groß enger, klein weiter.
+- **Punkte in Hostnamen:** Bei 13 px verschwindet der kleine Punkt von Instrument
+  Sans ohne Hinting (Linux, Windows) fast; `api.example.com` las sich wie
+  `apiexample.com`. Deshalb ist die Fußnote 13.5 px mit Gewicht 440, und Caption
+  wird nicht unter Gewicht 520 gesetzt.
+- Fragment Mono hat nur einen Schnitt: Werte sind nie fett; Hervorhebung über
+  Beschriftung, Farbe oder Fläche. Die Null ist nicht durchgestrichen; in
+  Hexwerten kommt kein O vor.
+- Alle vier Schriftdateien werden beim Start geladen, nicht beim ersten Gebrauch:
+  sonst verriete eine nachgeladene Latin-Extended-Datei dem Server, welche
+  Zeichen eine Eingabe enthält.
+
+### Abstände, Radien, Bewegung
+
+- Abstände auf einem 4-px-Raster in `rem` (`--space-1` = 4 px bis `--space-12` =
+  48 px), damit größere Systemschrift das Layout mitnimmt.
+- Radien wachsen mit der Fläche: Abzeichen 3 px, Bedienelemente 5–7 px,
+  Popover 10 px, Dialoge 14 px.
+- Dauern 80 / 120 / 160 / 200 ms, Kurve `cubic-bezier(0.22, 1, 0.36, 1)`;
+  Ladezustand erst nach 300 ms. Bei `prefers-reduced-motion` laufen
+  Animationen in 0.01 ms und genau einmal.
+
+## Bausteine
+
+Alle unter [`apps/web/src/components/`](../../apps/web/src/components/), in der
+Galerie in allen Zuständen zu sehen.
+
+| Baustein | Datei | Zweck |
+| --- | --- | --- |
+| Panel | `Panel.tsx` | Bereich der Arbeitsfläche mit Kopf aus Material |
+| Workspace | `app/Workspace.tsx` | Anordnung der vier Bereiche, schmal untereinander |
+| EmptyState, ErrorState | `StateMessage.tsx` | sagt, was hier erscheint, oder was schiefging und was zu tun ist |
+| StatusMark | `status/StatusMark.tsx` | Zustand als Zeile, Abzeichen oder Symbol |
+| RoleIcon, RoleBadge | `icons/RoleIcon.tsx` | Root, Intermediate, Leaf, CSR, Key, fehlender Aussteller |
+| Signet | `brand/Signet.tsx` | Zeichen neben der Wortmarke; Favicon in `public/favicon.svg` |
+| Buttons | `controls.module.css` | `button`, `primary`, `quiet`, `icon` |
+| SegmentedControl | `SegmentedControl.tsx` | eine Wahl aus wenigen (Sprache, Theme, Filter), optional mit Zähler |
+| Tabs | `Tabs.tsx` | Ansichten desselben Objekts (Details, Abgleich) |
+| Tooltip, IconButton | `Tooltip.tsx`, `IconButton.tsx` | Symbol-Schaltfläche, deren Name zugleich Tooltip ist |
+| Dialog | `Dialog.tsx` | modal, dimmt das Fenster, Escape schließt |
+| Notice | `Notice.tsx` | Hinweis an der Eingabe oder über der Arbeitsfläche |
+| Loading | `Loading.tsx` | Ladezustand mit Verzögerung |
+| ObjectList | `ObjectList.tsx` | Bestand mit Einfachauswahl, Pfeiltasten bewegen die Auswahl |
+| Table | `Table.tsx` | semantische Tabelle, z. B. Abgleich |
+| HexValue, SerialNumber | `values/` | Kennungen in Bytepaaren, Hex oder dezimal, mit Kopieren |
+| DistinguishedName, Fields, Section | `values/` | DN nach RDNs, Beschriftung und Wert, Abschnitte der Details |
+| DateTimeValue | `values/DateTimeValue.tsx` | UTC absolut, relativ zum Prüfzeitpunkt |
+| UnsafeText | `values/UnsafeText.tsx` | jeder fremde Text |
+| CopyButton | `values/CopyButton.tsx` | Kopieren mit Bestätigung, auch für Screenreader |
+
+Das Rückgrat der Chain, die Detailansicht, die Befundliste und die
+Eingabekarte gibt es bisher nur als Mockup-Bausatz in
+[`apps/web/design/kit/`](../../apps/web/design/kit/). S2 bis S6 übernehmen sie
+von dort in `src/features/`.
+
+## Mockups
+
+Die Bilder sind zugleich die Baselines der Screenshot-Tests: Sie entstehen im
+Playwright-Container und ändern sich nur mit `pnpm visual:update`.
+
+| Ansicht | Sprint | Hell | Dunkel |
+| --- | --- | --- | --- |
+| Referenzbildschirm: Vault-Antwort nach CA-Rotation | – | [hell](mockups/reference-light.png) | [dunkel](mockups/reference-dark.png) |
+| Referenzbildschirm in 900 px Breite | – | [hell](mockups/reference-narrow-light.png) | – |
+| 01 Erster Start | S2 | [hell](mockups/01-first-start-light.png) | [dunkel](mockups/01-first-start-dark.png) |
+| 02 Eingabe mit Erkennungs-Zusammenfassung und Key-Hinweis | S2 | [hell](mockups/02-input-light.png) | [dunkel](mockups/02-input-dark.png) |
+| 03 Bestand mit Laufzeit-Ampel | S2, S3 | [hell](mockups/03-inventory-light.png) | [dunkel](mockups/03-inventory-dark.png) |
+| 04 Detailansicht eines Zertifikats | S3 | [hell](mockups/04-details-light.png), [Erweiterungen](mockups/04-details-extensions-light.png) | [dunkel](mockups/04-details-dark.png) |
+| 05 Chain mit zwei Pfaden über ein Cross-Zertifikat | S4, S5 | [hell](mockups/05-chain-light.png) | [dunkel](mockups/05-chain-dark.png) |
+| 06 Befundliste mit allen Schweregraden | S4 | [hell](mockups/06-findings-light.png) | [dunkel](mockups/06-findings-dark.png) |
+| 07 CSR-Abgleich | S6 | [hell](mockups/07-comparison-light.png) | [dunkel](mockups/07-comparison-dark.png) |
+| 08 Worker-Fehler | S2 | [hell](mockups/08-worker-error-light.png) | [dunkel](mockups/08-worker-error-dark.png) |
+| 09 Extreme Daten: 50 Zertifikate, lange Namen, 40 SANs, Bidi-Zeichen | alle | [hell](mockups/09-extreme-light.png) | [dunkel](mockups/09-extreme-dark.png) |
+
+Was die Mockups zeigen, aber noch nicht festlegen: Texte stehen in
+`apps/web/design/kit/copy.ts` und den Bildschirmdateien, nicht im UI-Katalog;
+jeder Sprint übernimmt die Texte, die er baut. Proportionen der Bereiche dürfen
+je Ansicht variieren (S-01b-4), die Anordnung nicht.
+
+## Galerie und Screenshot-Tests
+
+```sh
+pnpm design            # Galerie mit Hot Reload auf http://localhost:5174
+pnpm visual            # Screenshots im Playwright-Container vergleichen
+pnpm visual:update     # Baselines neu schreiben (Bilder prüfen, dann committen)
+```
+
+- Die Galerie ist ein eigener Vite-Einstieg (`apps/web/design/`), gebaut nach
+  `apps/web/dist/design`, mit derselben CSP wie die App und nicht im Image.
+  `?theme=light|dark` und `?lang=de|en` legen Darstellung und Sprache fest.
+- Die Screenshot-Tests laufen immer im Image aus
+  `apps/web/config/visual-image.ts`, lokal per Docker und in der CI als Job
+  `visual`. Nur so stimmen Schriften und Kantenglättung auf allen Rechnern
+  überein. Wird Playwright aktualisiert, muss das Image mitwandern; ein Test
+  prüft das.
+- Wer Bilder ändert, sieht sie vor dem Commit an. Zwei Fehler dieses Sprints
+  fielen nur so auf: verschwindende Punkte in Hostnamen und ein Zweig des
+  Rückgrats ohne Breite.

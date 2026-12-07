@@ -30,6 +30,14 @@ changes should start with an issue, so they can be planned the same way.
 - No network access, no telemetry, no external resources. The CSP enforces
   `connect-src 'none'`; do not weaken it.
 
+## Design
+
+The user interface follows the design reference in
+[`docs/design/README.md`](docs/design/README.md) (German): tokens, components
+and mockups of every main view. Run `pnpm design` to see them. A change to
+the look updates the screenshot baselines with `pnpm visual:update`; review
+every changed image before you commit it.
+
 ## Tests
 
 Every finding the app reports needs at least one case in `corpus/`; a test
