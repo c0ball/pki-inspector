@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createPrivateKey } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -153,11 +153,42 @@ describe("detection through the engine", () => {
       params: { bits: 2048 },
       publicKey: { rsa: { bits: 2048, exponent: "65537" } },
     });
-    // OpenSSL writes Ed25519 PKCS#8 v1, without the public key.
+    // OpenSSL writes Ed25519 PKCS#8 v1, without the public key: derived (S-03-3).
+    const edSpki = createPublicKey(
+      createPrivateKey(keyFile("ed25519.key.pem")),
+    ).export({ type: "spki", format: "der" });
     expect(ed).toMatchObject({
       algorithm: "ed25519",
-      publicKeySource: "probe-only",
+      publicKeySource: "derived",
+      id: `key:${createHash("sha256").update(edSpki).digest("hex")}`,
     });
+    // Imported as non-extractable CryptoKeys (S-03-4).
+    expect(keys.map((key) => key.importable)).toEqual([true, true, true]);
+  });
+
+  test("derives the public key of a SEC1 key that lacks it", async () => {
+    // ECPrivateKey without the optional [1] publicKey.
+    const sec1 = fixture("sec1-ec.der");
+    const withoutPublic = new Uint8Array([
+      0x30,
+      0x31,
+      ...sec1.subarray(2, 2 + 3 + 2 + 32 + 2 + 10),
+    ]);
+    const snapshot = await analyse([
+      "bare.pem",
+      text(pem("EC PRIVATE KEY", withoutPublic)),
+    ]);
+    const spki = createHash("sha256")
+      .update(fixture("spki-ec.der"))
+      .digest("hex");
+    expect(snapshot.objects).toMatchObject([
+      {
+        kind: "private-key",
+        id: `key:${spki}`,
+        publicKeySource: "derived",
+        importable: true,
+      },
+    ]);
   });
 
   test("recognises encrypted keys without keeping them", async () => {
