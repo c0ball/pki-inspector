@@ -1,12 +1,19 @@
 # macOS
 .DS_Store
 
-# Node
+# Dependencies
 node_modules/
 
-# Python
-__pycache__/
-*.pyc
+# Build and test output
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
+
+# Own real-world inputs for local acceptance tests; never commit them
+corpus/local/
 
 # Logs
 *.log
