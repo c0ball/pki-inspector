@@ -55,8 +55,8 @@ import {
 } from "./chainView.ts";
 import styles from "./ChainPanel.module.css";
 
-/** Branches shown before "Show N more paths" (S-05-10). */
-const VISIBLE_BRANCHES = 3;
+/** Branches shown before "Show N more paths" (S-05-10, two after the check of the sprint). */
+const VISIBLE_BRANCHES = 2;
 
 const signatureState: Readonly<Record<string, StatusState>> = {
   valid: "ok",
