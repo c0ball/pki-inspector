@@ -38,14 +38,19 @@ function escapeValue(value: string): string {
   return out;
 }
 
-/** RFC 4514 form of RDNs given in encoding order. */
+/**
+ * RFC 4514 form of RDNs given in encoding order. Values inside a
+ * multi-valued RDN are reversed as well, as OpenSSL prints them with
+ * `-nameopt RFC2253`, so both outputs can be compared.
+ */
 export function displayName(
   rdns: readonly (readonly RelativeDistinguishedNameValue[])[],
 ): string {
   return [...rdns]
     .reverse()
     .map((rdn) =>
-      rdn
+      [...rdn]
+        .reverse()
         .map(
           (value) =>
             `${value.shortName ?? value.type}=${value.stringType === "other" ? value.value : escapeValue(value.value)}`,

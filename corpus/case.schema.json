@@ -4,12 +4,7 @@
   "title": "PKI Inspector corpus case",
   "description": "One test case of the corpus: input files next to this file and the complete expected analysis result.",
   "type": "object",
-  "required": [
-    "description",
-    "inputs",
-    "validationTime",
-    "expect"
-  ],
+  "required": ["description", "inputs", "validationTime", "expect"],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -52,9 +47,7 @@
     },
     "expect": {
       "type": "object",
-      "required": [
-        "findings"
-      ],
+      "required": ["findings"],
       "additionalProperties": false,
       "properties": {
         "containers": {
@@ -68,6 +61,7 @@
               "json",
               "vault-json",
               "vault-table",
+              "ipa",
               "pkcs7",
               "unknown"
             ]
@@ -97,10 +91,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "ref",
-              "type"
-            ],
+            "required": ["ref", "type"],
             "additionalProperties": false,
             "properties": {
               "ref": {
@@ -160,9 +151,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "code"
-            ],
+            "required": ["code"],
             "additionalProperties": false,
             "properties": {
               "code": {

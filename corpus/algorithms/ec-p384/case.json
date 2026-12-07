@@ -1,0 +1,106 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "ECDSA P-384 with SHA-384: root, intermediate and leaf, a CSR, the leaf key in every format",
+  "inputs": [
+    "chain.pem",
+    "leaf.csr",
+    "key-pkcs8.pem",
+    "key-sec1.pem",
+    "key-sec1-without-public.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "leaf.csr:pem[0]",
+        "type": "csr"
+      },
+      {
+        "ref": "key-pkcs8.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "key-sec1.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "key-sec1-without-public.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-pkcs8.pem"
+      },
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-sec1.pem"
+      },
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-sec1-without-public.pem"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "18a3bf811e555b32a3171894dd2c1d2355d6a3ca1edbb60ed72f58968e23dfde",
+        "sha1": "c5afaa4064c51d185244c26e44c42f2d7febb2da",
+        "serial": "02",
+        "subject": "CN=Algorithms EC-P384 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "9f326f87d0313bcf44afde86fa2efd21adcd4688b183f059e52827336566a2b3",
+        "sha1": "10652a767884cadfc40a74fc37b305b394243f84",
+        "serial": "03",
+        "subject": "CN=ec-p384.algorithms.example.test",
+        "issuer": "CN=Algorithms EC-P384 Intermediate,O=PKI Inspector Tests",
+        "sans": [
+          "DNS:ec-p384.algorithms.example.test"
+        ],
+        "notBefore": "2026-06-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "ec095c835ed6c96a033cbc0b61d88413a822601dd28e6f27daf868c5fb954b11",
+        "sha1": "71309a899232033005b8d48408a8761bcce8dfd2",
+        "serial": "01",
+        "subject": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms EC-P384 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

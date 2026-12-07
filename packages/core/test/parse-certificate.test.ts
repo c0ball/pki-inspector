@@ -569,7 +569,7 @@ describe("fields", () => {
       ["�(", "UTF8String"],
     ]);
     expect(object.subject.display).toBe(
-      "title=�(,1.2.3.4=#020105,CN=a\\,b+UID=u1,OU=😀,OU=A€,O=Müller,C=DE",
+      "title=�(,1.2.3.4=#020105,UID=u1+CN=a\\,b,OU=😀,OU=A€,O=Müller,C=DE",
     );
   });
 

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Subject Alternative Name that does not contain GeneralNames: the rest of the certificate is read",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.EXTENSION_UNREADABLE",
+        "ref": "sha256:f3d27632f14bacbeb8b42dad7551ed8472e22ebd1d13bf12a1682af302d81e98"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "f3d27632f14bacbeb8b42dad7551ed8472e22ebd1d13bf12a1682af302d81e98",
+        "sha1": "5bbada09310f88c304c93c928ee468a4d97a5f06",
+        "serial": "30",
+        "subject": "CN=broken-san.example.test",
+        "issuer": "CN=broken-san.example.test",
+        "sans": [
+          "0...."
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

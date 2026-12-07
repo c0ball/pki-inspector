@@ -1,0 +1,78 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "certbot layout for an RSA certificate issued by Pebble: cert, chain, fullchain, privkey",
+  "inputs": [
+    "cert.pem",
+    "chain.pem",
+    "fullchain.pem",
+    "privkey.pem"
+  ],
+  "validationTime": "2026-12-08T17:16:39Z",
+  "generator": "tools/corpus-gen/src/letsencrypt.ts",
+  "crossCheck": "certbot 5.10.0 certonly --standalone --key-type rsa against Pebble 2",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 2,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "cert.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "fullchain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "fullchain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "privkey.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "privkey.pem"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "bc715d99ed2b0cf55aa9d59cf2ddbe8f78418a9e764320adf1c1023a167b31e0",
+        "sha1": "c583a03d0f3c431c70bfa40f87b411e1fc67b05d",
+        "serial": "415A3B866E1F039A",
+        "subject": "CN=Pebble Intermediate CA 112f1e",
+        "issuer": "CN=Pebble Root CA 2dfef0",
+        "sans": [],
+        "notBefore": "2026-12-07T17:16:34Z",
+        "notAfter": "2056-12-07T17:16:34Z"
+      },
+      {
+        "sha256": "f3c1723913b0e13fc458ccbc75b1e91353a05b9935f1ec07e20ce71231d9ce2f",
+        "sha1": "ced7f77c5bd37227c2507c9bb67b036642c4acf0",
+        "serial": "206E47649984031C",
+        "subject": "",
+        "issuer": "CN=Pebble Intermediate CA 112f1e",
+        "sans": [
+          "DNS:le-rsa.example.test"
+        ],
+        "notBefore": "2026-12-07T17:16:39Z",
+        "notAfter": "2027-03-07T17:16:38Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

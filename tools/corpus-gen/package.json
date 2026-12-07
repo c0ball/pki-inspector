@@ -12,7 +12,10 @@
     "vault": "node src/vault.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "crosscheck": "node src/crosscheck.ts"
+    "crosscheck": "node src/crosscheck.ts",
+    "parsing": "node src/parsing.ts",
+    "idm": "node src/idm.ts",
+    "letsencrypt": "node src/letsencrypt.ts"
   },
   "devDependencies": {
     "@peculiar/asn1-schema": "3.1.0",

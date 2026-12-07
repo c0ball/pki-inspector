@@ -112,7 +112,8 @@ export async function crosscheck(caseDirectory: string): Promise<number> {
     })),
   );
   const certificates = snapshot.objects
-    .filter((object) => object.kind === "certificate")
+    // Only certificates the parser reads; unreadable ones have no fields to compare.
+    .filter((object) => object.kind === "certificate" && "validity" in object)
     .flatMap((object) => {
       try {
         return [opensslFacts(object.der)];

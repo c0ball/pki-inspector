@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Empty subject; the name is in a critical Subject Alternative Name",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "586ae38cf477ebe679ad45a0458f4a59f8b2437d1bf8ff6a873075c8ca055876",
+        "sha1": "7028a7cfb89adccb2ac9513c8207cde5898c63d5",
+        "serial": "30",
+        "subject": "",
+        "issuer": "",
+        "sans": [
+          "DNS:names-empty-subject.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

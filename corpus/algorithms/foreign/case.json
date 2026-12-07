@@ -1,0 +1,69 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Self-signed certificates with Ed448, brainpoolP256r1 and DSA: read, but not verifiable in the MVP",
+  "inputs": [
+    "ed448.pem",
+    "brainpoolp256r1.pem",
+    "dsa-2048.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "ed448.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "brainpoolp256r1.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "dsa-2048.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "293349856ab8c2f45b545ad5d3c8889f1404306e7c480188f5fc03de0b5f40df",
+        "sha1": "1f2457a299f86517673e23336125a21a62975a29",
+        "serial": "10",
+        "subject": "CN=Foreign algorithm ed448,O=PKI Inspector Tests",
+        "issuer": "CN=Foreign algorithm ed448,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "5a0e55695e3e64bee5142a73b79f41459190e91b396a9ed38dfde286d703d531",
+        "sha1": "b94fec80afce4ad3ed4b85e9ab9e30de78fbacf4",
+        "serial": "10",
+        "subject": "CN=Foreign algorithm dsa-2048,O=PKI Inspector Tests",
+        "issuer": "CN=Foreign algorithm dsa-2048,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "7922388721e3f96fef2b94015ccef4e71de584646b27231fecd0498d2a603271",
+        "sha1": "c4cb04bf65d281809aa64d101322fdc2c071bef9",
+        "serial": "10",
+        "subject": "CN=Foreign algorithm ec-brainpoolp256r1,O=PKI Inspector Tests",
+        "issuer": "CN=Foreign algorithm ec-brainpoolp256r1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

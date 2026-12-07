@@ -1,0 +1,67 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Certificate, CA certificate and key as certmonger stores them for a host",
+  "inputs": [
+    "host.crt",
+    "ca.crt",
+    "host.key"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/idm.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 2,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "host.crt:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "ca.crt:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "host.key:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "host.key"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "796a7fbaa38cd45fcec15111b1a752f758e892a321e6814ec468d74fd7aff589",
+        "sha1": "cfdd0d7d58ebed5b43d9df62404f83ce9d49b44d",
+        "serial": "01",
+        "subject": "CN=Certificate Authority,O=IPA.EXAMPLE.TEST",
+        "issuer": "CN=Certificate Authority,O=IPA.EXAMPLE.TEST",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2046-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "ff0cb6d361c9d726768e6963cceeb0593f2c3703c17832b7e1a80656522351d5",
+        "sha1": "e2c9db16458427cd041f98401910fbc23748175b",
+        "serial": "0D",
+        "subject": "CN=host1.ipa.example.test,O=IPA.EXAMPLE.TEST",
+        "issuer": "CN=Certificate Authority,O=IPA.EXAMPLE.TEST",
+        "sans": [
+          "DNS:host1.ipa.example.test"
+        ],
+        "notBefore": "2026-12-07T10:00:00Z",
+        "notAfter": "2028-12-07T10:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

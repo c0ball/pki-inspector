@@ -74,6 +74,7 @@ function describeFinding(
 /** RFC 2253 output of OpenSSL: control characters escaped as \\XX. */
 function opensslName(display: string): string {
   return display.replace(
+    // eslint-disable-next-line no-control-regex -- control characters are what OpenSSL escapes
     /[\u0000-\u001f\u007f]/gu,
     (char) =>
       `\\${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(2, "0")}`,
@@ -226,7 +227,17 @@ describe("corpus", () => {
             reference,
             `OpenSSL values for ${certificate.subject.display}`,
           ).toBeDefined();
-          expect(asOpenssl(certificate)).toEqual(reference);
+          // An unreadable SAN has no values to compare; OpenSSL prints noise for it.
+          const sanUnreadable = certificate.parseIssues.some(
+            (issue) =>
+              issue.kind === "extension-unreadable" &&
+              issue.oid === "2.5.29.17",
+          );
+          expect(asOpenssl(certificate)).toEqual(
+            sanUnreadable && reference !== undefined
+              ? { ...reference, sans: [] }
+              : reference,
+          );
         }
       }
 

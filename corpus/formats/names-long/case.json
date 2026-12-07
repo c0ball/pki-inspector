@@ -1,0 +1,39 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Very long names: a 200-character organisation and ten OUs",
+  "inputs": [
+    "leaf.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 1
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "ac8d82166063cbeba5061953e2764359a66f14388e2843bb4126ccfc87adbf82",
+        "sha1": "2273e002a31f4e36e350116660d9c3fb041615f3",
+        "serial": "30",
+        "subject": "CN=long.example.test,OU=Department 10 of a very long hierarchy,OU=Department 9 of a very long hierarchy,OU=Department 8 of a very long hierarchy,OU=Department 7 of a very long hierarchy,OU=Department 6 of a very long hierarchy,OU=Department 5 of a very long hierarchy,OU=Department 4 of a very long hierarchy,OU=Department 3 of a very long hierarchy,OU=Department 2 of a very long hierarchy,OU=Department 1 of a very long hierarchy,O=Example Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation",
+        "issuer": "CN=long.example.test,OU=Department 10 of a very long hierarchy,OU=Department 9 of a very long hierarchy,OU=Department 8 of a very long hierarchy,OU=Department 7 of a very long hierarchy,OU=Department 6 of a very long hierarchy,OU=Department 5 of a very long hierarchy,OU=Department 4 of a very long hierarchy,OU=Department 3 of a very long hierarchy,OU=Department 2 of a very long hierarchy,OU=Department 1 of a very long hierarchy,O=Example Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation Long Organisation",
+        "sans": [
+          "DNS:names-long.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

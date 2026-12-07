@@ -1,0 +1,96 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "RSA 2048 with PKCS#1 v1.5 and SHA-256: root, intermediate and leaf, a CSR, the leaf key in every format",
+  "inputs": [
+    "chain.pem",
+    "leaf.csr",
+    "key-pkcs8.pem",
+    "key-pkcs1.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/parsing.ts",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "leaf.csr:pem[0]",
+        "type": "csr"
+      },
+      {
+        "ref": "key-pkcs8.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "key-pkcs1.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-pkcs8.pem"
+      },
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-pkcs1.pem"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "37d21063f4abbd7c3c198b9b4fc30a54e536d9128fc38b60213ff8dddd1a2fd3",
+        "sha1": "c167d892545076d0b6e2972709a235da50a1403e",
+        "serial": "02",
+        "subject": "CN=Algorithms RSA-2048 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms RSA-2048 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "4c871ff12d135e7d325badab64c10f12ffb4d74b6e245a3ce6d1e3e621e5de1b",
+        "sha1": "822ddc3f7889955c18a27eacf4a74f6d54a36440",
+        "serial": "01",
+        "subject": "CN=Algorithms RSA-2048 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Algorithms RSA-2048 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "74bd3e0f0584ad784aaa03945fc5091e399b893eb4f574515d66b80909596b8a",
+        "sha1": "3297541266e265cb3c0c96474a1a8c3831f4d906",
+        "serial": "03",
+        "subject": "CN=rsa-2048.algorithms.example.test",
+        "issuer": "CN=Algorithms RSA-2048 Intermediate,O=PKI Inspector Tests",
+        "sans": [
+          "DNS:rsa-2048.algorithms.example.test"
+        ],
+        "notBefore": "2026-06-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
