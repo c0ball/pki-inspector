@@ -1,0 +1,130 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Key rollover: the old root signs the new root's key; the leaf is reachable both ways",
+  "inputs": [
+    "leaf.pem",
+    "link.pem",
+    "root-old.pem",
+    "root-new.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root-old": "sha256:15fd435a37cdb66944b83c5ef9f5cfc3019f1810f7eceb1438a833c1d62bebcd",
+    "root-new": "sha256:3f4a895f50a79eb05341ac40d93d26be06a8452d510f6012579832485591f8d2",
+    "link": "sha256:4e2698045e247e837b5201541aac3371a77478a7fe46804b663ddbcaa51c61d3",
+    "leaf": "sha256:d3c206c0fed644a883f8a8b59bc4fb2cd3c4e6b0776ef09dd8a680673662e164"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 4
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "link.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "root-old.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "root-new.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "root-new"
+      ],
+      [
+        "leaf",
+        "link",
+        "root-old"
+      ]
+    ],
+    "preferred": [
+      [
+        "leaf",
+        "root-new"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.MULTIPLE_PATHS",
+        "ref": "leaf"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "15fd435a37cdb66944b83c5ef9f5cfc3019f1810f7eceb1438a833c1d62bebcd",
+        "sha1": "8d3ed052f7bdfd120dd72931ef36e581400aba54",
+        "serial": "011C",
+        "subject": "CN=Rollover Root,O=PKI Inspector Tests",
+        "issuer": "CN=Rollover Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "3f4a895f50a79eb05341ac40d93d26be06a8452d510f6012579832485591f8d2",
+        "sha1": "df090f625469fa04bf5318e78f9dd6fbbaab5574",
+        "serial": "011D",
+        "subject": "CN=Rollover Root,O=PKI Inspector Tests",
+        "issuer": "CN=Rollover Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2041-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "4e2698045e247e837b5201541aac3371a77478a7fe46804b663ddbcaa51c61d3",
+        "sha1": "e109c534ac167234ec90d2db01cc50db79232234",
+        "serial": "011E",
+        "subject": "CN=Rollover Root,O=PKI Inspector Tests",
+        "issuer": "CN=Rollover Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "d3c206c0fed644a883f8a8b59bc4fb2cd3c4e6b0776ef09dd8a680673662e164",
+        "sha1": "710aaa2703295d181e96f6f55b8779f9c8ae6ae4",
+        "serial": "011F",
+        "subject": "CN=rollover.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Rollover Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "root-new",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "link",
+        "openssl": "ok"
+      },
+      {
+        "child": "link",
+        "issuer": "root-old",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

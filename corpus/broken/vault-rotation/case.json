@@ -1,0 +1,104 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Vault response after a CA rotation: the leaf comes from CA 2, issuing_ca still names CA 1 (synthetic)",
+  "inputs": [
+    "response.json"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:183fed842cbb8dddd9594f4b080e92214c97c14c0ee298bdc81333b31a220a46",
+    "issuing-ca-1": "sha256:05e25614747eec6df87f8d3ce33f270acf743593afb2d330b84b30ce94ad8460",
+    "leaf": "sha256:24989e225deef8f7b2c08933f3eccd958297522a64a149648a89072cabd3332b"
+  },
+  "expect": {
+    "containers": [
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.ca_chain[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.ca_chain[1]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.certificate",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.issuing_ca",
+        "type": "certificate",
+        "role": "issuing_ca"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "missing"
+      ],
+      [
+        "issuing-ca-1",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.ISSUER_MISSING",
+        "ref": "leaf->missing"
+      },
+      {
+        "code": "VAULT.ISSUING_CA_NOT_ISSUER",
+        "ref": "leaf->issuing-ca-1"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "05e25614747eec6df87f8d3ce33f270acf743593afb2d330b84b30ce94ad8460",
+        "sha1": "a86d6489032e92a2805fe8c6a7dcf713a27835a5",
+        "serial": "0119",
+        "subject": "CN=Rotation Issuing CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Rotation Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "183fed842cbb8dddd9594f4b080e92214c97c14c0ee298bdc81333b31a220a46",
+        "sha1": "0c0101c3f4351e5b4f17e00f8a602179a6db266c",
+        "serial": "0118",
+        "subject": "CN=Rotation Root,O=PKI Inspector Tests",
+        "issuer": "CN=Rotation Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "24989e225deef8f7b2c08933f3eccd958297522a64a149648a89072cabd3332b",
+        "sha1": "33cbd02fe8faa9a38603c24fc5cfc8a694ae928a",
+        "serial": "011B",
+        "subject": "CN=rotation.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Rotation Issuing CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "issuing-ca-1",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

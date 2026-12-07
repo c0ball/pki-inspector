@@ -86,7 +86,9 @@ function statusOf(result: SignatureResult): SignatureStatus {
 /** Issuer equals subject; an empty name only counts when the bytes are equal. */
 const selfIssued = (certificate: CertificateObject): boolean => {
   const match = compareNames(certificate.issuer, certificate.subject);
-  return certificate.subject.normalized === "" ? match === "match" : match !== "mismatch";
+  return certificate.subject.normalized === ""
+    ? match === "match"
+    : match !== "mismatch";
 };
 
 const isCa = (certificate: CertificateObject): boolean =>
@@ -263,7 +265,10 @@ export async function analyseGraph(
       end: ChainPath["end"];
     }[] = [];
     const walk = (trail: ObjectId[]): void => {
-      const current = trail[trail.length - 1] as ObjectId;
+      const current = trail.at(-1);
+      if (current === undefined) {
+        return;
+      }
       const role = roles.get(current);
       if (role === "root" || role === "self-signed-leaf") {
         found.push({ nodes: [...trail], end: "root" });
@@ -308,7 +313,8 @@ export async function analyseGraph(
         );
         return edge?.signature.status === "valid";
       });
-      const top = byId.get(objectsOnPath[objectsOnPath.length - 1] as ObjectId);
+      const last = objectsOnPath.at(-1);
+      const top = last === undefined ? undefined : byId.get(last);
       return {
         rootInInventory: path.end === "root" ? 0 : 1,
         allChecked: allChecked ? 0 : 1,

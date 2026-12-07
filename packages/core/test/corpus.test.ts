@@ -280,12 +280,24 @@ describe("corpus", () => {
         );
         const signature =
           status?.kind === "issued-by" ? status.checks.signature : "missing";
-        expect(
-          edge.openssl === "ok"
-            ? ["valid", "unsupported"].includes(signature)
-            : signature === "invalid",
-          `${edge.child} → ${edge.issuer}: OpenSSL ${edge.openssl}, engine ${signature}`,
-        ).toBe(true);
+        const verdict = `${edge.child} → ${edge.issuer}: OpenSSL ${edge.openssl}, engine ${signature}`;
+        if (edge.openssl === "ok") {
+          expect(["valid", "unsupported"], verdict).toContain(signature);
+        } else if (edge.openssl.includes("signature failure")) {
+          expect(signature, verdict).toBe("invalid");
+        } else {
+          // OpenSSL does not accept the issuer by name or key identifier, as
+          // many clients do; the case must report exactly that for this link.
+          expect(
+            expected.findings.some(
+              (entry) =>
+                ["CHAIN.KEY_ID_MISMATCH", "CHAIN.NAME_MISMATCH"].includes(
+                  entry.code,
+                ) && entry.ref === `${edge.child}->${edge.issuer}`,
+            ),
+            verdict,
+          ).toBe(true);
+        }
       }
 
       const actualFindings = snapshot.findings

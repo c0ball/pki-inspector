@@ -31,7 +31,7 @@ function finding(
 const isCertificate = (
   object: InventoryObject | undefined,
 ): object is CertificateObject =>
-  object !== undefined && object.kind === "certificate" && "validity" in object;
+  object?.kind === "certificate" && "validity" in object;
 
 function algorithmOf(object: InventoryObject | undefined): string {
   if (object === undefined || !("signatureAlgorithm" in object)) {
@@ -93,6 +93,11 @@ export function analysisFindings({
   for (const child of children) {
     const edges = analysis.issuerEdges.filter((edge) => edge.child === child);
     const good = edges.filter((edge) => accepted(edge.signature));
+    const role = analysis.roles.get(child);
+    if (good.length === 0 && (role === "root" || role === "self-signed-leaf")) {
+      // A self-signed certificate needs no issuer; same-named others are no error.
+      continue;
+    }
     if (good.length === 0) {
       for (const edge of edges) {
         out.push(
@@ -257,34 +262,35 @@ export function analysisFindings({
     const ordered = [...list].sort(
       (a, b) => (a.sequence?.index ?? 0) - (b.sequence?.index ?? 0),
     );
-    const certificates = ordered.filter((fragment) => {
+    // Certificates of the sequence with their object ids.
+    const certificates = ordered.flatMap((fragment) => {
       const id = objectOf(fragment);
-      return id !== null && certificateOf(id) !== undefined;
+      return id !== null && certificateOf(id) !== undefined
+        ? [{ fragment, id }]
+        : [];
     });
     const isPkcs7 = ordered.some(
       (fragment) => fragment.location.kind === "pkcs7-entry",
     );
     if (!isPkcs7) {
       let reported = false;
-      certificates.forEach((fragment, index) => {
-        const id = objectOf(fragment) as ObjectId;
+      certificates.forEach(({ fragment, id }, index) => {
         const issuers = accepted_.get(id) ?? new Set<ObjectId>();
-        const earlier = certificates.slice(0, index).find((other) => {
-          const otherId = objectOf(other) as ObjectId;
-          return otherId !== id && issuers.has(otherId);
-        });
+        const earlier = certificates
+          .slice(0, index)
+          .find((other) => other.id !== id && issuers.has(other.id));
         if (!reported && earlier !== undefined) {
           reported = true;
           out.push(
             finding("CHAIN.ORDER", [{ kind: "fragment", id: fragment.id }], {
-              issuerAt: earlier.id,
+              issuerAt: earlier.fragment.id,
             }),
           );
         }
       });
     }
     const leaves = certificates
-      .map((fragment) => objectOf(fragment) as ObjectId)
+      .map(({ id }) => id)
       .filter((id) => {
         const role = analysis.roles.get(id);
         return role === "leaf" || role === "self-signed-leaf";
@@ -299,8 +305,7 @@ export function analysisFindings({
         }
       }
       const seen = new Set<string>();
-      for (const fragment of certificates) {
-        const id = objectOf(fragment) as ObjectId;
+      for (const { fragment, id } of certificates) {
         if (!onPaths.has(id) && !seen.has(id)) {
           seen.add(id);
           out.push(

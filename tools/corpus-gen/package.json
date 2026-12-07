@@ -15,7 +15,8 @@
     "crosscheck": "node src/crosscheck.ts",
     "parsing": "node src/parsing.ts",
     "idm": "node src/idm.ts",
-    "letsencrypt": "node src/letsencrypt.ts"
+    "letsencrypt": "node src/letsencrypt.ts",
+    "analysis": "node src/analysis.ts"
   },
   "devDependencies": {
     "@peculiar/asn1-schema": "3.1.0",

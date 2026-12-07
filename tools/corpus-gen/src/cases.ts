@@ -27,6 +27,12 @@ export interface CaseSpec {
     readonly ref?: string;
   }[];
   readonly crossCheck?: string;
+  /** Own structure (analysis.ts): alias → object id. */
+  readonly aliases?: Readonly<Record<string, string>>;
+  readonly paths?: readonly (readonly string[])[];
+  readonly preferred?: readonly (readonly string[])[];
+  /** Links to check with openssl verify beyond the paths (child, issuer). */
+  readonly edges?: readonly (readonly [string, string])[];
 }
 
 export function writeCase(spec: CaseSpec): void {
@@ -44,10 +50,23 @@ export function writeCase(spec: CaseSpec): void {
     validationTime: spec.validationTime,
     generator: spec.generator,
     ...(spec.crossCheck === undefined ? {} : { crossCheck: spec.crossCheck }),
+    ...(spec.aliases === undefined ? {} : { aliases: spec.aliases }),
     expect: {
       containers: [...spec.containers].sort(),
       objects: spec.objects,
       fragments: spec.fragments,
+      ...(spec.paths === undefined ? {} : { paths: spec.paths }),
+      ...(spec.preferred === undefined ? {} : { preferred: spec.preferred }),
+      ...(spec.edges === undefined
+        ? {}
+        : {
+            // crosscheck fills in what openssl verify says.
+            edges: spec.edges.map(([child, issuer]) => ({
+              child,
+              issuer,
+              openssl: "pending",
+            })),
+          }),
       findings: spec.findings ?? [],
     },
   };

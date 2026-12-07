@@ -1,0 +1,32 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A CSR whose signature does not match the key it contains",
+  "inputs": [
+    "request.csr"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "csr": "sha256:3a472a108eccdee09c83f026a7e8fed7d9c23b3141cdbc7767ec5016d165152b"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "csr": 1
+    },
+    "fragments": [
+      {
+        "ref": "request.csr:pem[0]",
+        "type": "csr"
+      }
+    ],
+    "findings": [
+      {
+        "code": "SIG.CSR_INVALID",
+        "ref": "csr"
+      }
+    ]
+  }
+}

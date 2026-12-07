@@ -219,7 +219,9 @@ function deriveStructure(present: readonly Present[]): Structure {
 const pem = (der: Uint8Array): string =>
   [
     "-----BEGIN CERTIFICATE-----",
-    ...(Buffer.from(der).toString("base64").match(/.{1,64}/gu) ?? []),
+    ...(Buffer.from(der)
+      .toString("base64")
+      .match(/.{1,64}/gu) ?? []),
     "-----END CERTIFICATE-----",
     "",
   ].join("\n");
@@ -241,9 +243,8 @@ export function opensslVerify(child: Uint8Array, issuer: Uint8Array): string {
     ]);
     return "ok";
   } catch (error) {
-    const output =
-      String((error as { stdout?: unknown }).stdout ?? "") +
-      String((error as { stderr?: unknown }).stderr ?? "");
+    const failed = error as { stdout?: string; stderr?: string };
+    const output = (failed.stdout ?? "") + (failed.stderr ?? "");
     return (
       /error \d+ at \d+ depth lookup: (.+)/u.exec(output)?.[1]?.trim() ??
       "failed"
@@ -307,7 +308,13 @@ export async function crosscheck(caseDirectory: string): Promise<number> {
     Object.entries(aliases).map(([alias, id]) => [id, alias]),
   );
   const edges: { child: string; issuer: string; openssl: string }[] = [];
-  for (const chain of paths) {
+  // Links a case names outside its paths, e.g. the failed link of a broken leaf.
+  const named = own
+    ? (
+        (definition.expect.edges ?? []) as { child: string; issuer: string }[]
+      ).map((edge) => [edge.child, edge.issuer])
+    : [];
+  for (const chain of [...paths, ...named]) {
     for (let index = 0; index + 1 < chain.length; index += 1) {
       const child = chain[index] ?? "";
       const issuer = chain[index + 1] ?? "";

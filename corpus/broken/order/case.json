@@ -1,0 +1,94 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A bundle with the root first, then the leaf, then the intermediate",
+  "inputs": [
+    "bundle.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:1b3ee62b30fe5c69417d4e26cfc13076362852f28109d0e37210b5f260cb45fa",
+    "intermediate": "sha256:706bc88fccb6fd6edeca5a3026bb888e81b894a1469bb47df3fe4f3b1b9ef574",
+    "leaf": "sha256:38a280ebc365188483cee5023c4a17c90f1ab00d1ce9d49188c8573886506954"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "bundle.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.ORDER",
+        "ref": "bundle.pem:pem[2]"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "1b3ee62b30fe5c69417d4e26cfc13076362852f28109d0e37210b5f260cb45fa",
+        "sha1": "cad3e75e58c91c28a75fe889433bc050ae413b56",
+        "serial": "010E",
+        "subject": "CN=Bundle Order Root,O=PKI Inspector Tests",
+        "issuer": "CN=Bundle Order Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "38a280ebc365188483cee5023c4a17c90f1ab00d1ce9d49188c8573886506954",
+        "sha1": "eb39f4e8dca71bd1d6f5b130f2ca29e1529ba1a6",
+        "serial": "0110",
+        "subject": "CN=order.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Bundle Order Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "706bc88fccb6fd6edeca5a3026bb888e81b894a1469bb47df3fe4f3b1b9ef574",
+        "sha1": "a17715b8dc2082a37f5fa8d5466b53261843f35d",
+        "serial": "010F",
+        "subject": "CN=Bundle Order Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Bundle Order Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

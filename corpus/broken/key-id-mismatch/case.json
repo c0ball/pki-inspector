@@ -1,0 +1,94 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "A leaf whose Authority Key ID differs from its issuer's Subject Key ID",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:56b45b34e757c6d36b5837a0dfacfcd31403bd8c14ba594eef497278f3dc9bed",
+    "intermediate": "sha256:48c28e37eaede40fb925f425eb2681db8327fcfdde5ebf379dbef40d4ae7a314",
+    "leaf": "sha256:6b3ea1e980e80e61e789c239449731366cb328b8ffad6f73acd74d9fdc868ecc"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "CHAIN.KEY_ID_MISMATCH",
+        "ref": "leaf->intermediate"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "48c28e37eaede40fb925f425eb2681db8327fcfdde5ebf379dbef40d4ae7a314",
+        "sha1": "def5f1814b50748be899fdafa259013ceaed40e6",
+        "serial": "0106",
+        "subject": "CN=Key ID Mismatch Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Key ID Mismatch Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "56b45b34e757c6d36b5837a0dfacfcd31403bd8c14ba594eef497278f3dc9bed",
+        "sha1": "0c910500ee16d8e043b0c15b7c16b85b8458d719",
+        "serial": "0105",
+        "subject": "CN=Key ID Mismatch Root,O=PKI Inspector Tests",
+        "issuer": "CN=Key ID Mismatch Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "6b3ea1e980e80e61e789c239449731366cb328b8ffad6f73acd74d9fdc868ecc",
+        "sha1": "ea759a72c6d35b5a74443d76ca6e4b8814683376",
+        "serial": "0107",
+        "subject": "CN=key-id.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Key ID Mismatch Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "unable to get local issuer certificate"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

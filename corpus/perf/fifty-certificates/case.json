@@ -1,0 +1,1214 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "50 certificates in five chains of four levels, for the performance test (S-04-15)",
+  "inputs": [
+    "bundle.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "c1-leaf1": "sha256:a1617a869d85bf536e0e84939b78b391cae51969da1572fc71a1738f0caefb30",
+    "c1-leaf2": "sha256:738a4c2f32ff700f9406daeefb27fc0540df113c7c70a9ea1b58c2aa8f70fcae",
+    "c1-leaf3": "sha256:9d297bf8a135134f242f2e73621c22029c5c1e688191a265e314cb5de9cae77a",
+    "c1-leaf4": "sha256:d597057d9b9e1347b5ece392dd303d5704c380c1e3a910b2c1a7386ffcfe8408",
+    "c1-leaf5": "sha256:c0b667ca1e8f97c62314343bf2bd6f1950f786bb2a25474cb657cb4af1677d89",
+    "c1-leaf6": "sha256:358600a1325aa6822bb08b89b7e4b4d5b1fe92b6e6f5ea3011bb8439addaf43a",
+    "c1-leaf7": "sha256:2c1c5f1ae67142307f942c3fb1824c2ba05a72af0db00efa072ddea4f1c05ff1",
+    "c2-leaf1": "sha256:61f23ab4a44be0c49ef11f52e1fc494314db7890cd581557f4d2d3afed8e89b4",
+    "c2-leaf2": "sha256:8abac56d41ad5855889bb269d6c166a14840502317b0d98754dd199b1587c63f",
+    "c2-leaf3": "sha256:95e3c57c8fd54c0cdad226583eaf5f134bd5faf8cc11b5e7541f863af3389f29",
+    "c2-leaf4": "sha256:373f056ee7fe43cc12fe1e2e745fc53c2dcc96014bb462f629c657af71bb65b2",
+    "c2-leaf5": "sha256:d36c4e07c0d317bcca822fe5e3aaebcc68af036942627860d4a4d1f452878300",
+    "c2-leaf6": "sha256:ce5d48153c3d47a505122a3efb7cf189d03036a97061f2ffda84cf2380f528c6",
+    "c2-leaf7": "sha256:c7b26e69b07d05cc54076a530e8baca0d33f05e0837d2d87043369c7cbc0664e",
+    "c3-leaf1": "sha256:979ee480d49f8bb143ca3019b7016322265cac3fa7551d03d95cfca0978e944c",
+    "c3-leaf2": "sha256:6bccdf3f694b23005b675bb730ab868705de22787ef56e04231e1ab635e402cc",
+    "c3-leaf3": "sha256:3914a437750f51f5c9db2a6b996c93259670c5c1dcdb9b65a7da57158b5800ea",
+    "c3-leaf4": "sha256:15df6f2342e0b1a9d945f89113cb598c9ff0059689f7a62a6217d8f84dc38881",
+    "c3-leaf5": "sha256:d51046781696b25702889523f159e67b21cb94abb1d22e4f1c9c20bbd6229eb9",
+    "c3-leaf6": "sha256:5a8427763b4ce59fab7358e01263aff5ea394460e3042a46329eb38675523aed",
+    "c3-leaf7": "sha256:03c6bba64ce03adf8dd75e9ac03f28422b89b531a47751c7debe9f63a4036a83",
+    "c4-leaf1": "sha256:ebf85cea0dcc30971018d7f6978e4af43c2e707bdb5bd864e9a5a8d57d768bc4",
+    "c4-leaf2": "sha256:76aacfe20a957fc6d3a8f3550981285537a114aa5fb0cef858cc63810b14fa0d",
+    "c4-leaf3": "sha256:aadca442c595926ebbfad11107600cc6a813253c47e5ef8b6fcec8bc8dee6ddd",
+    "c4-leaf4": "sha256:f177c40a750efba713686a8e8b8c21acb4d7dac01df129a0d0b7de71b07472e7",
+    "c4-leaf5": "sha256:65e27f8e8fc5cc9cc1858d491ac482be36eb93711bcaaafebe01452f0cab3262",
+    "c4-leaf6": "sha256:c7bab9838bf9b8d69f78e1aef1b1f9ad831e35cb1083d5a29c8ec5b9c721c342",
+    "c4-leaf7": "sha256:7b4265f66cc27b865e1869d9a854969492a17482e2d5ba1a5fde41de2bb07eab",
+    "c5-leaf1": "sha256:799773bcb04fdb835696fb070f8b4bcc351ce6392256e829812959033e27cf80",
+    "c5-leaf2": "sha256:9b90331bd604089b8d23ee4ddc4fb7a20b6fc5c42898cb2803d4399766d9b216",
+    "c5-leaf3": "sha256:19e8923f73b488366730ce13245bd75c911da3f00c6fca9898626be5e5a703c8",
+    "c5-leaf4": "sha256:a86720bab994439c36a0d341823a29bed96a8fb4efced9caecb3f1c7a0165d2e",
+    "c5-leaf5": "sha256:9c6d2607521dcc0d1464fb7b06877103bc52d3e887c6db9682f9ad6e544aaa50",
+    "c5-leaf6": "sha256:ebfb7b04e29bbf87fe79caad325a1e6acbac71262a4ef6109091048334d08a4e",
+    "c5-leaf7": "sha256:31648253b5db04290c6e35df37687f9244f6a1114d17f4c4eb8678c5af5e310d",
+    "c1-ca2": "sha256:25a1272d5cca4f7a94b61643456074bae4afe3c43d7ad2caefc873e7615bc1b4",
+    "c2-ca2": "sha256:8f04d2c8b1811ef06fa6e1981af93ee8055ccd575933e39ca5887265339b2a84",
+    "c3-ca2": "sha256:a810a76ded729657978203351ddd19053198a7d5858917b6005d0f256043a00f",
+    "c4-ca2": "sha256:874a2afcd1322da54f9d54ae5ba5d8898a11a179150f9face725f9e7e28f6e93",
+    "c5-ca2": "sha256:9db19138b39eca2352cfae2b59aafac5784ec1fddd006320e94c87dbbb4dc9d9",
+    "c1-ca1": "sha256:8b57b77e2d75eb590f8e2c8c3fca539540225495c3b19ceb8a00330e6bf067fd",
+    "c2-ca1": "sha256:b0d7d5a58c9791c86e1bc86ec6d98357e105ef0545969ec7bf57fa9aad0e20be",
+    "c3-ca1": "sha256:0c6827bbbe077518bf01bad9d20116ca87b58df6031d874a690c70e250f00149",
+    "c4-ca1": "sha256:f418b6f882e194062f83c05ff2a9a4a580e251a903c6d933d8bf0c47cfc0245b",
+    "c5-ca1": "sha256:309ce660a67839d58a9849c4a390a1e8daf40e21429bbad2857dfb8885bacf25",
+    "c1-root": "sha256:9c5c47e8c4c709288b598122575d5f7f8285437612aa639b342b7707ca2bbe75",
+    "c2-root": "sha256:7733dfddc6c2eb1e3233b77a8226abb74a80d995abba3bb6f480e199d9f79a7e",
+    "c3-root": "sha256:1e50d973f9803e4e9d4e20100e62027265ba54a02153b71b76c229dd924e18a5",
+    "c4-root": "sha256:ba9702ced12944ee2873c9ade2769d13456051a8ba51d92931e38814ce3f594d",
+    "c5-root": "sha256:ff36d5c3e6d7e1018bdc588c93d37f107c5f50c543af565431b71e529c69b5f4"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 50
+    },
+    "fragments": [
+      {
+        "ref": "bundle.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[3]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[4]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[5]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[6]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[7]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[8]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[9]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[10]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[11]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[12]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[13]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[14]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[15]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[16]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[17]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[18]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[19]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[20]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[21]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[22]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[23]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[24]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[25]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[26]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[27]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[28]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[29]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[30]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[31]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[32]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[33]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[34]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[35]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[36]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[37]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[38]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[39]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[40]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[41]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[42]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[43]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[44]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[45]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[46]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[47]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[48]",
+        "type": "certificate"
+      },
+      {
+        "ref": "bundle.pem:pem[49]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "c1-leaf1",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c1-leaf2",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c1-leaf3",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c1-leaf4",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c1-leaf5",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c1-leaf6",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c1-leaf7",
+        "c1-ca2",
+        "c1-ca1",
+        "c1-root"
+      ],
+      [
+        "c2-leaf1",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c2-leaf2",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c2-leaf3",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c2-leaf4",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c2-leaf5",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c2-leaf6",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c2-leaf7",
+        "c2-ca2",
+        "c2-ca1",
+        "c2-root"
+      ],
+      [
+        "c3-leaf1",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c3-leaf2",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c3-leaf3",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c3-leaf4",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c3-leaf5",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c3-leaf6",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c3-leaf7",
+        "c3-ca2",
+        "c3-ca1",
+        "c3-root"
+      ],
+      [
+        "c4-leaf1",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c4-leaf2",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c4-leaf3",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c4-leaf4",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c4-leaf5",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c4-leaf6",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c4-leaf7",
+        "c4-ca2",
+        "c4-ca1",
+        "c4-root"
+      ],
+      [
+        "c5-leaf1",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ],
+      [
+        "c5-leaf2",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ],
+      [
+        "c5-leaf3",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ],
+      [
+        "c5-leaf4",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ],
+      [
+        "c5-leaf5",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ],
+      [
+        "c5-leaf6",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ],
+      [
+        "c5-leaf7",
+        "c5-ca2",
+        "c5-ca1",
+        "c5-root"
+      ]
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "03c6bba64ce03adf8dd75e9ac03f28422b89b531a47751c7debe9f63a4036a83",
+        "sha1": "597bd888a1942c36e3a91cd17bc797cfc7b1277c",
+        "serial": "0142",
+        "subject": "CN=leaf7.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "0c6827bbbe077518bf01bad9d20116ca87b58df6031d874a690c70e250f00149",
+        "sha1": "75e775eed9db2b1f239afc8425211f75bfb94fea",
+        "serial": "013A",
+        "subject": "CN=Perf 3 CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "15df6f2342e0b1a9d945f89113cb598c9ff0059689f7a62a6217d8f84dc38881",
+        "sha1": "cb69f9fd1597dcb0f2b19a41d647df75e33da2c6",
+        "serial": "013F",
+        "subject": "CN=leaf4.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "19e8923f73b488366730ce13245bd75c911da3f00c6fca9898626be5e5a703c8",
+        "sha1": "f1381cd627eec808a34bde97fec0be8f476d4d89",
+        "serial": "0152",
+        "subject": "CN=leaf3.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "1e50d973f9803e4e9d4e20100e62027265ba54a02153b71b76c229dd924e18a5",
+        "sha1": "2e30947594e4122f742012c3b0981cfeb13de0db",
+        "serial": "0139",
+        "subject": "CN=Perf 3 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "25a1272d5cca4f7a94b61643456074bae4afe3c43d7ad2caefc873e7615bc1b4",
+        "sha1": "1a04dd4767a53b4df3c6a0a3020a7acd0b93b204",
+        "serial": "0127",
+        "subject": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "2c1c5f1ae67142307f942c3fb1824c2ba05a72af0db00efa072ddea4f1c05ff1",
+        "sha1": "1c9039b1fc239cee01747189c1833f836452d528",
+        "serial": "012E",
+        "subject": "CN=leaf7.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "309ce660a67839d58a9849c4a390a1e8daf40e21429bbad2857dfb8885bacf25",
+        "sha1": "6ee27d7c33da61e827c73459e370c409bab58ff6",
+        "serial": "014E",
+        "subject": "CN=Perf 5 CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "31648253b5db04290c6e35df37687f9244f6a1114d17f4c4eb8678c5af5e310d",
+        "sha1": "bf73ac500e1f6fed3dca2481c69e053f72e482d4",
+        "serial": "0156",
+        "subject": "CN=leaf7.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "358600a1325aa6822bb08b89b7e4b4d5b1fe92b6e6f5ea3011bb8439addaf43a",
+        "sha1": "75a3289b7790a4159ee57b74314622b6c3f1f38a",
+        "serial": "012D",
+        "subject": "CN=leaf6.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "373f056ee7fe43cc12fe1e2e745fc53c2dcc96014bb462f629c657af71bb65b2",
+        "sha1": "911c2294626fe6ec9c5d84d73eaeea4da78129ac",
+        "serial": "0135",
+        "subject": "CN=leaf4.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "3914a437750f51f5c9db2a6b996c93259670c5c1dcdb9b65a7da57158b5800ea",
+        "sha1": "cb3fd6ea3b02760b0e3bd595a2af9078f41eafc9",
+        "serial": "013E",
+        "subject": "CN=leaf3.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "5a8427763b4ce59fab7358e01263aff5ea394460e3042a46329eb38675523aed",
+        "sha1": "47092369e0bd3cfb6e77462757384dbbaae68f41",
+        "serial": "0141",
+        "subject": "CN=leaf6.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "61f23ab4a44be0c49ef11f52e1fc494314db7890cd581557f4d2d3afed8e89b4",
+        "sha1": "014a4db33e2bb781469194f42289a18e6d08f893",
+        "serial": "0132",
+        "subject": "CN=leaf1.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "65e27f8e8fc5cc9cc1858d491ac482be36eb93711bcaaafebe01452f0cab3262",
+        "sha1": "25d34f5d341680821f5f1e5e622cbad349c36c00",
+        "serial": "014A",
+        "subject": "CN=leaf5.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "6bccdf3f694b23005b675bb730ab868705de22787ef56e04231e1ab635e402cc",
+        "sha1": "d2efd1a759eb8560fac3d942ed94e67d26e9e3e5",
+        "serial": "013D",
+        "subject": "CN=leaf2.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "738a4c2f32ff700f9406daeefb27fc0540df113c7c70a9ea1b58c2aa8f70fcae",
+        "sha1": "5797834d5c64898c0e03a663022f286507c2928b",
+        "serial": "0129",
+        "subject": "CN=leaf2.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "76aacfe20a957fc6d3a8f3550981285537a114aa5fb0cef858cc63810b14fa0d",
+        "sha1": "a1efb1a11426f019c29eef5662b8d687cde04c4e",
+        "serial": "0147",
+        "subject": "CN=leaf2.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "7733dfddc6c2eb1e3233b77a8226abb74a80d995abba3bb6f480e199d9f79a7e",
+        "sha1": "12fb25edde29f9d9888cbab68c30fd9597d5f11c",
+        "serial": "012F",
+        "subject": "CN=Perf 2 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "799773bcb04fdb835696fb070f8b4bcc351ce6392256e829812959033e27cf80",
+        "sha1": "87ba1ba86286e5548da72040a6e2efea3770bfc7",
+        "serial": "0150",
+        "subject": "CN=leaf1.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "7b4265f66cc27b865e1869d9a854969492a17482e2d5ba1a5fde41de2bb07eab",
+        "sha1": "6cffa2545455b47432de1ac5f945be773c87d73d",
+        "serial": "014C",
+        "subject": "CN=leaf7.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "874a2afcd1322da54f9d54ae5ba5d8898a11a179150f9face725f9e7e28f6e93",
+        "sha1": "88ff54e814796d7a2d4dacb3aa7c663e278ef4e7",
+        "serial": "0145",
+        "subject": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "8abac56d41ad5855889bb269d6c166a14840502317b0d98754dd199b1587c63f",
+        "sha1": "c62a381686b26934457095a232a105a3a2f88f77",
+        "serial": "0133",
+        "subject": "CN=leaf2.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "8b57b77e2d75eb590f8e2c8c3fca539540225495c3b19ceb8a00330e6bf067fd",
+        "sha1": "ec4318bf1660c01d318b9688906c69f09bc1a3ad",
+        "serial": "0126",
+        "subject": "CN=Perf 1 CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "8f04d2c8b1811ef06fa6e1981af93ee8055ccd575933e39ca5887265339b2a84",
+        "sha1": "658077bfb60c886b03f7695aa703fa8a6f9d470c",
+        "serial": "0131",
+        "subject": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "95e3c57c8fd54c0cdad226583eaf5f134bd5faf8cc11b5e7541f863af3389f29",
+        "sha1": "be705ed46cbac98aa83239821d2d5d4af2d93ed5",
+        "serial": "0134",
+        "subject": "CN=leaf3.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "979ee480d49f8bb143ca3019b7016322265cac3fa7551d03d95cfca0978e944c",
+        "sha1": "0393dd2622484870a06557e60fc9e8af823f47e8",
+        "serial": "013C",
+        "subject": "CN=leaf1.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "9b90331bd604089b8d23ee4ddc4fb7a20b6fc5c42898cb2803d4399766d9b216",
+        "sha1": "b036ffd6c36dee0fdeb49b3d90dc8cb1498c35e4",
+        "serial": "0151",
+        "subject": "CN=leaf2.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "9c5c47e8c4c709288b598122575d5f7f8285437612aa639b342b7707ca2bbe75",
+        "sha1": "fb9625360641a1294f0563770f700f532377df9d",
+        "serial": "0125",
+        "subject": "CN=Perf 1 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "9c6d2607521dcc0d1464fb7b06877103bc52d3e887c6db9682f9ad6e544aaa50",
+        "sha1": "f7af7b1cfb7704186f4a4ad9ffaa435972d188f6",
+        "serial": "0154",
+        "subject": "CN=leaf5.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "9d297bf8a135134f242f2e73621c22029c5c1e688191a265e314cb5de9cae77a",
+        "sha1": "25995de6321fd1ad7d8e00ba24288d54db3a3fbb",
+        "serial": "012A",
+        "subject": "CN=leaf3.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "9db19138b39eca2352cfae2b59aafac5784ec1fddd006320e94c87dbbb4dc9d9",
+        "sha1": "26270d349be530520ee0e0b3bdffe4c1737cf122",
+        "serial": "014F",
+        "subject": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "a1617a869d85bf536e0e84939b78b391cae51969da1572fc71a1738f0caefb30",
+        "sha1": "b5bb5827e3b9de2538d84f79c592bb0a459601b2",
+        "serial": "0128",
+        "subject": "CN=leaf1.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "a810a76ded729657978203351ddd19053198a7d5858917b6005d0f256043a00f",
+        "sha1": "b62c467a1ad7dd7fdd938f46150c4df7377c230b",
+        "serial": "013B",
+        "subject": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 1,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "a86720bab994439c36a0d341823a29bed96a8fb4efced9caecb3f1c7a0165d2e",
+        "sha1": "e767fa9de3402e5ad5faa75cd8130cd2f5e94513",
+        "serial": "0153",
+        "subject": "CN=leaf4.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "aadca442c595926ebbfad11107600cc6a813253c47e5ef8b6fcec8bc8dee6ddd",
+        "sha1": "3eb716925c6c88e54eec5bdbf234fedcd1c42f5c",
+        "serial": "0148",
+        "subject": "CN=leaf3.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "b0d7d5a58c9791c86e1bc86ec6d98357e105ef0545969ec7bf57fa9aad0e20be",
+        "sha1": "a99251957a5524e4f8513435f5a7d155d3fd40d4",
+        "serial": "0130",
+        "subject": "CN=Perf 2 CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "ba9702ced12944ee2873c9ade2769d13456051a8ba51d92931e38814ce3f594d",
+        "sha1": "12dfe87c38a28b030df02e5413d5cb50d8786178",
+        "serial": "0143",
+        "subject": "CN=Perf 4 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "c0b667ca1e8f97c62314343bf2bd6f1950f786bb2a25474cb657cb4af1677d89",
+        "sha1": "221d7086a8d96e0afea28407585e07336ccadefc",
+        "serial": "012C",
+        "subject": "CN=leaf5.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "c7b26e69b07d05cc54076a530e8baca0d33f05e0837d2d87043369c7cbc0664e",
+        "sha1": "1d0cd89844aff38569501239eb9d16178e4fcd58",
+        "serial": "0138",
+        "subject": "CN=leaf7.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "c7bab9838bf9b8d69f78e1aef1b1f9ad831e35cb1083d5a29c8ec5b9c721c342",
+        "sha1": "f24b8c43d9a3c662df699306408ff7e597fd720b",
+        "serial": "014B",
+        "subject": "CN=leaf6.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "ce5d48153c3d47a505122a3efb7cf189d03036a97061f2ffda84cf2380f528c6",
+        "sha1": "d8c6adc5e206a56cf08be6f511136c015d331cdb",
+        "serial": "0137",
+        "subject": "CN=leaf6.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d36c4e07c0d317bcca822fe5e3aaebcc68af036942627860d4a4d1f452878300",
+        "sha1": "f672a43b1de81aa2108e71502e167ef78d95a15b",
+        "serial": "0136",
+        "subject": "CN=leaf5.perf2.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 2 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d51046781696b25702889523f159e67b21cb94abb1d22e4f1c9c20bbd6229eb9",
+        "sha1": "4cc54d1d6acbe1043378c56f37bb44515a00fe97",
+        "serial": "0140",
+        "subject": "CN=leaf5.perf3.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 3 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d597057d9b9e1347b5ece392dd303d5704c380c1e3a910b2c1a7386ffcfe8408",
+        "sha1": "87c291c0b1c3d24454975c97727241225149bf67",
+        "serial": "012B",
+        "subject": "CN=leaf4.perf1.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 1 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "ebf85cea0dcc30971018d7f6978e4af43c2e707bdb5bd864e9a5a8d57d768bc4",
+        "sha1": "cdbe2640d5955907dae07576e53bece9c992ee19",
+        "serial": "0146",
+        "subject": "CN=leaf1.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "ebfb7b04e29bbf87fe79caad325a1e6acbac71262a4ef6109091048334d08a4e",
+        "sha1": "405a282ad765b48cb0eeaedbdb78b007f0fb3abb",
+        "serial": "0155",
+        "subject": "CN=leaf6.perf5.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "f177c40a750efba713686a8e8b8c21acb4d7dac01df129a0d0b7de71b07472e7",
+        "sha1": "8b1d042b0307a0b6825ff0b4cd4c854fb9c1ed4a",
+        "serial": "0149",
+        "subject": "CN=leaf4.perf4.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 CA 2,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "f418b6f882e194062f83c05ff2a9a4a580e251a903c6d933d8bf0c47cfc0245b",
+        "sha1": "ce625e86bc3871308dc6975ea8231773b0356727",
+        "serial": "0144",
+        "subject": "CN=Perf 4 CA 1,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 4 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "ff36d5c3e6d7e1018bdc588c93d37f107c5f50c543af565431b71e529c69b5f4",
+        "sha1": "e829d9a7a66302edfbb8f6126605a94a5c8ae1ae",
+        "serial": "014D",
+        "subject": "CN=Perf 5 Root,O=PKI Inspector Tests",
+        "issuer": "CN=Perf 5 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "c1-leaf1",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-ca2",
+        "issuer": "c1-ca1",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-ca1",
+        "issuer": "c1-root",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-leaf2",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-leaf3",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-leaf4",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-leaf5",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-leaf6",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c1-leaf7",
+        "issuer": "c1-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf1",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-ca2",
+        "issuer": "c2-ca1",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-ca1",
+        "issuer": "c2-root",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf2",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf3",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf4",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf5",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf6",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c2-leaf7",
+        "issuer": "c2-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf1",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-ca2",
+        "issuer": "c3-ca1",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-ca1",
+        "issuer": "c3-root",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf2",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf3",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf4",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf5",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf6",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c3-leaf7",
+        "issuer": "c3-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf1",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-ca2",
+        "issuer": "c4-ca1",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-ca1",
+        "issuer": "c4-root",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf2",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf3",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf4",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf5",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf6",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c4-leaf7",
+        "issuer": "c4-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf1",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-ca2",
+        "issuer": "c5-ca1",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-ca1",
+        "issuer": "c5-root",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf2",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf3",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf4",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf5",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf6",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      },
+      {
+        "child": "c5-leaf7",
+        "issuer": "c5-ca2",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
