@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.panel[data-area="input"] {
+  grid-area: input;
+}
+
+.panel[data-area="graph"] {
+  grid-area: graph;
+}
+
+.panel[data-area="details"] {
+  grid-area: details;
+}
+
+.panel[data-area="findings"] {
+  grid-area: findings;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-4);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
