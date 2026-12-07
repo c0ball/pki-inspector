@@ -23,9 +23,6 @@ export const messagesEn = {
 
   "panel.input.title": "Input and inventory",
   "panel.input.empty": "Nothing loaded yet",
-  "panel.graph.title": "Chain graph",
-  "panel.graph.empty":
-    "The chain graph appears here once certificates are loaded.",
   "panel.details.title": "Details",
   "panel.details.empty": "Select an object to see its details.",
   "panel.findings.title": "Findings",
@@ -337,6 +334,46 @@ export const messagesEn = {
     "The analysis stopped unexpectedly. The inventory has been cleared.",
   "engine.dismiss": "Dismiss",
   "engine.quotedName": "“{name}”",
+
+  "chain.title": "Chain",
+  "chain.paths": { one: "1 path", other: "{count} paths" },
+  "chain.summary": "{paths}, {end}",
+  "chain.summaryPreferred": "{paths}, preferred path marked",
+  "chain.end.complete": "complete",
+  "chain.end.root-missing": "root missing",
+  "chain.end.issuer-missing": "issuer missing",
+  "chain.end.cycle": "cycle",
+  "chain.end.depth-limit": "depth limit reached",
+  "chain.empty.no-selection": "Select an object to see its chain.",
+  "chain.empty.no-certificate":
+    "No certificate with this key in the inventory.",
+  "chain.empty.unreadable": "This object cannot be read; the details say why.",
+  "chain.label": "Chain of {name}",
+  "chain.preferred": "Preferred path",
+  "chain.path": "Path {number}",
+  "chain.alsoIssues": "also issues {name}",
+  "chain.joinsAt": "joins at {name}",
+  "chain.morePaths": {
+    one: "Show 1 more path",
+    other: "Show {count} more paths",
+  },
+  "chain.fewerPaths": "Show fewer paths",
+  "chain.sameKey": "same key",
+  "chain.rejected.signature-invalid": "Signature does not match",
+  "chain.rejected.issuing-ca-not-issuer":
+    "Named as issuing_ca, but did not sign this certificate",
+  "chain.cycle": "Cycle",
+  "chain.cycleBack": "back to {name}",
+  "chain.depthLimit": "Path continues; shown up to {count} certificates",
+  "chain.issues": {
+    one: "Issues 1 certificate:",
+    other: "Issues {count} certificates:",
+  },
+  "chain.selfSigned": "self-signed",
+  "chain.missing": "Missing",
+  "chain.notInInventory": "Not in the inventory.",
+  "chain.aia": "Issuer named in AIA:",
+  "chain.expectedKeyId": "Key ID",
 } as const satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof messagesEn;

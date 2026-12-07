@@ -44,6 +44,12 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 14.5rem);
 }
 
+/* At the ends of the line the node keeps to the top of its row, so the line
+   reaches its marker even when the box beside it is taller. */
+.node[data-aside]:is([data-above="none"], [data-below="none"]) {
+  align-items: start;
+}
+
 .node[data-emphasis="leaf"] {
   --name-leading: var(--text-title1-leading);
 }
@@ -122,7 +128,7 @@
   cursor: default;
 }
 
-.nodeButton:hover {
+button.nodeButton:hover {
   background: color-mix(in srgb, var(--color-surface-hover) 70%, transparent);
 }
 

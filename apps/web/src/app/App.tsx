@@ -2,8 +2,7 @@
 import { useEffect } from "react";
 import { I18nProvider } from "react-aria-components";
 import { usePreferences } from "../state/preferences.ts";
-import { Panel } from "../components/Panel.tsx";
-import { EmptyState } from "../components/StateMessage.tsx";
+import { ChainPanel } from "../features/chain/ChainPanel.tsx";
 import { DetailsPanel } from "../features/details/DetailsPanel.tsx";
 import { FindingsPanel } from "../features/findings/FindingsPanel.tsx";
 import { InputPanel } from "../features/input/InputPanel.tsx";
@@ -37,9 +36,7 @@ export function App() {
           <h1 className={styles.visuallyHidden}>{t("app.name")}</h1>
           <Workspace banner={<EngineErrorBanner />}>
             <InputPanel />
-            <Panel area="graph" title={t("panel.graph.title")}>
-              <EmptyState>{t("panel.graph.empty")}</EmptyState>
-            </Panel>
+            <ChainPanel />
             <DetailsPanel />
             <FindingsPanel />
           </Workspace>

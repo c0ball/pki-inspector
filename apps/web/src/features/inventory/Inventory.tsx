@@ -80,6 +80,19 @@ export function Inventory({ snapshot, onRemove, pasteField }: InventoryProps) {
   }, [snapshot.inputs]);
 
   const items = objectList(snapshot, sort, t, locale);
+
+  // While nothing is selected, the first leaf in the list's order is
+  // (S-05-6); a choice of the user is never replaced.
+  const firstChoice = (items.find((item) => item.role === "leaf")?.id ??
+    items[0]?.id ??
+    null) as ObjectId | null;
+  const selectionGone =
+    selected === null || !items.some((item) => item.id === selected);
+  useEffect(() => {
+    if (selectionGone && firstChoice !== selected) {
+      select(firstChoice);
+    }
+  }, [selectionGone, firstChoice, selected, select]);
   return (
     <div className={styles.inventory}>
       <h3 className={styles.listTitleFirst}>{t("inventory.inputs")}</h3>
