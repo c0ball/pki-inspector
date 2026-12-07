@@ -1,0 +1,8 @@
+PKI Inspector
+Copyright 2026 The PKI Inspector Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The web app bundles third-party open-source software. Its licenses and notices
+are listed in THIRD-PARTY-NOTICES.txt, which every build generates and serves
+next to index.html.
