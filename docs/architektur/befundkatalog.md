@@ -1,6 +1,6 @@
 # Befundkatalog (MVP)
 
-Stand: 07.12.2026 · umgesetzt bis Sprint 4, `MATCH.*` in Sprint 6 geplant
+Stand: 07.12.2026 · alle 34 Codes umgesetzt (MVP, 0.1.0)
 
 Jeder Befund hat einen festen Code, einen festen Schweregrad und im Code-Katalog
 Texte auf Deutsch und Englisch: was gefunden wurde, warum das ein Problem ist,
@@ -144,6 +144,24 @@ U13). Die Oberfläche formatiert die Zeitpunkte in UTC.
 | `MATCH.EXTENSION_CHANGED` | Hinweis | Erweiterung aus dem CSR fehlt, wurde verändert oder ergänzt | – |
 | `MATCH.KEY_UNMATCHED` | Warnung | Private Key passt zu keinem Zertifikat und keinem CSR im Bestand | – |
 | `MATCH.KEY_CHECK_UNAVAILABLE` | Hinweis | Key-Abgleich nicht möglich (verschlüsselt oder Algorithmus nicht unterstützt) | – |
+
+Umgesetzt seit Sprint 6 (S-06-2 bis S-06-8). `MATCH.CSR_KEY_DIFFERS`,
+`MATCH.SAN_*`, `MATCH.SUBJECT_CHANGED` und `MATCH.EXTENSION_CHANGED` beziehen
+sich auf die Kante CSR → Zertifikat; in den Texten steht `{child}` für den CSR
+und `{issuer}` für das Zertifikat. „Ergänzt“ zählt bei Erweiterungen nur für
+Key Usage, Extended Key Usage und Basic Constraints.
+
+### Parameter
+
+| Code | Bezug | Parameter |
+| --- | --- | --- |
+| `MATCH.CSR_KEY_DIFFERS` | Kante CSR → Zertifikat | `csrKey`, `certificateKey` (Algorithmus und Größe) |
+| `MATCH.SAN_MISSING` | Kante CSR → Zertifikat | `nameType` (`dns`, `ip` …), `value`; je fehlendem Namen ein Befund |
+| `MATCH.SAN_ADDED` | Kante CSR → Zertifikat | `names`: `type:value`, durch Komma getrennt |
+| `MATCH.SUBJECT_CHANGED` | Kante CSR → Zertifikat | `removed`, `added`: Attribute als `OU=…` |
+| `MATCH.EXTENSION_CHANGED` | Kante CSR → Zertifikat | `oid`, `status` (`changed`, `missing`, `added`); je Erweiterung ein Befund |
+| `MATCH.KEY_UNMATCHED` | Key | – |
+| `MATCH.KEY_CHECK_UNAVAILABLE` | Key | `reason` (`encrypted`, `no-public-key`) |
 
 ## Nicht im MVP
 

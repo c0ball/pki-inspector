@@ -55,7 +55,9 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
 - `findings` ist die **vollständige** erwartete Menge. Ein zusätzlicher Befund
   lässt den Test scheitern; so fallen Regressionen und Fehlalarme auf.
 - `aliases` macht Pfade und Verweise lesbar, ohne Fingerprints im Test zu
-  wiederholen. Seit Sprint 4 hat jeder Fall mit Zertifikaten `aliases` und
+  wiederholen. Seit Sprint 6 bekommen auch CSRs und Keys Aliase (`csr`,
+  `csr-2`, `key`, `key-2`); `crosscheck` vergibt sie, Keys mit der ID
+  `key:<SPKI-SHA-256>` oder `key:<Eingabe>-<n>`. Seit Sprint 4 hat jeder Fall mit Zertifikaten `aliases` und
   `paths`; `missing` steht in einem Pfad für den Platzhalter eines fehlenden
   Ausstellers. Ein Befund an einer Kante heißt `child->issuer`
   (`leaf->intermediate`).
@@ -93,7 +95,7 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
 | `idm/` | `ipa cert-show`-Ausgabe (Base64-DER hinter `Certificate:`), certmonger-PEM mit CA und Key | synthetisch aus einer eigenen Test-CA (`src/idm.ts`); echte Beispiele nur, wenn bereinigt (U6) |
 | `formats/` | (27 Fälle) CRLF, `\n`-Escapes, PEM ohne Umbrüche, Leerzeichen, UTF-16 mit BOM, Ausgabe von `openssl x509 -text` und `openssl s_client -showcerts`, „Bag Attributes“, gemischte Blöcke, Base64 ohne Header, reines DER; PKCS#7 als DER-`.p7b`, als PEM mit den Labels `PKCS7` und `CMS`, falsch gelabelt als `CERTIFICATE`, mit enthaltener CRL | Generator; PKCS#7 zusätzlich per `openssl crl2pkcs7 -nocrl` |
 | `algorithms/` | (13 Fälle) RSA 2048/3072/4096 mit PKCS#1 v1.5, RSA-PSS, ECDSA P-256/384/521, Ed25519 je als Root → Intermediate → Leaf mit CSR und dem Leaf-Key in jedem passenden Format, SEC1 auch ohne Public Key; Ed448, brainpoolP256r1 und DSA (`foreign`, `SIG.UNSUPPORTED`); ein `id-RSASSA-PSS`-Key mit Parametern (`src/parsing.ts`). Seit Sprint 4: `cross-signed` (Intermediate von zwei Roots, zwei Pfade) und `rsa-sizes` (Root RSA 8192 → Intermediate RSA 1024 → Leaf) (`src/analysis.ts`); seit Sprint 5 `four-paths` (ein Intermediate-Key von vier Roots beglaubigt, vier Pfade) | Generator |
-| `broken/` | seit Sprint 3: unlesbare Erweiterung, unlesbare Struktur, abgelaufen, noch nicht gültig, läuft bald ab (`src/parsing.ts`). Seit Sprint 4 (`src/analysis.ts`): falsche Signatur, falsche Selbstsignatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, fremdes Zertifikat im Bundle, Zyklus, CSR mit kaputter Signatur, Vault-Antwort nach CA-Rotation (`issuing_ca` passt nicht), Key-Rollover mit Link-Zertifikat; seit Sprint 5 `depth-limit` (zwölf Zertifikate in einer Linie, der Pfad endet nach zehn; die zwei obersten liegen in `top.pem`, damit die Bundle-Regel sie nicht beurteilt). Der Key-Abgleich folgt in Sprint 6 | Generator |
+| `broken/` | seit Sprint 3: unlesbare Erweiterung, unlesbare Struktur, abgelaufen, noch nicht gültig, läuft bald ab (`src/parsing.ts`). Seit Sprint 4 (`src/analysis.ts`): falsche Signatur, falsche Selbstsignatur, AKI ≠ SKI, Namen passen nicht, Kodierung PrintableString vs. UTF8String, falsche Reihenfolge, fremdes Zertifikat im Bundle, Zyklus, CSR mit kaputter Signatur, Vault-Antwort nach CA-Rotation (`issuing_ca` passt nicht), Key-Rollover mit Link-Zertifikat; seit Sprint 6 `csr-mismatch` (Fall aus Mockup 07: SAN fehlt, OU entfernt, Client Auth ergänzt, mit Key), `csr-key-differs` (genau ein CSR und ein Leaf mit verschiedenen Keys) und `key-unmatched` (Key ohne Zertifikat); seit Sprint 5 `depth-limit` (zwölf Zertifikate in einer Linie, der Pfad endet nach zehn; die zwei obersten liegen in `top.pem`, damit die Bundle-Regel sie nicht beurteilt). | Generator |
 | `perf/` | `fifty-certificates`: 50 Zertifikate in fünf Chains mit je vier Ebenen (`src/analysis.ts`) | Generator |
 
 ### 3.1 Vault-Abnahmeumfang
@@ -139,6 +141,9 @@ Am 07.12.2026 mit einer lokalen Dev-Instanz erhoben (V1 bis V8, alle Key-Typen).
 | Warnungen stehen im JSON unter `warnings`, z. B. bei `sign` mit `common_name` und `use_csr_common_name` oder bei Intermediate-Mounts ohne AIA-URLs (V8). Die CLI schreibt sie in der Tabellenform nach stderr; eine Kopie aus dem Terminal hat sie über der Tabelle | der Adapter findet die Kopfzeilen der Tabelle auch nach fremdem Text; ein Unit-Test belegt das |
 | `ca_chain` enthält, was beim Import des Intermediates (`set-signed`) mitkam. Der Generator importiert wie das Tutorial von HashiCorp Intermediate und Root; ohne Root endet jede `ca_chain` beim Intermediate | eine `ca_chain` ohne Root ist kein Eingabefehler; was dann fehlt, zeigt die Pfadsuche (S4) |
 | Weboberfläche: „Copy“ beim Zertifikat liefert den PEM-Block, „CA Chain“ beim Issuer Intermediate und Root als PEM-Blöcke mit einer Leerzeile dazwischen | V9 liest sich wie eine PEM-Datei, ohne Reparatur |
+
+| `sign` (V5): Vault übernimmt den CN des CSR zusätzlich als DNS-SAN und setzt Key Usage und Extended Key Usage nach der Rolle, auch wenn der CSR sie nicht beantragt | die V5-Fälle erwarten `MATCH.SAN_ADDED` und zweimal `MATCH.EXTENSION_CHANGED` (Hinweise), seit Sprint 6 |
+| `-field=…` (V3): jeder Aufruf stellt neu aus; `-field=private_key` gehört also nicht zu `-field=certificate` | der Fall erwartet `MATCH.KEY_UNMATCHED`; genau diese Falle soll die App zeigen |
 
 Die Ausgaben liegen seit Sprint 2 unter `corpus/vault/`; der Generator erzeugt
 sie reproduzierbar neu.
@@ -212,6 +217,7 @@ seinen Prüfzeitpunkt.
 | Katalog-Abdeckung | `packages/core/test` | jeder Code aus dem Befundkatalog kommt in mindestens einem `expect.findings` vor |
 | Leistung | `packages/core/test` | `perf/` wird in unter 1 s analysiert (Node; 3 s auf CI-Runnern, S-04-15) |
 | Chain | `apps/web/src/features/chain` (Browser-Modus) | jeden Fall mit Pfaden: Rückgrat aus `chainView` = bevorzugter Pfad, Zweige = übrige Pfade je Start (seit Sprint 5). Die Eingaben lädt der Test über `import.meta.glob` mit der Abfrage `?bytes` (Plugin in `vitest.config.ts`), damit auch DER unverändert ankommt |
+| Keine Key-Bytes | `packages/core/test/key-bytes.test.ts` | für jeden Fall mit lesbarem Private Key: der serialisierte Snapshot enthält weder das DER noch die geheimen Werte des Keys (Hex, Base64, Base64url); seit Sprint 6 (S-06-11). Ein E2E-Test prüft dasselbe für den DOM |
 | Lokaler Korpus | `packages/core/test` | Fälle in `corpus/local/` ohne `case.json` mit Mindesterwartung: kein `INPUT.UNREADABLE`, kein `INPUT.UNRECOGNIZED`, jedes Zertifikat liegt auf einem Pfad |
 | E2E | `apps/web/e2e` | einige Fälle durch die echte Oberfläche in Chromium, Firefox und WebKit; seit Sprint 4 jede MVP-Signatur, `rsa-sizes`, die Vault-Rotation und die Zeit für `perf/` bis zur Anzeige; seit Sprint 5 die Chain der Vault-Rotation und des Cross-Zertifikats und ihre Bedienung per Tastatur |
 

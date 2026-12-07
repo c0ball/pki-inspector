@@ -162,8 +162,11 @@ Code in `packages/core/src/analysis/`, Einzelheiten im
    AKI und AIA-URL.
 6. **Laufzeit:** Ampel relativ zum Prüfzeitpunkt; gelb unter min(30 Tage,
    ⅓ der Laufzeit).
-7. **Abgleich:** CSR ↔ Zertifikat und Key ↔ Zertifikat/CSR über den Fingerprint
-   des Public Keys (Kante `same-key`; der Abgleich selbst folgt in Sprint 6).
+7. **Abgleich** (Sprint 6, `analysis/comparison.ts`): CSR ↔ Zertifikat und
+   Key ↔ Zertifikat/CSR über den SHA-256 des SPKI; bei verschiedenen Keys, wenn
+   genau ein CSR und ein Leaf ohne Partner im Bestand liegen, oder von Hand
+   (U5). Verglichen werden Subject, SANs und die beantragten Erweiterungen;
+   ein Key ohne Public Key gilt als nicht abgleichbar (E9-Nachtrag).
 8. **Regeln:** kleine, reine Funktionen auf dem bisherigen Ergebnis
    (`analysis/rules.ts`); jede liefert Befunde mit Code aus dem Katalog,
    Befunde über die Kette nur aus angenommenen Kanten. Die Vault-Gegenprobe
@@ -184,6 +187,10 @@ deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
   Zusammenfassung aus dem Graph ab. Die Chain hat einen Anker: Er folgt der
   Auswahl, außer das gewählte Objekt ist in der gezeigten Chain sichtbar. Ist
   nichts gewählt, wählt die App das erste Leaf der Objektliste.
+- **Abgleich:** Tabs „Details | Abgleich“ im Details-Bereich, die Tabelle nach
+  Mockup 07; ist der Abgleich offen, wird der Details-Bereich breiter. Ein CSR
+  ohne Partner bietet „Compare with …“; die Wahl geht als Nachricht an den
+  Worker (S-06-2).
 - **Fremde Strings:** Namen und SANs stammen aus fremden Dateien. React escaped
   sie; `dangerouslySetInnerHTML` ist verboten; Steuer- und Bidi-Zeichen werden
   sichtbar gemacht statt ausgeführt.
@@ -312,7 +319,10 @@ Die exakten Versionen stehen in [sprint-01-fundament.md](../sprints/sprint-01-fu
 - **Messungen in der CI:** Die Analysezeit für 50 Zertifikate muss unter 1 s
   bleiben (Node-Test mit `perf/fifty-certificates`, auf CI-Runnern 3 s; im
   E2E-Test bis zur Anzeige unter 3 s, S-04-15). Die Größe der beim Start geladenen Dateien wird bei jedem Build
-  berichtet, damit Sprünge auffallen; ein hartes Limit gibt es nicht (W9).
+  berichtet (`scripts/size-report.ts`, Zusammenfassung des CI-Laufs), damit
+  Sprünge auffallen; ein hartes Limit gibt es nicht (W9). Stand 0.1.0:
+  Haupt-JS 730 KB (gzip 217 KB), Worker 132 KB, CSS 57 KB, die ganze Site
+  1,1 MB einschließlich Schriften.
 
 Die CI läuft auf GitHub Actions (E17).
 

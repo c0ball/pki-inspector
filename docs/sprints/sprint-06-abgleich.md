@@ -1,6 +1,6 @@
 # Sprint 06: Abgleich und MVP-Abnahme
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 07.12.2026 · umgesetzt, lokaler Test und Endabnahme offen
 
 ## Ziel
 
@@ -166,4 +166,55 @@ und der [Referenzbildschirm in 900 px](../design/mockups/reference-narrow-light.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Versionen wandert.
+Umgesetzt am 07.12.2026 auf `sprint/06-abgleich`, PR #16. Offen sind der
+lokale Test mit echten Vault-Ausgaben (S-06-13), die Endabnahme und danach der
+Tag `v0.1.0`. Lokal grün: Lint, Typen, Lint-Probe, 240 Kern- und Korpustests
+(Abdeckung `packages/core` 94,5 % der Zeilen; Katalog-Abdeckung für alle 34
+Codes), 261 Web- und Komponententests, E2E in drei Browsern (160 Tests), 78
+Screenshot-Tests. Der Korpus hat 93 Fälle, 3 davon neu; 14 bestehende Fälle
+haben neue `MATCH.*`-Befunde, jeder einzeln geprüft. Das Haupt-Bundle wuchs
+von 700 KB auf 730 KB (unkomprimiert).
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Ergänzt Vault 2.2.2 bei `sign` den CN als SAN, sodass die V5-Fälle `MATCH.SAN_ADDED` bekommen? | ja; außerdem setzt Vault Key Usage und Extended Key Usage, die der CSR nicht beantragt hat. Die V5-Fälle erwarten `MATCH.SAN_ADDED` und zweimal `MATCH.EXTENSION_CHANGED` (Hinweise); festgehalten in 3.2 des Testkorpus |
+| Passt die Tabelle mit vier Spalten in die breite Anordnung bei 1440 px, auch mit langen SAN-Listen? | ja, mit festen Spaltenanteilen (18 / 28 / 28 / 26 %) und Umbruchstellen nach Punkten; lange Ergebnisse brechen innerhalb ihrer Spalte |
+| Hat jeder Key aus dem Korpus, außer verschlüsselten und Brainpool/Ed448 ohne Public Key, einen SPKI-Hash? | ja; nur die zwei verschlüsselten Keys in `formats/encrypted-keys` melden `MATCH.KEY_CHECK_UNAVAILABLE` |
+
+### Abweichungen vom Plan
+
+- **`MATCH.SAN_MISSING`** hat die Parameter `nameType` und `value` statt
+  `type`: Die Oberfläche übersetzt `type` schon als Objekttyp.
+- **Key ↔ CSR:** Der Graph hat `same-key`-Kanten nur zum Zertifikat; der
+  Abgleich vergleicht Keys und CSRs direkt über den SPKI-Hash.
+- **Aliase für CSRs und Keys:** `crosscheck` vergibt `csr`, `key` usw.; das
+  Schema der Fälle erlaubt dafür Key-IDs.
+- **`vault/v3-fields-rsa`** meldet `MATCH.KEY_UNMATCHED`: Jeder `-field`-Aufruf
+  stellt neu aus, der Key gehört zu einer anderen Ausstellung. Das ist richtig
+  und genau die Falle, die die App zeigen soll.
+- **Ein verglichener CSR** zeigt in der Chain die Chain seines Partners mit dem
+  Kasten „compared, key differs“; der Plan nannte nur den Kasten am
+  Zertifikat.
+- **Werte der Erweiterungen** stehen in der Tabelle wie in den Details mit OID;
+  bei veränderten Listen nennt das Ergebnis je Eintrag „… added“ oder
+  „… removed“.
+
+### Unterwegs behobene Fehler
+
+- Ein CSR ohne Partner öffnete „Comparison“; S-06-12 verlangt das nur bei
+  einem CSR mit Abgleich.
+- Der Befehl im OpenSSL-Hinweis brach nach Bindestrichen um („-“ /
+  „servername“); er bricht jetzt nur zwischen Wörtern.
+- Werte in der Tabelle brachen mitten im Wort; jetzt feste Spaltenanteile und
+  Umbruch nach Punkten. Ein langes Ergebnis lief aus dem Bereich.
+- Das Bild des OpenSSL-Hinweises enthielt die aktuelle Uhrzeit; sie ist jetzt
+  maskiert.
+
+### Offen
+
+- Lokaler Test mit echten Vault-Ausgaben in `corpus/local/` (S-06-13).
+- Endabnahme; danach Tag `v0.1.0` und Image in `ghcr.io` (S-06-14).
+- Vor v1: W5, W7, W8, U2, U11 aus den offenen Punkten; Pfadvalidierung nach
+  RFC 5280.
