@@ -1,0 +1,48 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V2: issue in the default table output, ec key, with Vault's AIA warning on top",
+  "inputs": [
+    "response.txt"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault write pki_int/issue/ec common_name=v2-ec.example.test ttl=43800h",
+  "expect": {
+    "containers": [
+      "vault-table"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 0,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "response.txt:pem[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.txt:pem[1]",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.txt:pem[2]",
+        "type": "certificate",
+        "role": "issuing_ca"
+      },
+      {
+        "ref": "response.txt:pem[3]",
+        "type": "private-key",
+        "role": "private_key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "response.txt"
+      }
+    ]
+  }
+}

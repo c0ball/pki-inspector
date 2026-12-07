@@ -1,0 +1,58 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V4: format=pem_bundle as JSON; certificate holds key, leaf, intermediate and root",
+  "inputs": [
+    "response.json"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault write -format=json pki_int/issue/rsa common_name=v4-bundle.example.test format=pem_bundle ttl=43800h",
+  "expect": {
+    "containers": [
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 0,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.ca_chain[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.certificate#0",
+        "type": "private-key",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.certificate#1",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.certificate#2",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.issuing_ca",
+        "type": "certificate",
+        "role": "issuing_ca"
+      },
+      {
+        "ref": "response.json:data.private_key",
+        "type": "private-key",
+        "role": "private_key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "response.json"
+      }
+    ]
+  }
+}

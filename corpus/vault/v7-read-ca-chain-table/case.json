@@ -1,0 +1,33 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V7: vault read pki_int/cert/ca_chain as table",
+  "inputs": [
+    "response.txt"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault read pki_int/cert/ca_chain",
+  "expect": {
+    "containers": [
+      "vault-table"
+    ],
+    "objects": {
+      "certificate": 1,
+      "csr": 0,
+      "privateKey": 0
+    },
+    "fragments": [
+      {
+        "ref": "response.txt:pem[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.txt:pem[1]",
+        "type": "certificate",
+        "role": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

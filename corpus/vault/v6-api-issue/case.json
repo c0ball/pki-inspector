@@ -1,0 +1,48 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V6: issue via the HTTP API (curl), with data, auth and wrap_info",
+  "inputs": [
+    "response.json"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: curl -X POST $VAULT_ADDR/v1/pki_int/issue/ec",
+  "expect": {
+    "containers": [
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 0,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.ca_chain[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.certificate",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.issuing_ca",
+        "type": "certificate",
+        "role": "issuing_ca"
+      },
+      {
+        "ref": "response.json:data.private_key",
+        "type": "private-key",
+        "role": "private_key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "response.json"
+      }
+    ]
+  }
+}

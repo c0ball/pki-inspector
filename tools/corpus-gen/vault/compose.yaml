@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Vault dev server for the corpus generator (tools/corpus-gen/src/vault.ts).
+# In-memory, root token "root", reachable only from this machine. Pinned by
+# digest like in docs/architektur/testkorpus.md.
+services:
+  vault:
+    image: hashicorp/vault:2.2.2@sha256:dfa48c2fa2b0099ccb47681ec5c4804bf5aec9d6879ecfee07ad4b92a5427ad6
+    command: server -dev -dev-listen-address=0.0.0.0:8200
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: root
+      VAULT_ADDR: http://127.0.0.1:8200
+      VAULT_TOKEN: root
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - "127.0.0.1:8200:8200"

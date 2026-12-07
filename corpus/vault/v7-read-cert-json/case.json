@@ -1,0 +1,28 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V7: vault read pki_int/cert/<serial> as JSON",
+  "inputs": [
+    "response.json"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault read -format=json pki_int/cert/<serial>",
+  "expect": {
+    "containers": [
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 1,
+      "csr": 0,
+      "privateKey": 0
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.certificate",
+        "type": "certificate",
+        "role": "certificate"
+      }
+    ],
+    "findings": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V8: CSR from pki_int/intermediate/generate/internal",
+  "inputs": [
+    "response.json"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault write -format=json pki_int/intermediate/generate/internal",
+  "expect": {
+    "containers": [
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 0,
+      "csr": 1,
+      "privateKey": 0
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.csr",
+        "type": "csr",
+        "role": "csr"
+      }
+    ],
+    "findings": []
+  }
+}

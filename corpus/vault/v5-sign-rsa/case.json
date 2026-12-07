@@ -1,0 +1,55 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "V5: sign a CSR with the rsa role; response, submitted CSR and key",
+  "inputs": [
+    "response.json",
+    "request.csr",
+    "request.key"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/vault.ts",
+  "crossCheck": "Vault 2.2.2: vault write -format=json pki_int/sign/rsa csr=@request.csr",
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "vault-json"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "response.json:data.ca_chain[0]",
+        "type": "certificate",
+        "role": "ca_chain"
+      },
+      {
+        "ref": "response.json:data.certificate",
+        "type": "certificate",
+        "role": "certificate"
+      },
+      {
+        "ref": "response.json:data.issuing_ca",
+        "type": "certificate",
+        "role": "issuing_ca"
+      },
+      {
+        "ref": "request.csr:pem[0]",
+        "type": "csr"
+      },
+      {
+        "ref": "request.key:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "request.key"
+      }
+    ]
+  }
+}
