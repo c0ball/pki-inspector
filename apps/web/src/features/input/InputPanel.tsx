@@ -13,7 +13,7 @@ import { Notice } from "../../components/Notice.tsx";
 import { Panel } from "../../components/Panel.tsx";
 import { useT } from "../../i18n/useT.ts";
 import { useEngine } from "../../state/engine.ts";
-import { InputCard } from "../inventory/InputCard.tsx";
+import { Inventory } from "../inventory/Inventory.tsx";
 import {
   maxInputBytes,
   useInputActions,
@@ -52,7 +52,14 @@ export function InputPanel() {
     <Panel
       area="input"
       tone="window"
-      title={t("panel.input.title")}
+      title={empty ? t("panel.input.title") : t("panel.inventory.title")}
+      {...(empty
+        ? {}
+        : {
+            detail: t("inventory.objectCount", {
+              count: snapshot.objects.length,
+            }),
+          })}
       tools={
         empty ? undefined : (
           <>
@@ -127,20 +134,16 @@ export function InputPanel() {
               </p>
             </>
           ) : (
-            <>
-              {snapshot.inputs.map((input) => (
-                <InputCard
-                  key={input.id}
-                  snapshot={snapshot}
-                  input={input}
-                  onRemove={() => void removeInput(input.id)}
+            <Inventory
+              snapshot={snapshot}
+              onRemove={(id) => void removeInput(id)}
+              pasteField={
+                <PasteField
+                  label={t("input.pasteMore")}
+                  onSubmit={(text) => void addText(text)}
                 />
-              ))}
-              <PasteField
-                label={t("input.pasteMore")}
-                onSubmit={(text) => void addText(text)}
-              />
-            </>
+              }
+            />
           )}
         </div>
         <div className={styles.dropHint} aria-hidden>

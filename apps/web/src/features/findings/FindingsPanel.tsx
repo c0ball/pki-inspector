@@ -14,7 +14,13 @@ import { formatMessage } from "../../i18n/i18n.ts";
 import { useT } from "../../i18n/useT.ts";
 import { usePreferences } from "../../state/preferences.ts";
 import { useEngine } from "../../state/engine.ts";
-import { localParams, subjectOf } from "../inventory/describe.ts";
+import { formatDateTime } from "../../components/format/date.ts";
+import { useSelection } from "../../state/selection.ts";
+import {
+  localParams,
+  objectOfFinding,
+  subjectOf,
+} from "../inventory/describe.ts";
 import styles from "./FindingsPanel.module.css";
 
 const severityOrder = { error: 0, warning: 1, info: 2 } as const;
@@ -28,6 +34,8 @@ export function FindingsPanel() {
   const locale = usePreferences((state) => state.locale);
   const snapshot = useEngine((state) => state.snapshot);
   const [open, setOpen] = useState<string | null>(null);
+  const selected = useSelection((state) => state.selected);
+  const select = useSelection((state) => state.select);
   const texts = locale === "de" ? findingTextsDe : findingTextsEn;
   const findings = [...snapshot.findings]
     .map((finding, index) => ({
@@ -40,15 +48,21 @@ export function FindingsPanel() {
     );
 
   const render = (finding: Finding, text: string): string =>
-    formatMessage(locale, text, localParams(snapshot, finding, t));
+    formatMessage(locale, text, localParams(snapshot, finding, t, locale));
+  const checkedAt = formatDateTime(snapshot.validationTime, locale);
 
   return (
     <Panel
       area="findings"
       title={t("panel.findings.title")}
-      {...(findings.length === 0
-        ? {}
-        : { detail: t("findings.count", { count: findings.length }) })}
+      detail={
+        findings.length === 0
+          ? t("findings.checkedAt", { date: checkedAt })
+          : t("findings.countCheckedAt", {
+              count: findings.length,
+              date: checkedAt,
+            })
+      }
     >
       {findings.length === 0 ? (
         <EmptyState>{t("panel.findings.empty")}</EmptyState>
@@ -58,14 +72,25 @@ export function FindingsPanel() {
             const text = texts[finding.code];
             const expanded = open === key;
             const source = findingDefinition(finding.code).source;
+            const objectId = objectOfFinding(snapshot, finding);
             return (
-              <li key={key} className={styles.finding}>
+              <li
+                key={key}
+                className={styles.finding}
+                data-related={
+                  (objectId !== null && objectId === selected) || undefined
+                }
+              >
                 <button
                   type="button"
                   className={styles.row}
                   aria-expanded={expanded}
                   onClick={() => {
                     setOpen(expanded ? null : key);
+                    // Opening a finding shows its object (S-03-17).
+                    if (!expanded && objectId !== null) {
+                      select(objectId);
+                    }
                   }}
                 >
                   <span className={styles.caret} aria-hidden>
