@@ -82,6 +82,17 @@ export function SpineNode({
   lineAbove = "solid",
   lineBelow = "solid",
 }: SpineNodeProps) {
+  const content = (
+    <>
+      <span className={styles.marker} data-marker={marker} aria-hidden />
+      <span className={styles.nodeText}>
+        <span className={styles.nodeName}>
+          <span>{name}</span>
+        </span>
+        <span className={styles.nodeMeta}>{meta}</span>
+      </span>
+    </>
+  );
   return (
     <li
       className={styles.node}
@@ -90,21 +101,20 @@ export function SpineNode({
       data-above={lineAbove}
       data-below={lineBelow}
     >
-      <button
-        type="button"
-        className={styles.nodeButton}
-        aria-current={selected ? "true" : undefined}
-        data-spine-node=""
-        onClick={onSelect}
-      >
-        <span className={styles.marker} data-marker={marker} aria-hidden />
-        <span className={styles.nodeText}>
-          <span className={styles.nodeName}>
-            <span>{name}</span>
-          </span>
-          <span className={styles.nodeMeta}>{meta}</span>
-        </span>
-      </button>
+      {onSelect === undefined ? (
+        // Not selectable, e.g. a missing issuer: no button, no tab stop.
+        <div className={styles.nodeButton}>{content}</div>
+      ) : (
+        <button
+          type="button"
+          className={styles.nodeButton}
+          aria-current={selected ? "true" : undefined}
+          data-spine-node=""
+          onClick={onSelect}
+        >
+          {content}
+        </button>
+      )}
       {aside !== undefined && <div className={styles.asideSlot}>{aside}</div>}
     </li>
   );

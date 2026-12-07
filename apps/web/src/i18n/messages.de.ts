@@ -18,9 +18,6 @@ export const messagesDe = {
 
   "panel.input.title": "Eingabe und Bestand",
   "panel.input.empty": "Noch nichts geladen",
-  "panel.graph.title": "Chain-Graph",
-  "panel.graph.empty":
-    "Der Chain-Graph erscheint hier, sobald Zertifikate geladen sind.",
   "panel.details.title": "Details",
   "panel.details.empty": "Wähle ein Objekt aus, um seine Details zu sehen.",
   "panel.findings.title": "Befunde",
@@ -334,4 +331,45 @@ export const messagesDe = {
     "Die Analyse wurde unerwartet beendet. Der Bestand wurde geleert.",
   "engine.dismiss": "Schließen",
   "engine.quotedName": "„{name}“",
+
+  "chain.title": "Chain",
+  "chain.paths": { one: "1 Pfad", other: "{count} Pfade" },
+  "chain.summary": "{paths}, {end}",
+  "chain.summaryPreferred": "{paths}, bevorzugter Pfad markiert",
+  "chain.end.complete": "vollständig",
+  "chain.end.root-missing": "Root fehlt",
+  "chain.end.issuer-missing": "Aussteller fehlt",
+  "chain.end.cycle": "Zyklus",
+  "chain.end.depth-limit": "Tiefengrenze erreicht",
+  "chain.empty.no-selection": "Wähle ein Objekt aus, um seine Chain zu sehen.",
+  "chain.empty.no-certificate": "Kein Zertifikat mit diesem Key im Bestand.",
+  "chain.empty.unreadable":
+    "Dieses Objekt ist nicht lesbar; die Details nennen den Grund.",
+  "chain.label": "Chain von {name}",
+  "chain.preferred": "Bevorzugter Pfad",
+  "chain.path": "Pfad {number}",
+  "chain.alsoIssues": "stellt auch {name} aus",
+  "chain.joinsAt": "mündet in {name}",
+  "chain.morePaths": {
+    one: "1 weiteren Pfad zeigen",
+    other: "{count} weitere Pfade zeigen",
+  },
+  "chain.fewerPaths": "Weniger Pfade zeigen",
+  "chain.sameKey": "gleicher Key",
+  "chain.rejected.signature-invalid": "Signatur passt nicht",
+  "chain.rejected.issuing-ca-not-issuer":
+    "Als issuing_ca genannt, hat dieses Zertifikat aber nicht signiert",
+  "chain.cycle": "Zyklus",
+  "chain.cycleBack": "zurück zu {name}",
+  "chain.depthLimit":
+    "Der Pfad geht weiter; gezeigt sind bis zu {count} Zertifikate",
+  "chain.issues": {
+    one: "Stellt 1 Zertifikat aus:",
+    other: "Stellt {count} Zertifikate aus:",
+  },
+  "chain.selfSigned": "selbstsigniert",
+  "chain.missing": "Fehlt",
+  "chain.notInInventory": "Nicht im Bestand.",
+  "chain.aia": "Aussteller laut AIA:",
+  "chain.expectedKeyId": "Key-ID",
 } as const satisfies Messages;
