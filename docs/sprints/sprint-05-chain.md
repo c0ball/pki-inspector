@@ -1,6 +1,6 @@
 # Sprint 05: Chain
 
-Stand: 07.12.2026 · umgesetzt, Endabnahme offen
+Stand: 07.12.2026 · abgeschlossen
 
 ## Ziel
 
@@ -137,19 +137,19 @@ den offenen Punkten (S-05-3).
 
 ## Abnahme
 
-- [ ] Für jeden Korpusfall mit Zertifikaten zeigt die Chain die erwarteten Knoten, Kanten und Platzhalter (Tabellentest).
-- [ ] Das Cross-Zertifikat und `algorithms/four-paths` zeigen Zweige; der bevorzugte Pfad ist markiert.
-- [ ] Die Vault-Rotation zeigt den Platzhalter mit erwartetem Subject und den Kasten der `issuing_ca`.
-- [ ] Die Chain ist vollständig per Tastatur bedienbar; axe ohne Verstöße, Kontraste nach WCAG AA in hell und dunkel.
-- [ ] E2E in drei Browsern grün, keine CSP-Verstöße, keine Anfragen nach dem Laden.
-- [ ] Mockups und App nutzen dieselben Bausteine `Spine`.
-- [ ] Zwischenabnahme und Endabnahme durch den Projektinhaber.
+- [x] Für jeden Korpusfall mit Zertifikaten zeigt die Chain die erwarteten Knoten, Kanten und Platzhalter (Tabellentest).
+- [x] Das Cross-Zertifikat und `algorithms/four-paths` zeigen Zweige; der bevorzugte Pfad ist markiert.
+- [x] Die Vault-Rotation zeigt den Platzhalter mit erwartetem Subject und den Kasten der `issuing_ca`.
+- [x] Die Chain ist vollständig per Tastatur bedienbar; axe ohne Verstöße, Kontraste nach WCAG AA in hell und dunkel.
+- [x] E2E in drei Browsern grün, keine CSP-Verstöße, keine Anfragen nach dem Laden.
+- [x] Mockups und App nutzen dieselben Bausteine `Spine`.
+- [x] Zwischenabnahme und Endabnahme durch den Projektinhaber (07.12.2026).
 
 ## Ergebnis
 
 Umgesetzt am 07.12.2026 auf `sprint/05-chain`, PR #14. Zwischenabnahme der
-Chain-Zustände am 07.12.2026 bestanden („passt so“); Endabnahme durch den
-Projektinhaber offen. Lokal grün: Lint, Typen, Lint-Probe, 203 Kern- und
+Chain-Zustände und Endabnahme am 07.12.2026 bestanden; PR #14 ist gemergt.
+Lokal und in der CI grün: Lint, Typen, Lint-Probe, 203 Kern- und
 Korpustests (Abdeckung `packages/core` 94 % der Zeilen), 251 Web- und
 Komponententests (davon 83 im Tabellentest der Chain über die 82 Korpusfälle mit Pfaden), E2E in
 drei Browsern (145 Tests), 72 Screenshot-Tests. Der Korpus hat 90 Fälle, 2
