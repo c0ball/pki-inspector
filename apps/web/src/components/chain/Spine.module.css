@@ -97,6 +97,14 @@
   min-height: 2.75rem;
 }
 
+.edge[data-line="none"] {
+  min-height: 2.25rem;
+}
+
+.edge[data-line="none"]::before {
+  display: none;
+}
+
 .nodeButton {
   position: relative;
   z-index: 1;

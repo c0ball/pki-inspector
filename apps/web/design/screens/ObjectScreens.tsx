@@ -28,7 +28,7 @@ import {
   SpineAsideObject,
   SpineEdge,
   SpineNode,
-} from "../kit/Spine.tsx";
+} from "../../src/components/chain/Spine.tsx";
 import styles from "./screens.module.css";
 
 const copy: Bilingual<
