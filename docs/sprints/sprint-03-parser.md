@@ -1,6 +1,6 @@
 # Sprint 03: Parser und Detailansicht
 
-Stand: 07.12.2026 · Planung
+Stand: 07.12.2026 · abgestimmt
 
 ## Ziel
 
