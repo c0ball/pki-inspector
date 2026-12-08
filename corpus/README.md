@@ -81,7 +81,7 @@ pnpm --filter @pki-inspector/corpus-gen vault        # corpus/vault, needs Docke
 pnpm --filter @pki-inspector/corpus-gen parsing      # algorithms, broken, formats/names-*
 pnpm --filter @pki-inspector/corpus-gen idm          # corpus/idm
 pnpm --filter @pki-inspector/corpus-gen letsencrypt  # corpus/letsencrypt, needs Docker
-pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, four paths, depth limit, comparisons, perf; all or named cases
+pnpm --filter @pki-inspector/corpus-gen analysis     # broken chains, cross-signing, RSA sizes, four paths, depth limit, comparisons, CSR names, perf; all or named cases
 pnpm --filter @pki-inspector/corpus-gen crosscheck   # OpenSSL facts, aliases, paths, edges; all or named cases
 ```
 
@@ -96,6 +96,11 @@ paths and named links instead.
 
 The web tests also read the corpus: `apps/web/src/features/chain/chainView.test.ts`
 checks the chain view of every case with paths against `paths` and `preferred`.
+
+The tests of `tools/corpus-gen` also check "Extract CSR" against the OpenSSL on
+`PATH`: every CSR the core signs must pass `openssl req -verify`, and every
+generated configuration must let `openssl req -new` build a CSR with the
+certificate's properties (`src/csr-openssl.test.ts`).
 
 `analysis` makes a fresh key for every certificate on each run, so all of its
 cases change; pass case paths (`algorithms/rsa-sizes`) to rewrite only those.

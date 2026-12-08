@@ -207,6 +207,8 @@ interface NameInfo {
     value: string;
     stringType: 'PrintableString' | 'UTF8String' | 'IA5String' | 'TeletexString' | 'BMPString'
       | 'UniversalString' | 'VisibleString' | 'other';   // other: Wert als #hex
+    encoded?: string;                         // Hex der Kodierung, nur ohne shortName (Sprint 7):
+                                              // `display` zeigt solche Typen als `1.2.3=#0C05…` (RFC 4514, 2.4)
   }[][];
 }
 
