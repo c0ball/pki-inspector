@@ -12,3 +12,17 @@ interface SecureContextProbe {
 export function canStart(probe: SecureContextProbe): boolean {
   return probe.isSecureContext && probe.crypto?.subtle !== undefined;
 }
+
+interface FrameProbe {
+  readonly self: unknown;
+  readonly top: unknown;
+}
+
+/**
+ * True when the page runs inside a frame. Comparing the window proxies is
+ * allowed across origins. Static hosts cannot send frame-ancestors, so the
+ * app does not start in a frame (S-08-4).
+ */
+export function isFramed(probe: FrameProbe): boolean {
+  return probe.top !== probe.self;
+}

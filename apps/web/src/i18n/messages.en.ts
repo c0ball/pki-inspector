@@ -320,6 +320,10 @@ export const messagesEn = {
   "about.thirdParty": "Third-party licenses",
   "about.privacy":
     "All data stays in your browser. The app sends nothing over the network and stores nothing except your language and theme.",
+  "about.host":
+    "The server that delivers this page sees your IP address, like any web server, but never your inputs.",
+  "about.warranty":
+    "Provided as is, without warranty. Check important results yourself.",
   "about.close": "Close",
 
   "insecure.title": "Secure connection required",
@@ -327,6 +331,11 @@ export const messagesEn = {
     "PKI Inspector needs the browser’s cryptography interface (WebCrypto). Browsers only provide it on secure origins: HTTPS or localhost.",
   "insecure.fix":
     "Open the app over HTTPS or on localhost. If you host it yourself, put a TLS endpoint such as a reverse proxy in front of the container.",
+
+  "framed.title": "PKI Inspector can’t run inside another page",
+  "framed.body":
+    "Another website has embedded this page. To protect your inputs, the app only starts when you open it directly.",
+  "framed.open": "Open PKI Inspector directly",
 
   "engine.timeout":
     "The analysis of {names} was stopped after {seconds} seconds. The inventory has been cleared; please add the other inputs again.",

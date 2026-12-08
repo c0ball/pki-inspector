@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { securityHeaders } from "../config/security-headers.ts";
 
 declare global {
   interface Window {
@@ -153,4 +154,53 @@ export async function fixCheckTime(page: Page): Promise<void> {
     })
     .click();
   await expect(dialog).toHaveCount(0);
+}
+
+const securityHeaderNames = new Set(
+  Object.keys(securityHeaders()).map((name) => name.toLowerCase()),
+);
+
+/**
+ * Serves every response of the app's origin without the security headers, as
+ * static hosts such as GitHub Pages do (S-08-4). What remains is what the
+ * files bring along: the meta CSP and the frame guard.
+ */
+export async function serveWithoutSecurityHeaders(
+  page: Page,
+  appUrl: string,
+): Promise<void> {
+  const { origin } = new URL(appUrl);
+  await page.route(
+    // blob: URLs carry the app's origin too, but never reach a server.
+    (url) => url.protocol.startsWith("http") && url.origin === origin,
+    async (route) => {
+      const response = await route.fetch();
+      const headers = Object.fromEntries(
+        Object.entries(response.headers()).filter(
+          ([name]) => !securityHeaderNames.has(name.toLowerCase()),
+        ),
+      );
+      await route.fulfill({ response, headers });
+    },
+  );
+}
+
+/**
+ * A page of another origin that shows the app in a frame filling the window.
+ * It stays on the loopback address, so rules for requests from public sites
+ * into the local network (Private Network Access) never apply.
+ */
+const embedderUrl = "http://127.0.0.1:4999/embedder.html";
+
+export async function openInForeignFrame(
+  page: Page,
+  appUrl: string,
+): Promise<void> {
+  await page.route(embedderUrl, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><title>Embedder</title><body style="margin:0"><iframe src="${appUrl}" title="Embedded app" style="display:block;width:100vw;height:100vh;border:0"></iframe></body>`,
+    }),
+  );
+  await page.goto(embedderUrl);
 }

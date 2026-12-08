@@ -48,3 +48,8 @@
 .switch {
   margin-top: var(--space-4);
 }
+
+.external {
+  margin-inline-start: 0.2em;
+  vertical-align: -0.1em;
+}

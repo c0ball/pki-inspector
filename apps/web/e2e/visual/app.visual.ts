@@ -4,7 +4,9 @@ import {
   addCorpusFiles,
   fillInventory,
   fixCheckTime,
+  openInForeignFrame,
   presetPreferences,
+  serveWithoutSecurityHeaders,
 } from "../support.ts";
 import { appUrl, settle, themes } from "./support.ts";
 
@@ -30,6 +32,18 @@ for (const theme of themes) {
       // The commit changes with every build (and reads "unknown" without git).
       mask: [page.getByRole("dialog").locator("code")],
     });
+  });
+
+  test(`framed notice, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await serveWithoutSecurityHeaders(page, appUrl);
+    await openInForeignFrame(page, appUrl);
+    const frame = page.frameLocator('iframe[title="Embedded app"]');
+    await expect(
+      frame.getByRole("heading", { name: /can’t run inside another page/u }),
+    ).toBeVisible();
+    await frame.locator("body").evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`app-framed-${theme}.png`);
   });
 
   test(`filled inventory, ${theme}`, async ({ page }) => {

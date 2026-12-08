@@ -317,6 +317,9 @@ export const messagesDe = {
   "about.thirdParty": "Lizenzen von Drittanbietern",
   "about.privacy":
     "Alle Daten bleiben in deinem Browser. Die App sendet nichts über das Netzwerk und speichert nur Sprache und Darstellung.",
+  "about.host":
+    "Der Server, der diese Seite ausliefert, sieht wie jeder Webserver deine IP-Adresse, aber nie deine Eingaben.",
+  "about.warranty": "Ohne Gewähr. Prüfe wichtige Ergebnisse selbst nach.",
   "about.close": "Schließen",
 
   "insecure.title": "Sichere Verbindung erforderlich",
@@ -324,6 +327,11 @@ export const messagesDe = {
     "PKI Inspector braucht die Kryptografie-Schnittstelle des Browsers (WebCrypto). Browser stellen sie nur auf sicheren Ursprüngen bereit: HTTPS oder localhost.",
   "insecure.fix":
     "Öffne die App über HTTPS oder auf localhost. Wenn du sie selbst betreibst, setze einen TLS-Endpunkt wie einen Reverse Proxy vor den Container.",
+
+  "framed.title": "PKI Inspector läuft nicht innerhalb einer anderen Seite",
+  "framed.body":
+    "Eine andere Website hat diese Seite eingebettet. Zum Schutz deiner Eingaben startet die App nur, wenn du sie direkt öffnest.",
+  "framed.open": "PKI Inspector direkt öffnen",
 
   "engine.timeout":
     "Die Analyse von {names} wurde nach {seconds} Sekunden abgebrochen. Der Bestand wurde geleert; bitte füge die übrigen Eingaben erneut hinzu.",
