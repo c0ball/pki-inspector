@@ -19,7 +19,9 @@ export function AboutDialog() {
       title={t("about.title")}
       closeLabel={t("about.close")}
     >
-      <p className={styles.privacy}>{t("about.privacy")}</p>
+      <p className={styles.privacy}>
+        {t("about.privacy")} {t("about.host")}
+      </p>
       <Fields
         wideLabels
         fields={[
@@ -51,6 +53,7 @@ export function AboutDialog() {
           },
         ]}
       />
+      <p className={styles.warranty}>{t("about.warranty")}</p>
     </Dialog>
   );
 }
