@@ -181,6 +181,5 @@ Das Feld „Website“ des Repositorys zeigt auf die Pages-Adresse (S-08-8).
 
 ### Offen
 
-- Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
 - Ob die öffentliche Seite ein Impressum oder eine Datenschutzerklärung
   braucht, klärt der Projektinhaber (S-08-5).

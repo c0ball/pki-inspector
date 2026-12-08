@@ -50,7 +50,7 @@ Links wie die übrigen Textlinks.
 | # | Entscheidung | Begründung |
 | --- | --- | --- |
 | S-07-1 | **Nachtrag zu V-07-6:** `id-RSASSA-PSS`-Keys liefern wie fehlende Keys die `.cnf` mit Befehl; der Dialog nennt den Grund. RSA-Keys signieren mit PKCS#1 v1.5 und SHA-256, ECDSA P-256/384/521 mit SHA-256/384/512, Ed25519 | der Worker importiert PSS-Keys nicht; es gibt kein Testmaterial für diesen Weg |
-| S-07-2 | Versionen: `v0.1.0` kommt nach dem lokalen Test auf den S6-Stand `3c3cbe3`, auch wenn S7 dann schon gemergt ist. Findet der Test Fehler, kommen Korrekturen als eigener PR auf `main` und `v0.1.0` auf diesen Stand. S7 hebt alle `package.json` auf `0.2.0`; den Tag `v0.2.0` setzt Claude nach der Endabnahme und einer ausdrücklichen Freigabe | Tags veröffentlichen Images; der MVP-Stand bleibt eindeutig |
+| S-07-2 | Versionen: `v0.1.0` kommt nach dem lokalen Test auf den S6-Stand `3c3cbe3`, auch wenn S7 dann schon gemergt ist. Findet der Test Fehler, kommen Korrekturen als eigener PR auf `main` und `v0.1.0` auf diesen Stand. S7 hebt alle `package.json` auf `0.2.0`; den Tag `v0.2.0` setzt Claude nach der Endabnahme und einer ausdrücklichen Freigabe | Tags veröffentlichen Images; der MVP-Stand bleibt eindeutig. **Nachtrag (08.12.2026):** `v0.1.0` entfällt; das MVP wurde mit `0.2.1` abgenommen (siehe S-06-14) |
 | S-07-3 | Dateinamen nach dem CN (`api.example.com.csr`, `.cnf`), nur `A–Z a–z 0–9 . _ -`, `*` wird `wildcard`, ohne CN `request`. Der Befehl nutzt dieselben Namen (`openssl req -new -key api.example.com.key -config api.example.com.cnf -out api.example.com.csr`); ein Satz sagt, dass man den Key-Pfad anpasst | Dateien lassen sich zuordnen; nichts Fremdes gerät in Dateinamen oder Befehl |
 | S-07-4 | Mit Key: Subject und Erweiterungen byteweise aus dem Zertifikat (String-Typen, Kritikalität). `.cnf`: String-Typen setzt OpenSSL (UTF8String); Attribute ohne OpenSSL-Kurznamen über `oid_section`; mehrwertige RDNs werden einzelne RDNs; SANs DNS, IP, E-Mail, URI, Registered ID, `directoryName` über eigenen Abschnitt, `otherName` nur mit UTF8-Wert. Was nicht exakt übertragen wird, nennt der Dialog | so genau, wie das jeweilige Format erlaubt, und ehrlich, wo nicht |
 | S-07-5 | „Extract CSR“ als ruhige Schaltfläche im Kopf der Zertifikatsdetails, unter den Abzeichen. Dialog (Baustein `Dialog`): Liste der übernommenen Eigenschaften; CSR in Mono mit „Copy“, „Download …csr“ und „Signed with the private key from <Eingabe>“; oder `.cnf` in Mono mit „Copy“, „Download …cnf“, dem Befehl mit „Copy“ und dem Grund, warum es keinen CSR gibt (kein Key, nicht importierbar, PSS). Hinweise aus S-07-4 unten | eine Stelle, ein Dialog für beide Fälle |
@@ -159,5 +159,4 @@ von 730 KB auf 745 KB, der Worker von 132 KB auf 141 KB (unkomprimiert).
 
 ### Offen
 
-- Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
 - Signieren mit RSA-PSS-Keys (S-07-1), falls es gebraucht wird.

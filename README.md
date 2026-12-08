@@ -7,8 +7,8 @@ and nothing is stored except your language and theme.
 
 Use it online at <https://c0ball.github.io/pki-inspector/> or run the container
 yourself. Version 0.2.1 publishes every release on GitHub Pages; 0.2.0 added
-links to the sources of findings and “Extract CSR” to the first release, 0.1.0
-(the MVP).
+links to the sources of findings and “Extract CSR” to the MVP, which was
+accepted with 0.2.1 and never released as a version of its own.
 
 ## What it does
 

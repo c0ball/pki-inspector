@@ -9,7 +9,7 @@ Stand: 08.12.2026
 | 1. Gesamtarchitektur planen und abstimmen | abgestimmte Architektur, offene Punkte entschieden | [`../architektur/`](../architektur/README.md) | abgestimmt am 07.12.2026 |
 | 2. Plan in Sprints schneiden, Scope je Sprint festhalten | Sprint-Schnitt mit Ziel, Scope und Abnahme je Sprint | [`sprint-schnitt.md`](sprint-schnitt.md) | geschrieben am 07.12.2026 |
 | 3. Je Sprint eine eigene Planungssession | Planungsdokument mit allen Details des Sprints | `sprint-NN-<thema>.md` | S1 bis S8 geplant und umgesetzt |
-| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | S1 bis S8 umgesetzt; bei S6 stehen der lokale Test und die Endabnahme aus |
+| 4. Umsetzung | Code, Tests, Korpusfälle, aktualisierte Doku | Repository | S1 bis S8 umgesetzt und abgenommen |
 
 Regeln:
 
@@ -35,6 +35,6 @@ Ziel, Scope und Abnahme je Sprint stehen in [sprint-schnitt.md](sprint-schnitt.m
 | S3 | Parser und Detailansicht | [sprint-03-parser.md](sprint-03-parser.md) | abgeschlossen |
 | S4 | Analyse-Engine | [sprint-04-analyse.md](sprint-04-analyse.md) | abgeschlossen |
 | S5 | Chain | [sprint-05-chain.md](sprint-05-chain.md) | abgeschlossen |
-| S6 | Abgleich und MVP-Abnahme | [sprint-06-abgleich.md](sprint-06-abgleich.md) | gemergt am 08.12.2026 (PR #16, Stand `3c3cbe3`); lokaler Test mit echten Vault-Ausgaben, Endabnahme und Tag `v0.1.0` stehen aus |
+| S6 | Abgleich und MVP-Abnahme | [sprint-06-abgleich.md](sprint-06-abgleich.md) | abgeschlossen am 08.12.2026 (PR #16, Stand `3c3cbe3`); MVP abgenommen mit `0.2.1` und einem echten Vault-Zertifikat; `v0.1.0` nicht einzeln veröffentlicht |
 | S7 | Quellen-Links und CSR aus Zertifikat (0.2.0) | [sprint-07-quellen-csr.md](sprint-07-quellen-csr.md) | abgeschlossen am 08.12.2026 (PR #17); Tag `v0.2.0` auf `2c4ff0e`, Image `ghcr.io/c0ball/pki-inspector:0.2.0` |
-| S8 | Bereitstellung über GitHub Pages (0.2.1) | [sprint-08-github-pages.md](sprint-08-github-pages.md) | abgeschlossen am 08.12.2026 (PR #20); Tag `v0.2.1` auf `24a0d39`, Image `ghcr.io/c0ball/pki-inspector:0.2.1` und <https://c0ball.github.io/pki-inspector/>. Nächster Schritt: lokaler Test von S6 mit echten Vault-Ausgaben, dann der Tag `v0.1.0` nach Freigabe |
+| S8 | Bereitstellung über GitHub Pages (0.2.1) | [sprint-08-github-pages.md](sprint-08-github-pages.md) | abgeschlossen am 08.12.2026 (PR #20); Tag `v0.2.1` auf `24a0d39`, Image `ghcr.io/c0ball/pki-inspector:0.2.1` und <https://c0ball.github.io/pki-inspector/>. Nächster Schritt: weitere Sprints nach Absprache; vor v1 offen sind W5, W7, W8, U2 und U12 |
