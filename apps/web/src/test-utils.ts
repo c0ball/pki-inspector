@@ -40,6 +40,7 @@ export function useInMemoryEngine(): { readonly received: InputPayload[] } {
     clear: () => Promise.resolve(engine.clear()),
     setValidationTime: (time) => engine.setValidationTime(time),
     setPairing: (csr, certificate) => engine.setPairing(csr, certificate),
+    extractCsr: (certificate) => engine.extractCsr(certificate),
     debugHang: () => Promise.reject(new Error("not available")),
     dispose: () => undefined,
   };

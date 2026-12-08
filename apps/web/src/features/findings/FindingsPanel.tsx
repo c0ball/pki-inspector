@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
+import {
+  ArrowSquareOutIcon,
+  CaretDownIcon,
+  CaretRightIcon,
+} from "@phosphor-icons/react";
 import {
   findingDefinition,
   findingTextsDe,
   findingTextsEn,
+  sourceParts,
   type Finding,
+  type FindingSource,
   type Severity,
 } from "@pki-inspector/core";
 import { useState } from "react";
@@ -24,6 +30,42 @@ import {
   subjectOf,
 } from "../inventory/describe.ts";
 import styles from "./FindingsPanel.module.css";
+
+/**
+ * The source of a finding with links to look it up (V-07-2, S-07-6). A link
+ * opens a new tab; the app itself makes no request.
+ */
+function SourceLinks({ source }: { readonly source: FindingSource }) {
+  const t = useT();
+  return (
+    <>
+      {sourceParts(source).map((part, index) =>
+        part.kind === "text" ? (
+          <span key={index}>{part.text}</span>
+        ) : (
+          <a
+            key={index}
+            className={styles.sourceLink}
+            href={part.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={
+              part.section === undefined
+                ? t("findings.documentLink", { document: part.document })
+                : t("findings.sectionLink", {
+                    document: part.document,
+                    section: part.section,
+                  })
+            }
+          >
+            {part.text}
+            <ArrowSquareOutIcon aria-hidden className={styles.external} />
+          </a>
+        ),
+      )}
+    </>
+  );
+}
 
 const severityOrder = { error: 0, warning: 1, info: 2 } as const;
 
@@ -156,9 +198,7 @@ export function FindingsPanel() {
                       {source !== undefined && (
                         <p className={styles.source}>
                           {t("findings.source")}:{" "}
-                          {[source.document, source.section]
-                            .filter(Boolean)
-                            .join(", ")}
+                          <SourceLinks source={source} />
                         </p>
                       )}
                     </div>

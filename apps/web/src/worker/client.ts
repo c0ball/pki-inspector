@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { InputId, ObjectId, Snapshot } from "@pki-inspector/core";
+import type {
+  CsrExtraction,
+  InputId,
+  ObjectId,
+  Snapshot,
+} from "@pki-inspector/core";
 import type {
   Command,
   CommandWithoutId,
@@ -37,6 +42,8 @@ export interface WorkerClient {
   setValidationTime(time: string | null): Promise<Snapshot>;
   /** Compares a CSR with a certificate by hand; `null` removes it (S-06-2). */
   setPairing(csr: ObjectId, certificate: ObjectId | null): Promise<Snapshot>;
+  /** A CSR or OpenSSL configuration; the key stays in the worker (S-07-7). */
+  extractCsr(certificate: ObjectId): Promise<CsrExtraction>;
   /** Test builds only. */
   debugHang(): Promise<Snapshot>;
   dispose(): void;
@@ -83,10 +90,12 @@ export function createWorkerClient(
     worker = create();
   }
 
-  function execute(command: CommandWithoutId): Promise<Snapshot> {
+  type Reply = Extract<WorkerMessage, { type: "snapshot" | "csr" }>;
+
+  function execute(command: CommandWithoutId): Promise<Reply> {
     const id = nextId;
     nextId += 1;
-    return new Promise<Snapshot>((resolve, reject) => {
+    return new Promise<Reply>((resolve, reject) => {
       const current = worker;
       const timer = setTimeout(() => {
         cleanup();
@@ -104,8 +113,8 @@ export function createWorkerClient(
           return;
         }
         cleanup();
-        if (message.type === "snapshot") {
-          resolve(message.snapshot);
+        if (message.type === "snapshot" || message.type === "csr") {
+          resolve(message);
         } else {
           restart();
           reject(new WorkerFailedError(message.message));
@@ -122,10 +131,18 @@ export function createWorkerClient(
     });
   }
 
-  function enqueue(command: CommandWithoutId): Promise<Snapshot> {
+  function send(command: CommandWithoutId): Promise<Reply> {
     const result = queue.then(() => execute(command));
     queue = result.catch(() => undefined);
     return result;
+  }
+
+  async function enqueue(command: CommandWithoutId): Promise<Snapshot> {
+    const reply = await send(command);
+    if (reply.type !== "snapshot") {
+      throw new WorkerFailedError("Unexpected reply from the worker");
+    }
+    return reply.snapshot;
   }
 
   return {
@@ -135,6 +152,13 @@ export function createWorkerClient(
     setValidationTime: (time) => enqueue({ type: "setValidationTime", time }),
     setPairing: (csr, certificate) =>
       enqueue({ type: "setPairing", csr, certificate }),
+    extractCsr: async (certificate) => {
+      const reply = await send({ type: "extractCsr", certificate });
+      if (reply.type !== "csr") {
+        throw new WorkerFailedError("Unexpected reply from the worker");
+      }
+      return reply.result;
+    },
     debugHang: () => enqueue({ type: "debugHang" }),
     dispose: () => {
       worker.terminate();

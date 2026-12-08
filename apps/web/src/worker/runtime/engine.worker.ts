@@ -29,7 +29,9 @@ async function toNewInput(payload: InputPayload): Promise<NewInput> {
   };
 }
 
-async function run(command: Command): Promise<Snapshot> {
+async function run(
+  command: Exclude<Command, { type: "extractCsr" }>,
+): Promise<Snapshot> {
   switch (command.type) {
     case "addInputs":
       return engine.addInputs(
@@ -60,9 +62,19 @@ function post(message: WorkerMessage): void {
 
 self.addEventListener("message", (event: MessageEvent<Command>) => {
   const command = event.data;
-  run(command).then(
-    (snapshot) => {
-      post({ id: command.id, type: "snapshot", snapshot });
+  const reply: Promise<WorkerMessage> =
+    command.type === "extractCsr"
+      ? engine
+          .extractCsr(command.certificate)
+          .then((result) => ({ id: command.id, type: "csr", result }))
+      : run(command).then((snapshot) => ({
+          id: command.id,
+          type: "snapshot",
+          snapshot,
+        }));
+  reply.then(
+    (message) => {
+      post(message);
     },
     (error: unknown) => {
       post({

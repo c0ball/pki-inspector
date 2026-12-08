@@ -335,6 +335,47 @@ export const messagesEn = {
   "engine.dismiss": "Dismiss",
   "engine.quotedName": "“{name}”",
 
+  "findings.sectionLink": "{document}, section {section} (opens in a new tab)",
+  "findings.documentLink": "{document} (opens in a new tab)",
+
+  "csr.extract": "Extract CSR",
+  "csr.title": "CSR from this certificate",
+  "csr.taken": "Taken over",
+  "csr.subject": "Subject",
+  "csr.san": "Subject Alternative Names",
+  "csr.critical": "(critical)",
+  "csr.notTaken":
+    "Not taken over: everything the CA sets, such as key identifiers, AIA, CRL distribution points and policies.",
+  "csr.request": "Certificate signing request",
+  "csr.signedWith":
+    "Signed with the private key from {input}; the key stayed in the analysis worker",
+  "csr.configuration": "OpenSSL configuration",
+  "csr.reason.no-key":
+    "No private key with this certificate's public key is loaded, so there is no signed CSR. Build it with your key and this configuration.",
+  "csr.reason.not-importable":
+    "The browser cannot use the matching private key, so there is no signed CSR. Build it with your key and this configuration.",
+  "csr.reason.pss":
+    "The matching key is an RSA-PSS key, which this version does not sign with. Build the CSR with your key and this configuration.",
+  "csr.command": "Then run this, with the path of your key:",
+  "csr.copyCsr": "CSR",
+  "csr.copyConfig": "configuration",
+  "csr.copyCommand": "command",
+  "csr.download": "Download {file}",
+  "csr.note.string-types":
+    "OpenSSL encodes the names as UTF8String; the certificate uses other string types in places.",
+  "csr.note.multi-valued-rdn": "Multi-valued RDNs become single RDNs.",
+  "csr.note.custom-attribute":
+    "Attributes without an OpenSSL name are declared in [new_oids].",
+  "csr.note.other-name-skipped":
+    "otherName entries without a UTF-8 value are left out.",
+  "csr.note.other-san-skipped": "SANs of other kinds are left out.",
+  "csr.note.value-too-long":
+    "Some values are longer than OpenSSL allows (64 characters for CN, O and OU); shorten them in the file.",
+  "csr.controlCharacters":
+    "The certificate's names contain control characters, which an OpenSSL configuration cannot hold.",
+  "csr.loading": "Building …",
+  "csr.failed": "The CSR could not be built.",
+
   "serverChain.toggle": "Get a server's chain with OpenSSL",
   "serverChain.host": "Host",
   "serverChain.port": "Port",

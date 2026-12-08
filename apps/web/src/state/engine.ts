@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   emptySnapshot,
+  type CsrExtraction,
   type InputId,
   type ObjectId,
   type Snapshot,
@@ -40,6 +41,8 @@ interface EngineState {
     csr: ObjectId,
     certificate: ObjectId | null,
   ) => Promise<void>;
+  /** A CSR or OpenSSL configuration for a certificate (S-07-7). */
+  readonly extractCsr: (certificate: ObjectId) => Promise<CsrExtraction>;
   readonly dismissError: () => void;
 }
 
@@ -112,6 +115,13 @@ export const useEngine = create<EngineState>()((set) => {
     },
     setPairing: (csr, certificate) =>
       run((worker) => worker.setPairing(csr, certificate)),
+    extractCsr: (certificate) => {
+      if (client === null) {
+        return Promise.reject(new Error("Engine not started"));
+      }
+      // The snapshot stays; a failure only affects this dialog.
+      return client.extractCsr(certificate);
+    },
     dismissError: () => {
       set({ error: null });
     },

@@ -332,6 +332,48 @@ export const messagesDe = {
   "engine.dismiss": "Schließen",
   "engine.quotedName": "„{name}“",
 
+  "findings.sectionLink":
+    "{document}, Abschnitt {section} (öffnet in neuem Tab)",
+  "findings.documentLink": "{document} (öffnet in neuem Tab)",
+
+  "csr.extract": "CSR extrahieren",
+  "csr.title": "CSR aus diesem Zertifikat",
+  "csr.taken": "Übernommen",
+  "csr.subject": "Subject",
+  "csr.san": "Subject Alternative Names",
+  "csr.critical": "(kritisch)",
+  "csr.notTaken":
+    "Nicht übernommen: alles, was die CA setzt, etwa Key-IDs, AIA, CRL-Verteilpunkte und Policies.",
+  "csr.request": "Certificate Signing Request",
+  "csr.signedWith":
+    "Signiert mit dem Private Key aus {input}; der Key blieb im Analyse-Worker",
+  "csr.configuration": "OpenSSL-Konfiguration",
+  "csr.reason.no-key":
+    "Es ist kein Private Key mit dem Public Key dieses Zertifikats geladen, daher gibt es keinen signierten CSR. Baue ihn mit deinem Key und dieser Konfiguration.",
+  "csr.reason.not-importable":
+    "Der Browser kann den passenden Private Key nicht nutzen, daher gibt es keinen signierten CSR. Baue ihn mit deinem Key und dieser Konfiguration.",
+  "csr.reason.pss":
+    "Der passende Key ist ein RSA-PSS-Key, mit dem diese Version nicht signiert. Baue den CSR mit deinem Key und dieser Konfiguration.",
+  "csr.command": "Dann das hier ausführen, mit dem Pfad deines Keys:",
+  "csr.copyCsr": "CSR",
+  "csr.copyConfig": "Konfiguration",
+  "csr.copyCommand": "Befehl",
+  "csr.download": "{file} herunterladen",
+  "csr.note.string-types":
+    "OpenSSL kodiert die Namen als UTF8String; das Zertifikat nutzt stellenweise andere String-Typen.",
+  "csr.note.multi-valued-rdn": "Mehrwertige RDNs werden zu einzelnen RDNs.",
+  "csr.note.custom-attribute":
+    "Attribute ohne OpenSSL-Namen werden in [new_oids] deklariert.",
+  "csr.note.other-name-skipped":
+    "otherName-Einträge ohne UTF-8-Wert fallen weg.",
+  "csr.note.other-san-skipped": "SANs anderer Arten fallen weg.",
+  "csr.note.value-too-long":
+    "Einige Werte sind länger, als OpenSSL erlaubt (64 Zeichen für CN, O und OU); kürze sie in der Datei.",
+  "csr.controlCharacters":
+    "Die Namen des Zertifikats enthalten Steuerzeichen, die eine OpenSSL-Konfiguration nicht aufnehmen kann.",
+  "csr.loading": "Wird gebaut …",
+  "csr.failed": "Der CSR ließ sich nicht bauen.",
+
   "serverChain.toggle": "Server-Chain mit OpenSSL holen",
   "serverChain.host": "Host",
   "serverChain.port": "Port",
