@@ -1,6 +1,6 @@
 # Sprint 07: Quellen-Links und CSR aus Zertifikat
 
-Stand: 08.12.2026 · abgeschlossen, Tag `v0.2.0` steht aus
+Stand: 08.12.2026 · abgeschlossen, veröffentlicht als `0.2.0`
 
 ## Ziel
 
@@ -107,7 +107,7 @@ Links wie die übrigen Textlinks.
 - [x] Download und Kopieren in drei Browsern ohne CSP-Verstoß; axe ohne Verstöße.
 - [x] Kein Snapshot und keine Ansicht enthält Bytes eines Private Keys (Tests aus S6 weiter grün).
 - [x] Version `0.2.0`; Endabnahme durch den Projektinhaber (08.12.2026).
-- [ ] Image `0.2.0` in `ghcr.io` (Tag `v0.2.0` nach ausdrücklicher Freigabe).
+- [x] Image `0.2.0` in `ghcr.io`: Tag `v0.2.0` auf `2c4ff0e` nach ausdrücklicher Freigabe am 08.12.2026; Image-Tags `0.2.0`, `0.2`, `latest`, Digest `sha256:838b8672519555469d7e7f0b38df87b028899540ff8b448563fcd097375abe6b`.
 
 ## Ergebnis
 
@@ -159,6 +159,5 @@ von 730 KB auf 745 KB, der Worker von 132 KB auf 141 KB (unkomprimiert).
 
 ### Offen
 
-- Tag `v0.2.0` und Image in `ghcr.io` nach ausdrücklicher Freigabe (S-07-2).
 - Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
 - Signieren mit RSA-PSS-Keys (S-07-1), falls es gebraucht wird.
