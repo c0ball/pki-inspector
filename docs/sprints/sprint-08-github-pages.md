@@ -1,6 +1,6 @@
 # Sprint 08: Bereitstellung über GitHub Pages
 
-Stand: 08.12.2026 · umgesetzt, Endabnahme und Tag `v0.2.1` stehen aus
+Stand: 08.12.2026 · abgeschlossen, veröffentlicht als `0.2.1`
 
 ## Ziel
 
@@ -119,15 +119,17 @@ Sätzen mehr.
 
 ## Abnahme
 
-- [ ] Tag `v0.2.1` (nach Freigabe) läuft mit allen Jobs grün durch, einschließlich `pages` und der Prüfung nach dem Deploy.
-- [ ] Image `0.2.1` in `ghcr.io`.
-- [ ] Auf der Pages-Adresse wird in Chrome, Firefox und Safari ein Korpusbeispiel analysiert, ohne CSP-Verstoß in der Konsole; der About-Dialog zeigt `0.2.1` und den Commit.
-- [ ] Eine lokale Testseite, die die App in einem Frame lädt, zeigt den Hinweis statt der App.
-- [ ] Doku nachgezogen (E20, Auslieferung, U11, Anforderungen, Gestaltungsreferenz, README, Statustabelle).
+- [x] Tag `v0.2.1` auf `24a0d39` nach ausdrücklicher Freigabe am 08.12.2026; CI-Lauf 48101969367 mit allen Jobs grün, einschließlich `pages / deploy` und der Prüfung nach dem Deploy (Treffer beim ersten Versuch, Job in 28 s).
+- [x] Image `0.2.1` in `ghcr.io`: Tags `0.2.1`, `0.2`, `latest`, `sha-24a0d39`, Digest `sha256:1debd87ab4bcaeca2df049484f6c2adf0acd5039e417cf876e089d6ba3669622`; amd64 und arm64 mit Version `0.2.1` und Commit `24a0d39bf251` in den Labels.
+- [x] Auf `https://c0ball.github.io/pki-inspector/` in Chromium, Firefox und WebKit (Playwright): Korpusbeispiel `algorithms/ec-p256` analysiert, beide Signaturen gültig, kein CSP-Verstoß, keine Konsolenfehler; der Worker läuft als `blob:`, Seite und Worker können keine Anfrage senden; der About-Dialog zeigt `0.2.1` und `24a0d39bf251`.
+- [x] Eine Testseite auf einem anderen Origin lädt die Pages-Adresse in einem Frame und zeigt in allen drei Browsern den Hinweis statt der App.
+- [x] Doku nachgezogen (E20, Auslieferung, U11, Anforderungen, Gestaltungsreferenz, README, `SECURITY.md`, Statustabelle).
 
 ## Ergebnis
 
-Umgesetzt am 08.12.2026 auf `sprint/08-github-pages`, PR #20. Lokal grün:
+Umgesetzt am 08.12.2026 auf `sprint/08-github-pages`, PR #20. Endabnahme am
+08.12.2026 bestanden; PR #20 ist gemergt (`24a0d39`), der Tag `v0.2.1` ist der
+erste Deploy auf Pages. Lokal grün:
 Lint, Typen, Lint-Probe, 277 Kern- und Korpustests (Abdeckung `packages/core`
 94,3 % der Zeilen), 269 Web- und Komponententests, 98 Tests in
 `tools/corpus-gen`, E2E in drei Browsern (184 bestanden, 5 übersprungen), 86
@@ -148,10 +150,14 @@ unter `https://c0ball.github.io/pki-inspector/`, HTTPS erzwungen. Die Umgebung
 | Prüfung | Ergebnis |
 | --- | --- |
 | App nur mit der Meta-CSP, ohne Header | ja, in Chromium, Firefox und WebKit; statt einer Probe von Hand prüft das jetzt der E2E-Test `static-hosting.spec.ts`, der alle Sicherheits-Header entfernt. Dabei fiel auf, dass der Worker ohne Header keine CSP hat; daraus wurde S-08-11 |
-| `deploy-pages` aus `workflow_call` mit Tags | offen bis zum Tag `v0.2.1` |
-| MIME-Typen auf Pages | offen bis zum ersten Deploy |
-| neue `index.html` nach höchstens 3 Minuten | offen bis zum ersten Deploy; die Prüfung fragt mit einer neuen Query an jedem Cache vorbei |
-| manueller Lauf liest das Image mit `GITHUB_TOKEN` | offen; nach dem ersten Deploy einmal mit `0.2.1` |
+| `deploy-pages` aus `workflow_call` mit Tags | ja; die Regel `v*.*.*` der Umgebung `github-pages` lässt den Tag zu |
+| MIME-Typen auf Pages | ja: `application/javascript` für App und Worker, `text/css`, `font/woff2`, `image/svg+xml`, `text/plain` für `THIRD-PARTY-NOTICES.txt`; `50x.html` gibt 404 |
+| neue `index.html` nach höchstens 3 Minuten | ja, beim ersten Versuch; die Prüfung fragt mit einer neuen Query an jedem Cache vorbei |
+| manueller Lauf liest das Image mit `GITHUB_TOKEN` | ja; Lauf 48103538649 mit `0.2.1` hat das Image gezogen und dieselben Dateien neu veröffentlicht |
+
+Pages schickt unter `github.io` außer `cache-control` und
+`access-control-allow-origin` auch `strict-transport-security`
+(`max-age=31556952`); die Auslieferung nennt das jetzt.
 
 ### Abweichungen vom Plan
 
@@ -171,12 +177,10 @@ unter `https://c0ball.github.io/pki-inspector/`, HTTPS erzwungen. Die Umgebung
   sich `StartBlockedPage`.
 - **Workflow:** `50x.html` aus dem nginx-Basis-Image kommt nicht auf Pages.
 
+Das Feld „Website“ des Repositorys zeigt auf die Pages-Adresse (S-08-8).
+
 ### Offen
 
-- Endabnahme, dann Tag `v0.2.1` nach ausdrücklicher Freigabe; er ist der erste
-  Deploy auf Pages. Danach die offenen Prüfungen oben, die Prüfung auf der
-  Pages-Adresse in drei Browsern und das Feld „Website“ des Repositorys
-  (S-08-8).
 - Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
 - Ob die öffentliche Seite ein Impressum oder eine Datenschutzerklärung
   braucht, klärt der Projektinhaber (S-08-5).
