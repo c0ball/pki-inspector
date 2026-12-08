@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Decision S-01-23: lint, unit, image and e2e are required checks; publish
-# runs only for pushes to main and version tags. Actions are pinned by SHA.
+# runs only for pushes to main and version tags. Version tags also go to
+# GitHub Pages (S-08-3, pages.yml). Actions are pinned by SHA.
 name: CI
 
 on:
@@ -236,3 +237,15 @@ jobs:
           provenance: mode=max
           sbom: true
           cache-from: type=gha
+
+  pages:
+    # Releases only, after the image is published (S-08-3).
+    name: pages
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: publish
+    permissions:
+      contents: read
+      packages: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
