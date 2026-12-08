@@ -71,6 +71,7 @@ Sätzen mehr.
 | S-08-8 | README: vor „Run it“ ein Abschnitt „Use it online“ mit Adresse und Host; der heutige Abschnitt heißt „Run it yourself“. Nach dem ersten Deploy zeigt das Feld „Website“ des Repositorys auf die Pages-Adresse. Keine `robots.txt`; Suchmaschinen dürfen die Seite finden | wer das Repository öffnet, findet die laufende App sofort |
 | S-08-9 | Sprint S8 auf `sprint/08-github-pages`, Version `0.2.1` in allen `package.json` (Patch: keine neue Funktion, nur Schutz und Text). Den Tag `v0.2.1` setzt Claude nach der Endabnahme und einer ausdrücklichen Freigabe; er ist die erste Veröffentlichung auf Pages. Neue Architekturentscheidung E20; U11 entschieden | Tags veröffentlichen Image und Seite; der Ablauf bleibt wie bei `0.2.0` |
 | S-08-10 | Tests: Unit-Test der Frame-Prüfung; Komponententest des Hinweises (beide Sprachen, Link-Attribute); Screenshot-Baselines des Hinweises; vorhandene E2E-Tests weiter grün (CSP ohne Verstoß, About-Dialog); Prüfung nach dem Deploy im Workflow. Vor dem Tag lokal: `dist/site` ohne Header ausliefern und in drei Browsern prüfen | die Pages-Auslieferung selbst lässt sich nur nach dem Tag prüfen; vorher sichert die lokale Probe ohne Header ab |
+| S-08-11 | **Nachtrag (08.12.2026, in der Umsetzung entschieden):** Der Analyse-Worker startet aus einem `blob:`-Modul, das nur das gebaute Worker-Modul importiert (`?worker&url`). Ein `blob:`-Worker erbt die CSP der Seite, auf Pages also die Meta-CSP; ein Worker aus eigener URL bekäme nur die Header seiner Antwort, auf Pages also gar keine CSP. Die CSP bekommt dafür `worker-src 'self' blob:` (`'self'` für die importierten Module, weil ein Modul-Worker seinen ganzen Modulgraphen unter `worker-src` lädt). Ein E2E-Test lässt Seite und Worker mit und ohne Header eine Anfrage versuchen | ohne das hätte `connect-src 'none'` auf Pages im Worker nicht gegolten: nachgestellt in Chromium, Firefox und WebKit; im Worker laufen Kern und Abhängigkeiten |
 
 ## Aufgaben
 
@@ -79,7 +80,8 @@ Sätzen mehr.
 2. **Domain der Nutzerseite** entfernen (S-08-7), nach ausdrücklicher
    Freigabe, getrennt vom Sprint und vor dem ersten Deploy.
 3. **App:** Frame-Prüfung in `main.tsx` und Hinweis (S-08-4, S-08-6); zwei
-   Sätze im About-Dialog (S-08-1, S-08-5); Texte DE/EN.
+   Sätze im About-Dialog (S-08-1, S-08-5); Texte DE/EN; Worker-Start über ein
+   `blob:`-Modul und `worker-src 'self' blob:` (S-08-11).
 4. **CI:** `pages.yml` mit Aufruf aus `ci.yml` und manuellem Lauf; Prüfung
    nach dem Deploy (S-08-3).
 5. **Repository-Einstellungen** per `gh api`: Pages-Quelle „GitHub Actions“,

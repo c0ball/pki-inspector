@@ -105,7 +105,7 @@ Jede Prüfung erzeugt Befunde im gleichen Format: Schweregrad (Fehler, Warnung, 
 | Bereich | Anforderung |
 | --- | --- |
 | Datenschutz | Kein Netzwerkverkehr nach dem Laden, per CSP erzwungen; keine Persistenz von Keys; Zustand nur im Speicher |
-| Betrieb | Statische Dateien ohne Backend, ausgeliefert als Docker-Image mit unprivilegiertem nginx, der auch CSP und weitere Sicherheits-Header setzt; dieselben Dateien laufen auf jedem anderen Webserver, die CSP kommt dort über das Meta-Tag mit. WebCrypto gibt es nur im Secure Context: Außerhalb von `localhost` braucht der Container einen TLS-Endpunkt davor (Reverse Proxy, Ingress); die App erklärt, wenn er fehlt. Lokaler Betrieb heißt Container oder lokaler Webserver, nicht Öffnen per `file://` |
+| Betrieb | Statische Dateien ohne Backend, ausgeliefert als Docker-Image mit unprivilegiertem nginx, der auch CSP und weitere Sicherheits-Header setzt; dieselben Dateien laufen auf jedem anderen Webserver, die CSP kommt dort über das Meta-Tag mit. WebCrypto gibt es nur im Secure Context: Außerhalb von `localhost` braucht der Container einen TLS-Endpunkt davor (Reverse Proxy, Ingress); die App erklärt, wenn er fehlt. Lokaler Betrieb heißt Container oder lokaler Webserver, nicht Öffnen per `file://`. Jedes Release läuft außerdem öffentlich auf GitHub Pages (Sprint 8, E20) |
 | Leistung | Bundle mit 50 Zertifikaten in unter 1 s analysiert; kein festes Größenlimit, die Größe wird bei jedem Build gemessen und berichtet; das zlint-Modul wird erst bei Bedarf nachgeladen |
 | Browser | Aktuelle Versionen von Chrome, Edge, Firefox und Safari |
 | Sprache | Ab dem MVP Deutsch und Englisch, in der Oberfläche umschaltbar; Fachbegriffe (Subject, SAN, AKI) bleiben englisch |

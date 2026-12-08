@@ -1,6 +1,6 @@
 # Architektur des PKI Inspectors (MVP)
 
-Stand: 07.12.2026 · abgestimmt
+Stand: 08.12.2026 · abgestimmt
 
 Dieses Dokument plant die Umsetzung des MVP aus der
 [Roadmap](../PKI-Inspector-Anforderungen.md#roadmap). Spätere Phasen kommen nur
@@ -236,6 +236,7 @@ bei nicht importierbaren und bei RSA-PSS-Keys entsteht eine Konfiguration für
 | E17 | GitHub: Repository, GitHub Actions als CI, Image in der GitHub Container Registry (`ghcr.io`) | Entscheidung U10; alles an einem Ort, öffentlich nachvollziehbar | GitLab |
 | E18 | Gestaltung nach Richtung C „Präzisionswerkzeug“ (Sprint 1b): Hierarchie über Schrift statt Rahmen, Farbe nur für Status, Auswahl und Fokus, Status immer mit Symbol und Text, die Chain als typografisches Rückgrat, selbst gehostete Schriften (Instrument Sans, Fragment Mono), Tokens und Bausteine aus `apps/web/src/components`, Screenshot-Tests im gepinnten Playwright-Container | eigene, ruhige Gestalt für Arbeit unter Zeitdruck; Kontraste und Farbfehlsichtigkeit per Test abgesichert; Mockups und Code laufen nicht auseinander. Details in der [Gestaltungsreferenz](../design/README.md) | Systemschriften und neutrale Palette aus Sprint 1; Richtungen A „Sicherheitsdruck“ und B „Leitstand“ |
 | E19 | Die Chain zeigt die Pfade des **gewählten Objekts** als typografisches Rückgrat (E18): der bevorzugte Pfad als Linie mit großen Namen, weitere Pfade als Zweige, Objekte außerhalb des Pfads als Kästen daneben. Gebaut mit HTML und CSS aus den Bausteinen `Spine`, ohne Layout-Bibliothek, Layout-Worker und SVG; gescrollt statt verschoben und gezoomt (Sprint 5, S-05-2) | die Mockups aller Hauptansichten zeigen genau das; ein Rückgrat hat feste Spalten und braucht kein Schichtenlayout. Alle Objekte stehen im Bestand, die Chain erklärt die Auswahl (W10). Spart 1,65 MB und eine EPL-2.0-Abhängigkeit | Gesamtgraph aller Objekte mit elkjs (E8) oder `@dagrejs/dagre` |
+| E20 | Jedes Release erscheint zusätzlich auf GitHub Pages (`https://c0ball.github.io/pki-inspector/`), mit den Dateien des Images, das die E2E-Tests geprüft haben. Weil Pages keine Header setzt, startet die App nicht in einem Frame, und der Worker startet aus einem `blob:`-Modul, damit er die Meta-CSP erbt (`worker-src 'self' blob:`). Die App ist damit öffentlich nutzbar, ohne Zusagen (U11) (Sprint 8, S-08-1 bis S-08-11) | Nutzung ohne eigenen Server; dieselben Dateien wie im Container; `connect-src 'none'` gilt auch ohne Header in Seite und Worker | nur das Docker-Image; ein Hoster mit eigenen Headern (Cloudflare Pages, Netlify) |
 
 ## 4. Projektstruktur
 
@@ -315,7 +316,7 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 | Lint und Format | ESLint 10 mit typescript-eslint und `eslint-plugin-boundaries`, Prettier 3 | core darf nichts aus web und kein DOM importieren; SPDX-Kopf in jeder Quelldatei |
 | Paketmanager | pnpm 12, per `packageManager` gepinnt | im Image per `npm install -g`, weil Node 26 kein Corepack mehr mitbringt |
 | Node | 26 LTS, exakt gepinnt | S-01-4 |
-| Auslieferung | nginx-unprivileged im Docker-Image, veröffentlicht in `ghcr.io` | siehe [Auslieferung](auslieferung.md) |
+| Auslieferung | nginx-unprivileged im Docker-Image, veröffentlicht in `ghcr.io`; jedes Release zusätzlich auf GitHub Pages (E20) | siehe [Auslieferung](auslieferung.md) |
 | CI | GitHub Actions | siehe E17 |
 
 Die exakten Versionen stehen in [sprint-01-fundament.md](../sprints/sprint-01-fundament.md#versionen) und in `package.json`; sie steigen nur bewusst über Dependabot-PRs.

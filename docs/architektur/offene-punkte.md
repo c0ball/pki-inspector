@@ -1,6 +1,6 @@
 # Offene Punkte zu den Anforderungen
 
-Stand: 07.12.2026 · erste Entscheidungen eingetragen
+Stand: 08.12.2026 · erste Entscheidungen eingetragen
 
 Punkte, die in den [Anforderungen](../PKI-Inspector-Anforderungen.md) unklar
 oder widersprüchlich sind, jeweils mit Vorschlag. **W** = Widerspruch,
@@ -29,7 +29,7 @@ sinnvollen Zeitpunkt.
 | U8 | Verschlüsselte Private Keys | Sprint-Planung Parser | entschieden |
 | U9 | PKCS#7 ins MVP vorziehen? | Sprint-Schnitt | entschieden |
 | U10 | Repository-Plattform, CI, Image-Registry | Sprint 1 | entschieden |
-| U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | offen |
+| U11 | Zielgruppe (offene Frage aus den Anforderungen) | vor v1 | entschieden |
 | U12 | Gegenprobe der Vault-Metadaten | vor v1 | offen |
 | U13 | Schwelle „läuft bald ab“ bei Kurzzeit-Zertifikaten | Sprint-Planung Analyse | entschieden |
 | U14 | Zertifikate über eine URL abrufen | nach Sprint 3 | verworfen |
@@ -325,6 +325,11 @@ Veröffentlichung.
 
 **Vorschlag:** Für das MVP: du und dein Team, Betrieb lokal oder intern. Vor v1
 klären.
+
+**Entscheidung (08.12.2026, Sprint 8, S-08-1):** öffentlich nutzbar, ohne
+Zusagen zu Verfügbarkeit oder Richtigkeit. Jedes Release erscheint auf GitHub
+Pages; README und About-Dialog sagen „ohne Gewähr“. Für internes Hosting bleibt
+das Docker-Image. U2 (Vertrauensanker) bleibt bis v1 offen.
 
 
 ### U12 · Gegenprobe der Vault-Metadaten
