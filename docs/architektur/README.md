@@ -175,6 +175,15 @@ Code in `packages/core/src/analysis/`, Einzelheiten im
 Der Prüfzeitpunkt ist ein Parameter (Standard: jetzt). Das macht Tests
 deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
 
+**CSR aus einem Zertifikat** (Sprint 7, `packages/core/src/csr/`): Auf die
+Nachricht `extractCsr` sucht die Engine einen importierbaren Private Key mit
+dem Public Key des Zertifikats. Mit ihm baut sie einen PKCS#10-CSR (Subject und
+die beantragbaren Erweiterungen byteweise aus dem Zertifikat) und signiert ihn
+über `CryptoBackend.sign`; heraus geht nur der CSR als PEM. Ohne solchen Key,
+bei nicht importierbaren und bei RSA-PSS-Keys entsteht eine Konfiguration für
+`openssl req` mit Maskierung der Werte. Ein neues Schlüsselpaar gibt es nicht
+(W5).
+
 ### 2.4 Oberfläche
 
 - **Aufbau:** links Eingabe und Bestand, in der Mitte die Chain, rechts
@@ -191,6 +200,10 @@ deterministisch und erlaubt „prüfen zum Zeitpunkt X“.
   Mockup 07; ist der Abgleich offen, wird der Details-Bereich breiter. Ein CSR
   ohne Partner bietet „Compare with …“; die Wahl geht als Nachricht an den
   Worker (S-06-2).
+- **Quellen-Links:** Die Quelle eines Befunds (RFC-Abschnitt, X.690) ist ein
+  Link in einem neuen Tab mit `rel="noopener noreferrer"` (S-07-6). Das ist
+  eine Navigation; die App selbst stellt weiter keine Anfrage, die CSP bleibt
+  unverändert.
 - **Fremde Strings:** Namen und SANs stammen aus fremden Dateien. React escaped
   sie; `dangerouslySetInnerHTML` ist verboten; Steuer- und Bidi-Zeichen werden
   sichtbar gemacht statt ausgeführt.
@@ -297,7 +310,7 @@ Die Code-Ordner entstehen in Sprint 1, sobald diese Struktur abgestimmt ist.
 | Schriften und Icons | Instrument Sans und Fragment Mono (Fontsource 5.3, OFL-1.1), selbst gehostet; Phosphor Icons 2.1 (MIT) plus eigene Rollen-Symbole | E18, S-01b-7, S-01b-8; ersetzt die Systemschriften aus S-01-10 |
 | Zustand | Zustand 5 | S-01-9 |
 | Parsing | eigener DER-Leser und eigene Parser im Kern; `@noble/curves` 2.x (MIT) zum Ableiten fehlender Public Keys | E3, S-03-2, S-03-3; `@peculiar/x509` nur als Dev-Abhängigkeit des Korpus-Generators. Für PKCS#12 und CRL in v2 wird neu entschieden |
-| Krypto | WebCrypto, im Kern als `CryptoBackend` übergeben | RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521 (DER → r‖s), Ed25519; RSA 2048–4096 Bit zugesichert, andere Größen je Browser (WebKit auf macOS lehnt 8192 ab → nicht prüfbar); SHA-1 wird geprüft, ohne eigenen Befund (S-04-2, R4) |
+| Krypto | WebCrypto, im Kern als `CryptoBackend` übergeben (`digest`, `importKey`, `verify`, seit Sprint 7 `sign`) | Prüfen: RSA PKCS#1 v1.5 und PSS, ECDSA P-256/384/521 (DER → r‖s), Ed25519; RSA 2048–4096 Bit zugesichert, andere Größen je Browser (WebKit auf macOS lehnt 8192 ab → nicht prüfbar); SHA-1 wird geprüft, ohne eigenen Befund (S-04-2, R4). Signieren (CSR, S-07-1): RSA PKCS#1 v1.5 mit SHA-256, ECDSA mit SHA-256/384/512 (r‖s → DER), Ed25519 |
 | Tests | Vitest 5 (Kern in Node, Komponenten im Browser-Modus), Playwright 1.65 (E2E in Chromium, Firefox, WebKit gegen den Container; Screenshot-Tests in Chromium im Playwright-Container), axe-core | S-01-8, S-01-23, S-01-29, S-01b-9 |
 | Lint und Format | ESLint 10 mit typescript-eslint und `eslint-plugin-boundaries`, Prettier 3 | core darf nichts aus web und kein DOM importieren; SPDX-Kopf in jeder Quelldatei |
 | Paketmanager | pnpm 12, per `packageManager` gepinnt | im Image per `npm install -g`, weil Node 26 kein Corepack mehr mitbringt |

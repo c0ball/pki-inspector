@@ -106,6 +106,11 @@ exportierbar sein, und eine Analyse soll sich als Datei speichern lassen.
 Bestätigung. Gespeicherte Analysen enthalten nie Keys, nur den Vermerk „Key mit
 Fingerprint X war geladen“.
 
+**Nachtrag (Sprint 7, V-07-3):** „Extract CSR“ nutzt einen geladenen Key nur
+im Worker zum Signieren; heraus geht der CSR, nie der Key. Ohne Key gibt es
+eine Konfiguration für `openssl req` statt eines neuen Schlüsselpaars. Der
+Punkt bleibt offen für den Export selbst.
+
 ### W6 · „Zustand nur im Speicher“ gegen Einstellungen
 
 Sprache und Dark Mode sind umschaltbar. Dürfen diese Einstellungen in

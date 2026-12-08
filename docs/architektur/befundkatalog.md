@@ -1,6 +1,6 @@
 # Befundkatalog (MVP)
 
-Stand: 07.12.2026 · alle 34 Codes umgesetzt (MVP, 0.1.0)
+Stand: 08.12.2026 · alle 34 Codes umgesetzt (MVP, 0.1.0); Quellen verlinkt seit 0.2.0
 
 Jeder Befund hat einen festen Code, einen festen Schweregrad und im Code-Katalog
 Texte auf Deutsch und Englisch: was gefunden wurde, warum das ein Problem ist,
@@ -13,6 +13,12 @@ sondern höchstens abgelöst.
 
 **Schweregrade:** Fehler (bricht die Verwendung), Warnung (bricht sie
 wahrscheinlich oder in manchen Clients), Hinweis (gut zu wissen).
+
+**Quellen:** Die Spalte „Quelle“ steht im Code als `source` (`document`,
+`section`). Seit Sprint 7 verlinkt die Oberfläche sie: RFCs auf
+`https://www.rfc-editor.org/rfc/rfcNNNN.html#section-X.Y`, Zusätze wie
+`(a)(1)` als Text dahinter, mehrere Abschnitte je ein Link, X.690 auf die
+Seite der ITU (`packages/core/src/findings/links.ts`).
 
 Diese Liste ist der Entwurf; endgültig wird sie in der Planung des jeweiligen
 Sprints.

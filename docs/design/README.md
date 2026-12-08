@@ -302,6 +302,21 @@ Screenshot-Tests: `app-comparison-table|compare-with|key-differs-*.png` und
 `app-server-chain-hint-*.png` in hell und dunkel; im Bild des Hinweises ist
 der Prüfzeitpunkt maskiert, weil er ohne Eingabe „jetzt“ ist.
 
+### Stand nach Sprint 7
+
+Kein eigenes Mockup; beide Teile folgen den vorhandenen Bausteinen.
+
+| Teil | Stand S7 |
+| --- | --- |
+| „Extract CSR“ | ruhige Schaltfläche mit Dokument-Symbol im Kopf der Zertifikatsdetails, unter den Abzeichen |
+| Dialog | Baustein `Dialog` in der neuen Breite `wide` (46 rem, Platz für 64 Zeichen PEM); oben „Taken over“ als Liste, darunter CSR oder `.cnf` in Mono auf versenkter Fläche mit Kopieren, „Download …“ und beim Befehl Umbruch nur zwischen Wörtern; Dateien behalten ihre Zeilen und scrollen seitlich; Hinweise als Statusmarken |
+| Quellen-Links | Text „RFC 5280, 6.1.3“ in Akzentfarbe, immer unterstrichen (axe `link-in-text-block`: im Fließtext nicht nur über die Farbe), mit Symbol „extern“; Zusätze wie „(a)(1)“ als Text dahinter |
+| Felder mit langen Beschriftungen | lange Bezeichner (gepunktete OIDs) brechen in der Beschriftungsspalte um, statt in den Wert zu laufen |
+
+Screenshot-Tests: `app-csr-signed|csr-config|finding-links-*.png` in hell und
+dunkel; im Bild mit CSR ist der PEM-Block maskiert, weil ECDSA-Signaturen bei
+jedem Lauf anders ausfallen.
+
 ## Galerie und Screenshot-Tests
 
 ```sh
