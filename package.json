@@ -1,6 +1,6 @@
 {
   "name": "pki-inspector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Client-side web app to inspect, visualize and debug X.509 certificates, CSRs, chains and keys.",
   "license": "Apache-2.0",

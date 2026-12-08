@@ -1,6 +1,6 @@
 {
   "name": "@pki-inspector/corpus-gen",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Generators for the PKI Inspector test corpus. Run directly with Node (type stripping).",
   "license": "Apache-2.0",
