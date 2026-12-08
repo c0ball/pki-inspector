@@ -149,6 +149,9 @@
 
 .fields dt,
 .fieldsWide dt {
+  /* Long labels such as dotted OIDs wrap instead of running into the value. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
   font-size: var(--text-footnote-size);
   line-height: var(--text-body-leading);

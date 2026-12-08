@@ -95,3 +95,25 @@
   color: var(--color-text-secondary);
   font-size: var(--text-footnote-size);
 }
+
+/* Links to the source (S-07-6): open in a new tab. */
+.sourceLink {
+  color: var(--color-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.sourceLink:hover {
+  text-decoration: underline;
+}
+
+.sourceLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+.external {
+  margin-inline-start: 0.15em;
+  vertical-align: -0.1em;
+}

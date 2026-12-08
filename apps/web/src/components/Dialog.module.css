@@ -29,6 +29,10 @@
 
 /* The dialog grows out of a slightly smaller size: it arrives, it does not
    slide in from somewhere unrelated. */
+.modal[data-size="wide"] {
+  width: min(46rem, 100%);
+}
+
 .modal[data-entering] {
   animation: arrive var(--duration-slow) var(--ease-out);
 }

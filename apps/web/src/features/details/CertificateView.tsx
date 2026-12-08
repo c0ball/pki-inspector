@@ -28,6 +28,7 @@ import { usePreferences } from "../../state/preferences.ts";
 import { algorithmLabel, kindOf, objectName } from "../inventory/objects.ts";
 import { inNoPath } from "../analysis/graphInfo.ts";
 import { generalName } from "./extensions.ts";
+import { ExtractCsrDialog } from "../csr/ExtractCsrDialog.tsx";
 import { IssuerSection } from "./IssuerSection.tsx";
 import { SignatureBadge } from "./SignatureBadge.tsx";
 import { ExtensionList, NameFields, Occurrences } from "./parts.tsx";
@@ -116,6 +117,7 @@ export function CertificateView({
             )}
           </div>
         }
+        <ExtractCsrDialog certificate={certificate} />
       </header>
 
       <Section title={t("details.validity")}>

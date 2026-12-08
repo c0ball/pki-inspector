@@ -25,6 +25,8 @@ interface DialogProps {
    */
   readonly primary?: ReactNode;
   readonly closeLabel?: string;
+  /** `wide`: room for 64 characters of PEM per line (S-07-5). */
+  readonly size?: "regular" | "wide";
 }
 
 /**
@@ -38,13 +40,14 @@ export function Dialog({
   actions,
   primary,
   closeLabel,
+  size = "regular",
 }: DialogProps) {
   const t = useT();
   return (
     <DialogTrigger>
       {trigger}
       <ModalOverlay className={styles.overlay} isDismissable>
-        <Modal className={styles.modal}>
+        <Modal className={styles.modal} data-size={size}>
           <AriaDialog className={styles.dialog}>
             <Heading slot="title" className={styles.title}>
               {title}
