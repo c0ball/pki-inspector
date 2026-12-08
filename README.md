@@ -5,7 +5,7 @@ any source, presents them clearly and explains what is wrong. All data stays in
 the browser: a strict Content Security Policy blocks network access for scripts,
 and nothing is stored except your language and theme.
 
-Version 0.1.0 is the first release (the MVP).
+Version 0.2.0 adds links to the sources of findings and “Extract CSR” to the first release, 0.1.0 (the MVP).
 
 ## What it does
 
@@ -26,8 +26,13 @@ Version 0.1.0 is the first release (the MVP).
   requested extensions, as a table. A CSR can also be compared by hand with a
   certificate that has a different key.
 - **Explains findings:** each finding says what happened, why it matters and
-  how to fix it, in English and German. The catalogue is in
+  how to fix it, in English and German, and links its source (an RFC section
+  or X.690) to look it up in a new tab. The catalogue is in
   `packages/core/src/findings/`.
+- **Extracts a CSR from a certificate:** with the same subject, SANs, key
+  usage, extended key usage and basic constraints. If the matching private key
+  is loaded, the worker signs the CSR and only the CSR leaves it; otherwise the
+  app writes an OpenSSL configuration to build the CSR with your own key.
 
 ## Privacy and security
 
@@ -43,12 +48,12 @@ Version 0.1.0 is the first release (the MVP).
 ## Run it
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.1.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.2.0
 ```
 
 Then open <http://localhost:8080>.
 
-- **Image tags:** `0.1.0` and `0.1` for the release, `latest` for the newest
+- **Image tags:** `0.2.0` and `0.2` for this release, `latest` for the newest
   release, `main` and `sha-<commit>` for the current development state. The
   image is based on `nginxinc/nginx-unprivileged`, runs as an unprivileged
   user on port 8080, works with a read-only root file system and has a health
@@ -83,6 +88,16 @@ Then open <http://localhost:8080>.
 - **Select an object** in the list, in the chain or through a finding; all
   three follow the selection. The details pane has a "Comparison" tab for CSRs,
   certificates and keys that take part in a comparison.
+- **Extract CSR:** the button in the head of a certificate's details opens a
+  dialog that lists what goes into the CSR. With the matching private key in
+  the inventory it shows the signed CSR to copy or download
+  (`<common name>.csr`). Without it, download `<common name>.cnf` and run
+  `openssl req -new -key <your key> -config <common name>.cnf -out <common name>.csr`.
+  The dialog names what the configuration cannot carry over exactly, such as
+  multi-valued RDNs or values longer than OpenSSL allows.
+- **Look up a source:** links under "Source" in a finding open the RFC section
+  in a new tab. Following one is a normal navigation; the app itself still
+  sends nothing.
 - **Keyboard:** every control is reachable with Tab; arrow keys move through
   the object list and along the chain, Enter or Space selects.
 - **Check time:** validity and findings are checked at "now" by default. "Check
@@ -90,14 +105,16 @@ Then open <http://localhost:8080>.
   certificate will be deployed.
 - **Language and theme:** German or English, light, dark or as the system.
 
-## Limits of 0.1.0
+## Limits of 0.2.0
 
 - No path validation after RFC 5280 yet (basic constraints, path length, name
   constraints, key usage of CAs); the chain shows signatures, names and key IDs.
 - No trust store: a self-signed CA certificate counts as a root.
 - No PKCS#12, no CRLs, no encrypted private keys (they are recognised and
   reported), no ML-DSA.
-- No export.
+- No export of keys, and no new key pairs: a CSR comes from a loaded key or
+  from your own key with the OpenSSL configuration. RSA-PSS keys get the
+  configuration.
 
 ## Develop
 
