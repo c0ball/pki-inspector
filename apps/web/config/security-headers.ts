@@ -33,7 +33,10 @@ export const cspDirectives = {
   "font-src": ["'self'"],
   // No network access for user data: fetch, XHR, WebSocket and beacons are blocked.
   "connect-src": ["'none'"],
-  "worker-src": ["'self'"],
+  // The worker starts from a blob: module, so it inherits this policy even
+  // where only the meta tag carries it (S-08-11). 'self' covers the modules
+  // it imports: a module worker loads its whole graph under worker-src.
+  "worker-src": ["'self'", "blob:"],
   "manifest-src": ["'self'"],
   "base-uri": ["'none'"],
   "form-action": ["'none'"],

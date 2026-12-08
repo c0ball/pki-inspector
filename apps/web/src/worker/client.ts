@@ -5,6 +5,7 @@ import type {
   ObjectId,
   Snapshot,
 } from "@pki-inspector/core";
+import engineWorkerUrl from "./runtime/engine.worker.ts?worker&url";
 import type {
   Command,
   CommandWithoutId,
@@ -54,11 +55,31 @@ export interface WorkerClientOptions {
   readonly createWorker?: () => Worker;
 }
 
+/**
+ * Starts the engine from a blob: module that only imports the built worker.
+ * A worker from a blob: URL inherits the page's CSP, the meta tag included.
+ * A worker loaded from its own URL would get only the headers of that
+ * response, and static hosts such as GitHub Pages send none (S-08-11).
+ */
 function createEngineWorker(): Worker {
-  return new Worker(new URL("./runtime/engine.worker.ts", import.meta.url), {
+  const moduleUrl = new URL(engineWorkerUrl, import.meta.url).href;
+  const bootstrap = URL.createObjectURL(
+    new Blob([`import ${JSON.stringify(moduleUrl)};\n`], {
+      type: "text/javascript",
+    }),
+  );
+  const worker = new Worker(bootstrap, {
     type: "module",
     name: "pki-inspector-engine",
   });
+  // Chromium loads the blob only after the constructor returns, so the URL is
+  // released once the worker has answered or failed.
+  const release = () => {
+    URL.revokeObjectURL(bootstrap);
+  };
+  worker.addEventListener("message", release, { once: true });
+  worker.addEventListener("error", release, { once: true });
+  return worker;
 }
 
 function inputNames(command: CommandWithoutId): string[] {
