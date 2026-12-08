@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { join } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Worker } from "@playwright/test";
 import { securityHeaders } from "../config/security-headers.ts";
 
 declare global {
@@ -203,4 +203,24 @@ export async function openInForeignFrame(
     }),
   );
   await page.goto(embedderUrl);
+}
+
+/**
+ * Lets the page and the analysis worker each fetch the app's favicon. The URL
+ * is absolute, because the worker's own address is a blob: URL.
+ */
+export async function tryRequests(
+  page: Page,
+  worker: Worker,
+): Promise<{ readonly page: string; readonly worker: string }> {
+  const url = new URL("./favicon.svg", page.url()).href;
+  const attempt = (target: string) =>
+    fetch(target).then(
+      () => "sent",
+      () => "blocked",
+    );
+  return {
+    page: await page.evaluate(attempt, url),
+    worker: await worker.evaluate(attempt, url),
+  };
 }

@@ -15,6 +15,10 @@ describe("security headers", () => {
     expect(serializeCsp({ forMeta: false })).toContain("default-src 'none'");
   });
 
+  test("workers start from blob: modules, which inherit the policy", () => {
+    expect(cspDirectives["worker-src"]).toEqual(["'self'", "blob:"]);
+  });
+
   test("the meta CSP equals the header CSP without meta-incompatible directives", () => {
     const header = serializeCsp({ forMeta: false });
     const meta = serializeCsp({ forMeta: true });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "@playwright/test";
 import { securityHeaders, serializeCsp } from "../config/security-headers.ts";
-import { isContainerTarget } from "./support.ts";
+import { isContainerTarget, tryRequests } from "./support.ts";
 
 function expectSecurityHeaders(
   headers: Record<string, string>,
@@ -13,16 +13,10 @@ function expectSecurityHeaders(
 }
 
 test.describe("security headers", () => {
-  test("index.html, assets and the worker script carry every security header", async ({
+  test("index.html and assets carry every security header", async ({
     page,
     request,
   }) => {
-    const workerUrl = new Promise<string>((resolve) => {
-      page.on("worker", (worker) => {
-        resolve(worker.url());
-      });
-    });
-
     const response = await page.goto("/");
     expect(response).not.toBeNull();
     expectSecurityHeaders(response?.headers() ?? {}, "index.html");
@@ -36,15 +30,25 @@ test.describe("security headers", () => {
     expect(asset.ok()).toBe(true);
     expectSecurityHeaders(asset.headers(), "asset");
 
-    const worker = await request.get(await workerUrl);
-    expect(worker.ok()).toBe(true);
-    expectSecurityHeaders(worker.headers(), "worker script");
-
     if (isContainerTarget) {
       expect(response?.headers()["cache-control"]).toBe("no-cache");
       expect(asset.headers()["cache-control"]).toContain("immutable");
       expect(response?.headers().server).toBe("nginx");
     }
+  });
+
+  test("the analysis worker starts from a blob: module and cannot send requests either", async ({
+    page,
+  }) => {
+    const workerStarted = page.waitForEvent("worker");
+    await page.goto("/");
+    const worker = await workerStarted;
+    // A blob: worker inherits the page's CSP instead of its own headers (S-08-11).
+    expect(worker.url()).toMatch(/^blob:/u);
+    expect(await tryRequests(page, worker)).toEqual({
+      page: "blocked",
+      worker: "blocked",
+    });
   });
 
   test("the meta CSP equals the header CSP without frame-ancestors", async ({

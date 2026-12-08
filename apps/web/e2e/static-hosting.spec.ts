@@ -6,6 +6,7 @@ import {
   serveWithoutSecurityHeaders,
   trackCspViolations,
   trackErrors,
+  tryRequests,
 } from "./support.ts";
 
 /**
@@ -14,7 +15,7 @@ import {
  * frame guard protect the app.
  */
 test.describe("static hosting without security headers", () => {
-  test("the app analyses inputs, and the meta CSP still blocks every request", async ({
+  test("the app analyses inputs, and the meta CSP still blocks every request, in the worker too", async ({
     page,
     baseURL,
   }) => {
@@ -23,7 +24,9 @@ test.describe("static hosting without security headers", () => {
     const errors = trackErrors(page);
     const cspViolations = await trackCspViolations(page);
 
+    const workerStarted = page.waitForEvent("worker");
     const response = await page.goto(appUrl);
+    const worker = await workerStarted;
     expect(response?.headers()["content-security-policy"]).toBeUndefined();
     expect(response?.headers()["x-frame-options"]).toBeUndefined();
 
@@ -38,14 +41,12 @@ test.describe("static hosting without security headers", () => {
     expect(errors).toEqual([]);
 
     // connect-src 'none' comes from the meta tag alone and blocks even the
-    // app's own origin.
-    const probe = await page.evaluate(() =>
-      fetch("./index.html").then(
-        () => "sent",
-        () => "blocked",
-      ),
-    );
-    expect(probe).toBe("blocked");
+    // app's own origin. The worker inherits it through its blob: module
+    // (S-08-11); loaded from its own URL it would have no policy here.
+    expect(await tryRequests(page, worker)).toEqual({
+      page: "blocked",
+      worker: "blocked",
+    });
     expect(await cspViolations()).toEqual([
       expect.stringMatching(/^connect-src/u),
     ]);
