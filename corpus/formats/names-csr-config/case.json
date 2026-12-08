@@ -1,0 +1,98 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Names and SANs of every kind for the OpenSSL configuration of Extract CSR",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:ab430a9a28d4f7bc3a23249d3291fdcc20675a13e1290a9b0762fab536dc45a1",
+    "intermediate": "sha256:2115943b87aca00563b9439e93c3c4abdd1d1e2ea62ba7c24458b2b028717269",
+    "leaf": "sha256:22ed1eae14f6908d8ba9412ef5f83d3e17a66903cac4cc8e5f6736facabf8dd3"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "2115943b87aca00563b9439e93c3c4abdd1d1e2ea62ba7c24458b2b028717269",
+        "sha1": "ea5b4be71d66d7e2dbef7cc4aec20bd4b3d1de47",
+        "serial": "0147",
+        "subject": "CN=CSR Names Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Names Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "22ed1eae14f6908d8ba9412ef5f83d3e17a66903cac4cc8e5f6736facabf8dd3",
+        "sha1": "a2370ea5dad9ab884374d7ab0df1d86090f61476",
+        "serial": "0148",
+        "subject": "CN=names.example.test,1.3.6.1.4.1.55555.2=#0C0C637573746F6D2076616C7565,L=Berlin+OU=Ops,O=PKI Inspector Tests #1\\; $HOME,C=DE",
+        "issuer": "CN=CSR Names Intermediate,O=PKI Inspector Tests",
+        "sans": [
+          "DNS:names.example.test",
+          "email:pki@names.example.test",
+          "URI:https://names.example.test/a?b=1#c",
+          "IP Address:10.0.0.7",
+          "IP Address:2001:DB8:0:0:0:0:0:7",
+          "Registered ID:1.3.6.1.4.1.55555.3",
+          "DirName:/O=PKI Inspector Tests/CN=Directory Name",
+          "othername: UPN:user@names.example.test"
+        ],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "ab430a9a28d4f7bc3a23249d3291fdcc20675a13e1290a9b0762fab536dc45a1",
+        "sha1": "b4da3af9869625c9d0dd6a58e1f151931ee3e54b",
+        "serial": "0146",
+        "subject": "CN=CSR Names Root,O=PKI Inspector Tests",
+        "issuer": "CN=CSR Names Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}
