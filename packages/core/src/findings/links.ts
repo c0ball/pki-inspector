@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Links to the source of a finding (V-07-2, S-07-6): RFC sections on
+ * rfc-editor.org, X.690 on the ITU's page. Opening one is a navigation in a
+ * new tab, never a request of the app.
+ */
+import type { FindingSource } from "./types.ts";
+
+export type SourcePart =
+  | {
+      readonly kind: "link";
+      readonly text: string;
+      readonly href: string;
+      readonly document: string;
+      readonly section?: string;
+    }
+  | { readonly kind: "text"; readonly text: string };
+
+const ITU: Readonly<Record<string, string>> = {
+  "X.690": "https://www.itu.int/rec/T-REC-X.690",
+};
+
+/** The source as links and plain text, in reading order. */
+export function sourceParts(source: FindingSource): SourcePart[] {
+  const rfc = /^RFC (\d+)$/u.exec(source.document)?.[1];
+  const base =
+    rfc === undefined
+      ? ITU[source.document]
+      : `https://www.rfc-editor.org/rfc/rfc${rfc}.html`;
+  if (base === undefined) {
+    const text = [source.document, source.section].filter(Boolean).join(", ");
+    return [{ kind: "text", text }];
+  }
+  if (source.section === undefined || rfc === undefined) {
+    return [
+      {
+        kind: "link",
+        text: [source.document, source.section].filter(Boolean).join(", "),
+        href: base,
+        document: source.document,
+      },
+    ];
+  }
+  const parts: SourcePart[] = [];
+  source.section.split(" and ").forEach((piece, index) => {
+    if (index > 0) {
+      parts.push({ kind: "text", text: " and " });
+    }
+    const match = /^(\d+(?:\.\d+)*)(.*)$/u.exec(piece);
+    const number = match?.[1];
+    if (number === undefined) {
+      parts.push({ kind: "text", text: piece });
+      return;
+    }
+    parts.push({
+      kind: "link",
+      text: index === 0 ? `${source.document}, ${number}` : number,
+      href: `${base}#section-${number}`,
+      document: source.document,
+      section: number,
+    });
+    const rest = match?.[2] ?? "";
+    if (rest !== "") {
+      parts.push({ kind: "text", text: rest });
+    }
+  });
+  return parts;
+}

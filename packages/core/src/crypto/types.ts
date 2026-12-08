@@ -28,6 +28,12 @@ export type VerifyParams =
   | { readonly name: "ECDSA"; readonly hash: HashName }
   | { readonly name: "Ed25519" };
 
+/** Parameters of one signature, e.g. of a CSR built from a certificate (S-07-7). */
+export type SignParams =
+  | { readonly name: "RSASSA-PKCS1-v1_5" }
+  | { readonly name: "ECDSA"; readonly hash: HashName }
+  | { readonly name: "Ed25519" };
+
 /** An imported key; opaque to the core, never part of a snapshot. */
 export type KeyHandle = object;
 
@@ -44,6 +50,11 @@ export interface CryptoBackend {
       extractable: false,
       keyUsages: ["sign"] | ["verify"],
     ): Promise<KeyHandle>;
+    sign(
+      algorithm: SignParams,
+      key: KeyHandle,
+      data: Uint8Array<ArrayBuffer>,
+    ): Promise<ArrayBuffer>;
     verify(
       algorithm: VerifyParams,
       key: KeyHandle,

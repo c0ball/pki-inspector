@@ -6,6 +6,9 @@ export { createEngine, defaultEngineLimits } from "./engine.ts";
 export type { Engine, EngineLimits, EngineOptions } from "./engine.ts";
 
 export type { CryptoBackend, DigestAlgorithm } from "./crypto/types.ts";
+export type { CsrExtraction } from "./csr/extract.ts";
+export type { CsrConfig, CsrConfigNote } from "./csr/config.ts";
+export { CSR_EXTENSIONS } from "./csr/build.ts";
 
 export { emptySnapshot } from "./model/snapshot.ts";
 export type { Snapshot } from "./model/snapshot.ts";
@@ -18,6 +21,8 @@ export type * from "./model/comparison.ts";
 export { findingDefinitions, findingDefinition } from "./findings/catalog.ts";
 export type { Finding, FindingCode } from "./findings/catalog.ts";
 export type * from "./findings/types.ts";
+export { sourceParts } from "./findings/links.ts";
+export type { SourcePart } from "./findings/links.ts";
 export { findingTextsEn } from "./findings/texts.en.ts";
 export { findingTextsDe } from "./findings/texts.de.ts";
 
