@@ -40,6 +40,7 @@ import {
   parseCsr,
 } from "./parse/certificate.ts";
 import { prepareKey } from "./parse/privateKey.ts";
+import { extractCsr, type CsrExtraction } from "./csr/extract.ts";
 import { emptySnapshot, type Snapshot } from "./model/snapshot.ts";
 
 export interface EngineLimits {
@@ -80,6 +81,12 @@ export interface Engine {
    * pairing. It lasts until one of the two objects leaves the inventory.
    */
   setPairing(csr: ObjectId, certificate: ObjectId | null): Promise<Snapshot>;
+  /**
+   * A CSR with the properties of a certificate, signed with the matching
+   * private key, or the OpenSSL configuration for it (V-07-3). The key never
+   * leaves the engine.
+   */
+  extractCsr(certificate: ObjectId): Promise<CsrExtraction>;
   snapshot(): Snapshot;
   /** Number of readable private keys held for matching (never their bytes). */
   keyVaultSize(): number;
@@ -363,6 +370,20 @@ export function createEngine(options: EngineOptions): Engine {
         pairings.set(csr, certificate);
       }
       return recompute();
+    },
+
+    extractCsr(certificate) {
+      const handleOf = (key: ObjectId): KeyHandle | null => {
+        for (const input of inputs.values()) {
+          for (const entry of input.analyzed) {
+            if (entry.objectId === key && entry.vaultKey != null) {
+              return entry.vaultKey;
+            }
+          }
+        }
+        return null;
+      };
+      return extractCsr(current, certificate, handleOf, options.crypto);
     },
 
     snapshot() {
