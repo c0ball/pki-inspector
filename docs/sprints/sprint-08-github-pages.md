@@ -1,6 +1,6 @@
 # Sprint 08: Bereitstellung über GitHub Pages
 
-Stand: 08.12.2026 · abgestimmt
+Stand: 08.12.2026 · umgesetzt, Endabnahme und Tag `v0.2.1` stehen aus
 
 ## Ziel
 
@@ -127,4 +127,56 @@ Sätzen mehr.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 08.12.2026 auf `sprint/08-github-pages`, PR #20. Lokal grün:
+Lint, Typen, Lint-Probe, 277 Kern- und Korpustests (Abdeckung `packages/core`
+94,3 % der Zeilen), 269 Web- und Komponententests, 98 Tests in
+`tools/corpus-gen`, E2E in drei Browsern (184 bestanden, 5 übersprungen), 86
+Screenshot-Tests. Größen unkomprimiert (gzip): Haupt-Bundle 731,4 KiB
+(215,0 KiB), Worker 137,4 KiB (46,7 KiB).
+
+Vor der Umsetzung, getrennt vom Sprint und nach ausdrücklicher Freigabe
+(S-08-7): Die Datei `CNAME` mit der abgelaufenen Domain ist aus dem Repository
+der Nutzerseite entfernt. Die Nutzerseite und andere Pages des Accounts
+antworten wieder unter `c0ball.github.io`, ohne Umleitung.
+
+Repository-Einstellungen (Aufgabe 5): Pages mit der Quelle „GitHub Actions“
+unter `https://c0ball.github.io/pki-inspector/`, HTTPS erzwungen. Die Umgebung
+`github-pages` erlaubt Deployments nur von `main` und von Tags `v*.*.*`.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| App nur mit der Meta-CSP, ohne Header | ja, in Chromium, Firefox und WebKit; statt einer Probe von Hand prüft das jetzt der E2E-Test `static-hosting.spec.ts`, der alle Sicherheits-Header entfernt. Dabei fiel auf, dass der Worker ohne Header keine CSP hat; daraus wurde S-08-11 |
+| `deploy-pages` aus `workflow_call` mit Tags | offen bis zum Tag `v0.2.1` |
+| MIME-Typen auf Pages | offen bis zum ersten Deploy |
+| neue `index.html` nach höchstens 3 Minuten | offen bis zum ersten Deploy; die Prüfung fragt mit einer neuen Query an jedem Cache vorbei |
+| manueller Lauf liest das Image mit `GITHUB_TOKEN` | offen; nach dem ersten Deploy einmal mit `0.2.1` |
+
+### Abweichungen vom Plan
+
+- **S-08-11 neu:** Der Worker startet aus einem `blob:`-Modul und erbt so die
+  CSP der Seite; `worker-src 'self' blob:`. Ein Versuch, `worker-src` auf
+  `blob:` allein zu verschärfen, scheiterte: Ein Modul-Worker lädt auch seine
+  importierten Module unter `worker-src`. Die `blob:`-URL wird erst
+  freigegeben, wenn der Worker antwortet oder scheitert, weil Chromium sie erst
+  nach dem Konstruktor lädt.
+- **Tests:** Die geplante Probe von Hand ohne Header ersetzt ein E2E-Test in
+  drei Browsern. Er nimmt die Header über `page.route` weg und lädt die App im
+  Frame einer Seite auf einem anderen Port von `127.0.0.1`. Der Header-Test
+  prüft das Worker-Skript nicht mehr auf Header, sondern dass Seite und Worker
+  keine Anfrage senden können.
+- **Oberfläche:** `features/secure-context` heißt jetzt `features/startup`;
+  der Hinweis ohne Secure Context und der neue Hinweis „eingebettet“ teilen
+  sich `StartBlockedPage`.
+- **Workflow:** `50x.html` aus dem nginx-Basis-Image kommt nicht auf Pages.
+
+### Offen
+
+- Endabnahme, dann Tag `v0.2.1` nach ausdrücklicher Freigabe; er ist der erste
+  Deploy auf Pages. Danach die offenen Prüfungen oben, die Prüfung auf der
+  Pages-Adresse in drei Browsern und das Feld „Website“ des Repositorys
+  (S-08-8).
+- Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
+- Ob die öffentliche Seite ein Impressum oder eine Datenschutzerklärung
+  braucht, klärt der Projektinhaber (S-08-5).
