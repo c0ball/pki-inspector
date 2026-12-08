@@ -1,6 +1,6 @@
 # Gestaltung
 
-Stand: 07.12.2026 · Richtung C „Präzisionswerkzeug“, festgelegt in Sprint 1b
+Stand: 08.12.2026 · Richtung C „Präzisionswerkzeug“, festgelegt in Sprint 1b
 ([Planungsdokument](../sprints/sprint-01b-gestaltung.md), Architektur E18)
 
 Dieses Dokument ist die Gestaltungsreferenz für alle Ansichten. Wer eine
@@ -316,6 +316,21 @@ Kein eigenes Mockup; beide Teile folgen den vorhandenen Bausteinen.
 Screenshot-Tests: `app-csr-signed|csr-config|finding-links-*.png` in hell und
 dunkel; im Bild mit CSR ist der PEM-Block maskiert, weil ECDSA-Signaturen bei
 jedem Lauf anders ausfallen.
+
+### Stand nach Sprint 8
+
+Kein eigenes Mockup für den Hinweis „eingebettet“ (S-08-6). Er nutzt dasselbe
+Seitenlayout wie der Hinweis ohne Secure Context; beide teilen sich jetzt
+`StartBlockedPage` (Marke, Symbol in Warnfarbe, Titel, Erklärung, Fläche mit
+dem Ausweg, Sprachwahl).
+
+| Teil | Stand S8 |
+| --- | --- |
+| Hinweis „eingebettet“ | Symbol `Browsers`; Titel „PKI Inspector can’t run inside another page“; in der Fläche der Link „Open PKI Inspector directly“ mit Symbol „extern“, öffnet einen neuen Tab |
+| About-Dialog | in der Fläche zum Datenschutz zusätzlich der Satz zum Host; unter den Feldern „Provided as is, without warranty …“ in Sekundärfarbe und Fußnotengröße |
+
+Screenshot-Tests: `app-framed-*.png` in hell und dunkel; die App läuft dafür
+ohne Sicherheits-Header im Frame einer anderen Seite.
 
 ## Galerie und Screenshot-Tests
 

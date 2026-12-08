@@ -1,9 +1,11 @@
 # Auslieferung: Dockerfile, nginx, CSP
 
-Stand: 07.12.2026 · Entwurf zur Abstimmung
+Stand: 08.12.2026 · abgestimmt; GitHub Pages seit Sprint 8
 
 Die App besteht nach dem Build nur aus statischen Dateien. Das Docker-Image ist
-der empfohlene Betrieb; dieselben Dateien laufen auf jedem anderen Webserver.
+der empfohlene Betrieb für eigenes Hosting; dieselben Dateien laufen auf jedem
+anderen Webserver. Jedes Release erscheint außerdem auf GitHub Pages
+(Abschnitt 7, E20).
 
 ## 1. Reproduzierbarer Build
 
@@ -61,7 +63,7 @@ LABEL org.opencontainers.image.licenses="Apache-2.0"
 - `add_header` wird in nginx nicht vererbt, sobald ein `location`-Block eigene
   Header setzt. Deshalb bindet jeder `location`-Block
   `security-headers.conf` selbst ein. Der E2E-Test prüft die Header an
-  `index.html`, an einer Datei unter `/assets/` und am Worker-Skript.
+  `index.html` und an einer Datei unter `/assets/`.
 
 ## 4. Sicherheits-Header
 
@@ -87,7 +89,7 @@ style-src 'self' 'sha256-38RhXrc7…' 'sha256-gYiS/BvZ…';
 img-src 'self';
 font-src 'self';
 connect-src 'none';
-worker-src 'self';
+worker-src 'self' blob:;
 manifest-src 'self';
 base-uri 'none';
 form-action 'none';
@@ -95,9 +97,14 @@ frame-ancestors 'none';
 object-src 'none'
 ```
 
-- Der Worker wird von Vite als eigene Datei gebaut und unter `worker-src 'self'`
-  geladen. Er bekommt die Header seiner eigenen Antwort, also ebenfalls
-  `connect-src 'none'`.
+- Der Worker wird von Vite als eigene Datei gebaut. Die App startet ihn aber
+  aus einem winzigen `blob:`-Modul, das nur diese Datei importiert (S-08-11).
+  Ein `blob:`-Worker erbt die CSP der Seite, auch die aus dem Meta-Tag. Ein
+  Worker aus eigener URL bekäme nur die Header seiner Antwort und hätte auf
+  einem Host ohne Header gar keine CSP. `'self'` in `worker-src` deckt die
+  importierten Module: Ein Modul-Worker lädt seinen ganzen Modulgraphen unter
+  `worker-src`. Ein E2E-Test lässt Seite und Worker mit und ohne Header eine
+  Anfrage versuchen; beide werden blockiert.
 - React setzt Inline-Styles über das CSSOM; das verträgt sich mit
   `style-src 'self'`.
 - React Aria fügt zur Laufzeit zwei `<style>`-Elemente ein (`usePress`:
@@ -137,3 +144,43 @@ nicht auseinanderlaufen. Ein Test vergleicht beide.
 - **Kein `file://`:** ES-Module und der Worker laden nicht, wenn man
   `index.html` direkt aus dem Dateisystem öffnet. Lokaler Betrieb heißt
   Container oder ein beliebiger lokaler Webserver.
+
+## 7. GitHub Pages (Sprint 8, E20)
+
+Adresse: <https://c0ball.github.io/pki-inspector/>.
+
+- **Ablauf:** Der Workflow `pages.yml` läuft für Tags `v*.*.*` als Job `pages`
+  in `ci.yml`, erst nach `publish`. Er nimmt die Dateien aus
+  `/usr/share/nginx/html` des Images, gegen das die E2E-Tests im selben Lauf
+  geprüft haben (`image.tar`); `50x.html` aus dem nginx-Basis-Image bleibt
+  weg. Pages und Container liefern also dieselben Dateien aus. Nach dem Deploy
+  lädt der Job `index.html` mit einer neuen Query (an jedem Cache vorbei) und
+  vergleicht sie Byte für Byte mit der hochgeladenen, bis zu 3 Minuten lang.
+- **Zurückholen:** Ein manueller Lauf von `pages.yml` mit einer Version (`x.y.z`)
+  veröffentlicht die Dateien des Images `ghcr.io/c0ball/pki-inspector:<version>`.
+- **Rechte:** Nur der Job `deploy` bekommt `pages: write` und `id-token: write`.
+  Die Umgebung `github-pages` erlaubt Deployments nur von `main` (manueller
+  Lauf) und von Tags `v*.*.*`.
+- **Keine Header:** Pages schickt nur `cache-control: max-age=600` und
+  `access-control-allow-origin: *`. Was die Dateien selbst mitbringen, schützt
+  weiter: die CSP als Meta-Tag (Abschnitt 5), über das `blob:`-Modul auch im
+  Worker (Abschnitt 4), und `<meta name="referrer" content="no-referrer">`.
+  Ein E2E-Test entfernt alle Sicherheits-Header und prüft genau das.
+- **Einbetten:** `frame-ancestors` und `X-Frame-Options` gibt es ohne Header
+  nicht. Die App prüft deshalb beim Start, ob sie in einem Frame läuft, und
+  startet dann nicht: kein Worker, keine Eingabe, nur ein Hinweis mit Link zum
+  direkten Öffnen (S-08-4). Das gilt auf jedem Host; im Container blockt vorher
+  der Header.
+- **Bleibende Lücken:** Ohne Header fehlen `X-Content-Type-Options`,
+  `Permissions-Policy`, COOP und CORP. Ein fremdes Fenster, das die App mit
+  `window.open` öffnet, behält also einen Verweis auf sie und könnte sie auf
+  eine andere Seite umleiten; ihren Inhalt lesen kann es nicht. Wer das nicht
+  will, betreibt den Container.
+- **Gemeinsamer Origin:** Alle Pages-Seiten des Accounts teilen sich den Origin
+  `c0ball.github.io`. Für die CSP zählen sie als `'self'`, und sie teilen sich
+  `localStorage` (die App speichert dort nur Sprache und Theme). Das zählt nur,
+  wenn auf einer dieser Seiten fremde Skripte laufen. Eine eigene Subdomain
+  (CNAME) trennt das später ohne Codeänderung (S-08-2).
+- **Was der Host sieht:** GitHub sieht wie jeder Webserver die IP-Adressen der
+  Besucher, nie die Eingaben. Der About-Dialog und das README sagen das
+  (S-08-5).

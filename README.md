@@ -5,7 +5,10 @@ any source, presents them clearly and explains what is wrong. All data stays in
 the browser: a strict Content Security Policy blocks network access for scripts,
 and nothing is stored except your language and theme.
 
-Version 0.2.0 adds links to the sources of findings and “Extract CSR” to the first release, 0.1.0 (the MVP).
+Use it online at <https://c0ball.github.io/pki-inspector/> or run the container
+yourself. Version 0.2.1 publishes every release on GitHub Pages; 0.2.0 added
+links to the sources of findings and “Extract CSR” to the first release, 0.1.0
+(the MVP).
 
 ## What it does
 
@@ -37,23 +40,44 @@ Version 0.2.0 adds links to the sources of findings and “Extract CSR” to the
 ## Privacy and security
 
 - Nothing leaves the browser. There is no backend; the Content Security Policy
-  (`connect-src 'none'`) stops scripts from sending data anywhere.
+  (`connect-src 'none'`) stops scripts from sending data anywhere, in the page
+  and in the analysis worker. This also holds where the page comes without
+  security headers, as on GitHub Pages: the policy is in the page itself, and
+  the worker inherits it.
 - Inputs are analysed in a web worker. Private keys are only used to compare
   public keys: they stay in the worker, are never shown, stored or exported,
   and no snapshot sent to the interface contains their bytes (tested for every
   key in the test corpus).
 - Only your language and theme are kept, in `localStorage`. Reloading the page
   empties the inventory.
+- The server that delivers the page sees your IP address, like any web server,
+  but never your inputs. For the online version that server is GitHub's; see
+  the
+  [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- The app does not start inside a frame of another site; it shows a link that
+  opens it directly instead.
+- PKI Inspector is provided as is, without warranty (Apache License 2.0).
+  Check important results yourself.
 
-## Run it
+## Use it online
+
+Open <https://c0ball.github.io/pki-inspector/>. Every release appears there,
+with the same files as the container image of that release, after the same
+tests. GitHub Pages sends none of the security headers listed below; the
+Content Security Policy comes with the page as a meta tag and covers the page
+and the worker. What only headers can do (for example `nosniff` and the
+cross-origin policies) is missing there. If that matters to you, or if you want
+the tool inside your own network, run the container.
+
+## Run it yourself
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.2.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.2.1
 ```
 
 Then open <http://localhost:8080>.
 
-- **Image tags:** `0.2.0` and `0.2` for this release, `latest` for the newest
+- **Image tags:** `0.2.1` and `0.2` for this release, `latest` for the newest
   release, `main` and `sha-<commit>` for the current development state. The
   image is based on `nginxinc/nginx-unprivileged`, runs as an unprivileged
   user on port 8080, works with a read-only root file system and has a health
@@ -105,7 +129,7 @@ Then open <http://localhost:8080>.
   certificate will be deployed.
 - **Language and theme:** German or English, light, dark or as the system.
 
-## Limits of 0.2.0
+## Limits of 0.2.1
 
 - No path validation after RFC 5280 yet (basic constraints, path length, name
   constraints, key usage of CAs); the chain shows signatures, names and key IDs.
