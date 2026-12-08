@@ -1,6 +1,6 @@
 # Sprint 07: Quellen-Links und CSR aus Zertifikat
 
-Stand: 08.12.2026 · Planung
+Stand: 08.12.2026 · abgestimmt
 
 ## Ziel
 
