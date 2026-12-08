@@ -1,6 +1,6 @@
 # Sprint 08: Bereitstellung über GitHub Pages
 
-Stand: 08.12.2026 · Planung
+Stand: 08.12.2026 · abgestimmt
 
 ## Ziel
 
