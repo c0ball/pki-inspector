@@ -201,4 +201,49 @@ for (const theme of themes) {
       mask: [page.locator('[data-area="findings"]').getByText(/checked at/)],
     });
   });
+
+  test(`Extract CSR with key, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(
+      page,
+      "broken/csr-mismatch/chain.pem",
+      "broken/csr-mismatch/key.pem",
+    );
+    await fixCheckTime(page);
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(page.getByText(/Signed with the private key/)).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-csr-signed-${theme}.png`, {
+      // ECDSA signatures differ on every run.
+      mask: [page.getByLabel("mismatch.example.test.csr")],
+    });
+  });
+
+  test(`Extract CSR without key, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "formats/names-csr-config/chain.pem");
+    await fixCheckTime(page);
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(page.getByText(/No private key with this/)).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-csr-config-${theme}.png`);
+  });
+
+  test(`finding with source links, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(
+      page,
+      "broken/signature-invalid/leaf.pem",
+      "broken/signature-invalid/chain.pem",
+    );
+    await fixCheckTime(page);
+    await page
+      .getByRole("button", { name: /Signature does not match/ })
+      .click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-finding-links-${theme}.png`);
+  });
 }
