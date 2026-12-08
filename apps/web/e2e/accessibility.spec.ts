@@ -159,4 +159,30 @@ for (const theme of ["light", "dark"] as const) {
     await waitForAnimations(page);
     expect(await violations(page)).toEqual([]);
   });
+
+  test(`no WCAG AA violations in the Extract CSR dialog, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await addCorpusFiles(
+      page,
+      "broken/csr-mismatch/chain.pem",
+      "broken/csr-mismatch/key.pem",
+    );
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByText(/Signed with the private key/)).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await page.goto("/");
+    await addCorpusFiles(page, "formats/names-csr-config/chain.pem");
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(
+      page.getByText("Then run this, with the path of your key:"),
+    ).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
 }
