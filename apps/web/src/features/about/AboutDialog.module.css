@@ -9,3 +9,8 @@
 .mono {
   font-size: var(--text-mono-size);
 }
+
+.warranty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-footnote-size);
+}

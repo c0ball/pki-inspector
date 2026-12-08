@@ -29,6 +29,17 @@ describe("about dialog", () => {
       .toHaveAttribute("href", "./THIRD-PARTY-NOTICES.txt");
   });
 
+  test("says what the host sees and that results come without warranty", async () => {
+    const screen = await render(<AboutDialog />);
+    await screen.getByRole("button", { name: "About" }).click();
+
+    const dialog = screen.getByRole("dialog", { name: "About PKI Inspector" });
+    await expect
+      .element(dialog.getByText(/sees your IP address.*never your inputs/))
+      .toBeVisible();
+    await expect.element(dialog.getByText(/without warranty/)).toBeVisible();
+  });
+
   test("closes with Escape and returns focus to the trigger", async () => {
     const screen = await render(<AboutDialog />);
     const trigger = screen.getByRole("button", { name: "About" });
