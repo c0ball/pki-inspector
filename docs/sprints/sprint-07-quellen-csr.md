@@ -1,6 +1,6 @@
 # Sprint 07: Quellen-Links und CSR aus Zertifikat
 
-Stand: 08.12.2026 · abgestimmt
+Stand: 08.12.2026 · umgesetzt, Endabnahme offen
 
 ## Ziel
 
@@ -110,4 +110,50 @@ Links wie die übrigen Textlinks.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Versionen wandert.
+Umgesetzt am 08.12.2026 auf `sprint/07-quellen-csr`, PR #17; Endabnahme durch
+den Projektinhaber offen. Lokal grün: Lint, Typen, Lint-Probe, 276 Kern- und
+Korpustests (Abdeckung `packages/core` 94,3 % der Zeilen), 265 Web- und
+Komponententests, 98 Tests in `tools/corpus-gen` (darunter die Gegenprobe mit
+OpenSSL für jeden Korpusfall), E2E in drei Browsern (175 Tests), 84
+Screenshot-Tests. Der Korpus hat 94 Fälle, einer neu. Das Haupt-Bundle wuchs
+von 730 KB auf 745 KB, der Worker von 132 KB auf 141 KB (unkomprimiert).
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Klappt der Download über eine `blob:`-URL in Chromium, Firefox und WebKit ohne CSP-Verstoß? | ja; die E2E-Tests laden `.csr` und `.cnf` in allen drei Browsern herunter und prüfen den Inhalt, ohne CSP-Verstoß |
+| Nimmt OpenSSL 3.0 (CI) und 4.1 (lokal) die erzeugte `.cnf` mit `oid_section`, `directoryName` und `otherName` an? | ja, lokal mit 4.1.1 für jedes Zertifikat des Korpus; die CI prüft dasselbe mit 3.0. Zwei Grenzen von OpenSSL: Ein leeres Subject geht nur mit `-subj /` (der Befehl enthält es dann), und Werte über den Obergrenzen (64 Zeichen für CN, O, OU) lehnt OpenSSL ab; der Dialog sagt das |
+| Prüft OpenSSL die im Browser signierten CSRs aller Key-Arten (`openssl req -verify`)? | ja, für alle 26 Paare aus Zertifikat und Key im Korpus (13 EC, 10 RSA, 3 Ed25519) |
+
+### Abweichungen vom Plan
+
+- **Leeres Subject:** Der Befehl bekommt `-subj /`, weil OpenSSL aus einer
+  Konfiguration keinen leeren DN baut (Let's-Encrypt-Leafs).
+- **Werte über OpenSSLs Obergrenzen** behalten die `.cnf`, mit dem Hinweis
+  `value-too-long`; die Gegenprobe erwartet dort „string too long“.
+- **Neuer Korpusfall `formats/names-csr-config`** mit allen Namensarten; er
+  deckte zwei Lücken aus S3 auf (unten).
+- **Dialog-Baustein:** `Dialog` hat die Breite `wide` (46 rem) für 64 Zeichen
+  PEM pro Zeile.
+- **Quellen-Links** sind immer unterstrichen; axe verlangt im Fließtext mehr
+  als Farbe.
+
+### Unterwegs behobene Fehler
+
+- **Anzeige gepunkteter Attributtypen (aus S3):** Ein Attribut ohne Kurznamen
+  erschien als Klartext; RFC 4514 (2.4) und OpenSSL schreiben `1.2.3=#…` mit
+  der Kodierung. `NameInfo.rdns` trägt dafür `encoded`.
+- **Korpus-Test (aus S3):** Er kannte `directoryName` und `otherName` in den
+  SANs nicht, weil kein Fall sie enthielt; jetzt in OpenSSLs Schreibweise.
+- **Felder mit langen Beschriftungen (aus S3):** Eine lange OID lief in der
+  Detailansicht in ihren Wert; die Beschriftung bricht jetzt um.
+- Im Dialog brach der Befehl nach Bindestrichen um und die `.cnf` mitten in
+  Zeilen; jetzt bricht der Befehl nur zwischen Wörtern, Dateien scrollen
+  seitlich.
+
+### Offen
+
+- Endabnahme; danach Tag `v0.2.0` und Image in `ghcr.io` (S-07-2).
+- Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
+- Signieren mit RSA-PSS-Keys (S-07-1), falls es gebraucht wird.
