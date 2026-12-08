@@ -111,7 +111,7 @@ Links wie die übrigen Textlinks.
 ## Ergebnis
 
 Umgesetzt am 08.12.2026 auf `sprint/07-quellen-csr`, PR #17; Endabnahme durch
-den Projektinhaber offen. Lokal grün: Lint, Typen, Lint-Probe, 276 Kern- und
+den Projektinhaber offen. Lokal grün: Lint, Typen, Lint-Probe, 277 Kern- und
 Korpustests (Abdeckung `packages/core` 94,3 % der Zeilen), 265 Web- und
 Komponententests, 98 Tests in `tools/corpus-gen` (darunter die Gegenprobe mit
 OpenSSL für jeden Korpusfall), E2E in drei Browsern (175 Tests), 84
@@ -148,6 +148,10 @@ von 730 KB auf 745 KB, der Worker von 132 KB auf 141 KB (unkomprimiert).
   SANs nicht, weil kein Fall sie enthielt; jetzt in OpenSSLs Schreibweise.
 - **Felder mit langen Beschriftungen (aus S3):** Eine lange OID lief in der
   Detailansicht in ihren Wert; die Beschriftung bricht jetzt um.
+- **CodeQL** meldete einen regulären Ausdruck mit polynomiellem Backtracking
+  (`js/polynomial-redos`) beim Abtrennen der Abschnittsnummer einer Quelle;
+  dieselbe Form hatte das Kürzen der Dateinamen aus dem CN. Beides läuft jetzt
+  in einem Durchlauf ohne Backtracking, mit Tests über 100 000 Zeichen.
 - Im Dialog brach der Befehl nach Bindestrichen um und die `.cnf` mitten in
   Zeilen; jetzt bricht der Befehl nur zwischen Wörtern, Dateien scrollen
   seitlich.
