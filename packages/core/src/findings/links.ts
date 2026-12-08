@@ -20,6 +20,30 @@ const ITU: Readonly<Record<string, string>> = {
   "X.690": "https://www.itu.int/rec/T-REC-X.690",
 };
 
+const isDigit = (char: string | undefined): boolean =>
+  char !== undefined && char >= "0" && char <= "9";
+
+/**
+ * Length of a leading section number such as `6.1.3` in `6.1.3 (a)(1)`; one
+ * pass without backtracking, so no input can make it slow.
+ */
+export function sectionNumberLength(text: string): number {
+  let end = 0;
+  let position = 0;
+  while (isDigit(text[position])) {
+    while (isDigit(text[position])) {
+      position += 1;
+    }
+    end = position;
+    if (text[position] === "." && isDigit(text[position + 1])) {
+      position += 1;
+    } else {
+      break;
+    }
+  }
+  return end;
+}
+
 /** The source as links and plain text, in reading order. */
 export function sourceParts(source: FindingSource): SourcePart[] {
   const rfc = /^RFC (\d+)$/u.exec(source.document)?.[1];
@@ -46,12 +70,12 @@ export function sourceParts(source: FindingSource): SourcePart[] {
     if (index > 0) {
       parts.push({ kind: "text", text: " and " });
     }
-    const match = /^(\d+(?:\.\d+)*)(.*)$/u.exec(piece);
-    const number = match?.[1];
-    if (number === undefined) {
+    const length = sectionNumberLength(piece);
+    if (length === 0) {
       parts.push({ kind: "text", text: piece });
       return;
     }
+    const number = piece.slice(0, length);
     parts.push({
       kind: "link",
       text: index === 0 ? `${source.document}, ${number}` : number,
@@ -59,7 +83,7 @@ export function sourceParts(source: FindingSource): SourcePart[] {
       document: source.document,
       section: number,
     });
-    const rest = match?.[2] ?? "";
+    const rest = piece.slice(length);
     if (rest !== "") {
       parts.push({ kind: "text", text: rest });
     }

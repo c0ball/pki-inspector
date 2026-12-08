@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import { ecdsaDer, csrFileBase } from "../src/csr/build.ts";
 import { csrConfig, escapeConfigValue } from "../src/csr/config.ts";
-import { sourceParts } from "../src/findings/links.ts";
+import { sectionNumberLength, sourceParts } from "../src/findings/links.ts";
 import {
   createEngine,
   type CertificateObject,
@@ -273,6 +273,16 @@ describe("source links", () => {
       },
       { kind: "text", text: " (a)(1)" },
     ]);
+  });
+
+  test("section numbers are cut off in one pass, even for hostile input", () => {
+    expect(sectionNumberLength("6.1.3 (a)(1)")).toBe(5);
+    expect(sectionNumberLength("4.2.")).toBe(3);
+    expect(sectionNumberLength("x1")).toBe(0);
+    const hostile = `9${".9".repeat(50_000)}!`;
+    const started = performance.now();
+    expect(sectionNumberLength(hostile)).toBe(hostile.length - 1);
+    expect(performance.now() - started).toBeLessThan(100);
   });
 
   test("several sections, whole documents and X.690", () => {
