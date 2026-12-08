@@ -1,6 +1,6 @@
 # Sprint 07: Quellen-Links und CSR aus Zertifikat
 
-Stand: 08.12.2026 · umgesetzt, Endabnahme offen
+Stand: 08.12.2026 · abgeschlossen, Tag `v0.2.0` steht aus
 
 ## Ziel
 
@@ -101,17 +101,18 @@ Links wie die übrigen Textlinks.
 
 ## Abnahme
 
-- [ ] Jeder Befund mit Quelle verlinkt sie; der Link öffnet einen neuen Tab, die App stellt keine Anfrage.
-- [ ] Für jeden Korpusfall mit Zertifikat und passendem Key entsteht ein CSR, den die eigene Prüfung und `openssl req -verify` annehmen und der zum Zertifikat passt.
-- [ ] Ohne Key entsteht eine `.cnf`, aus der `openssl req` mit einem Test-Key einen CSR mit denselben Eigenschaften baut.
-- [ ] Download und Kopieren in drei Browsern ohne CSP-Verstoß; axe ohne Verstöße.
-- [ ] Kein Snapshot und keine Ansicht enthält Bytes eines Private Keys (Tests aus S6 weiter grün).
-- [ ] Version `0.2.0`; Endabnahme durch den Projektinhaber; danach Image `0.2.0` in `ghcr.io`.
+- [x] Jeder Befund mit Quelle verlinkt sie; der Link öffnet einen neuen Tab, die App stellt keine Anfrage.
+- [x] Für jeden Korpusfall mit Zertifikat und passendem Key entsteht ein CSR, den die eigene Prüfung und `openssl req -verify` annehmen und der zum Zertifikat passt.
+- [x] Ohne Key entsteht eine `.cnf`, aus der `openssl req` mit einem Test-Key einen CSR mit denselben Eigenschaften baut.
+- [x] Download und Kopieren in drei Browsern ohne CSP-Verstoß; axe ohne Verstöße.
+- [x] Kein Snapshot und keine Ansicht enthält Bytes eines Private Keys (Tests aus S6 weiter grün).
+- [x] Version `0.2.0`; Endabnahme durch den Projektinhaber (08.12.2026).
+- [ ] Image `0.2.0` in `ghcr.io` (Tag `v0.2.0` nach ausdrücklicher Freigabe).
 
 ## Ergebnis
 
-Umgesetzt am 08.12.2026 auf `sprint/07-quellen-csr`, PR #17; Endabnahme durch
-den Projektinhaber offen. Lokal grün: Lint, Typen, Lint-Probe, 277 Kern- und
+Umgesetzt am 08.12.2026 auf `sprint/07-quellen-csr`, PR #17. Endabnahme am
+08.12.2026 bestanden; PR #17 ist gemergt. Lokal grün: Lint, Typen, Lint-Probe, 277 Kern- und
 Korpustests (Abdeckung `packages/core` 94,3 % der Zeilen), 265 Web- und
 Komponententests, 98 Tests in `tools/corpus-gen` (darunter die Gegenprobe mit
 OpenSSL für jeden Korpusfall), E2E in drei Browsern (175 Tests), 84
@@ -158,6 +159,6 @@ von 730 KB auf 745 KB, der Worker von 132 KB auf 141 KB (unkomprimiert).
 
 ### Offen
 
-- Endabnahme; danach Tag `v0.2.0` und Image in `ghcr.io` (S-07-2).
+- Tag `v0.2.0` und Image in `ghcr.io` nach ausdrücklicher Freigabe (S-07-2).
 - Aus S6: lokaler Test mit echten Vault-Ausgaben und Tag `v0.1.0`.
 - Signieren mit RSA-PSS-Keys (S-07-1), falls es gebraucht wird.
