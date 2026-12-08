@@ -8,7 +8,7 @@ eine eigene Session im Dokument `sprint-NN-<thema>.md`.
 
 ```
 S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain
-                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0)
+                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0) ─► S8 Bereitstellung über GitHub Pages (0.2.1)
 ```
 
 S5 und S6 hängen beide nur an S4. Geplant ist S5 vor S6, damit S6 die Abgleiche
@@ -272,6 +272,26 @@ wartete; die Planungssession von S7 baut darauf auf und klärt die Details.
 | V-07-6 | Signatur bei (a): RSA PKCS#1 v1.5 mit SHA-256, `id-RSASSA-PSS`-Keys mit PSS (**Nachtrag S-07-1:** PSS-Keys liefern die `.cnf`, weil der Worker sie nicht importiert), ECDSA P-256/384/521 mit SHA-256/384/512, Ed25519. Nicht importierbarer Key → (b) mit Begründung. Der Kern bekommt einen DER-Schreiber für PKCS#10 |
 | V-07-7 | Nachweis: Rundlauf im Kern (erzeugter CSR ohne `SIG.CSR_INVALID`, Abgleich mit dem Zertifikat ohne unerwartete Befunde) für jeden Korpusfall mit Zertifikat und Key; Gegenprobe mit `openssl req -verify` und `openssl req -config` im Korpus-Werkzeug. Im Sprint zu prüfen: Download über eine `blob:`-URL in drei Browsern ohne CSP-Verstoß |
 
+## S8 · Bereitstellung über GitHub Pages (nach dem MVP)
+
+**Ziel:** Version `0.2.1`. Jedes Release erscheint außer als Image auch auf
+GitHub Pages, mit genau den Dateien, die die E2E-Tests im Container geprüft
+haben. Angestoßen im Gespräch am 08.12.2026 („Wie kann ich das Tool am besten
+bereitstellen?“); Details und Entscheidungen im
+[Planungsdokument](sprint-08-github-pages.md).
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| Veröffentlichung bei jedem Release-Tag aus dem geprüften Image; manuelle Neuveröffentlichung einer Version | Veröffentlichung von `main`; eigene Domain |
+| Schutz vor Einbetten per Skript, weil Pages keine Header setzt | Sicherheits-Header auf Pages |
+| U11 entschieden: öffentlich nutzbar, ohne Zusagen | Impressum und Datenschutzerklärung |
+
+**Befunde:** keine neuen Codes.
+
+**Abnahme:** Tag `v0.2.1` mit allen Jobs grün, Image und Pages-Seite mit
+`0.2.1`, Analyse auf der Pages-Adresse in drei Browsern ohne CSP-Verstoß,
+Hinweis statt App in einem fremden Frame.
+
 ## Offene Punkte nach Sprint
 
 | Sprint | Punkte aus [offene-punkte.md](../architektur/offene-punkte.md) |
@@ -282,4 +302,5 @@ wartete; die Planungssession von S7 baut darauf auf und klärt die Details.
 | S3 | R3 Byte-Positionen aus `asn1js` |
 | S4 | R2 Namensvergleich, R4 Randfälle bei Algorithmen |
 | S6 | U5 Gegenüberstellung bei verschiedenen Keys |
-| vor v1 | W5 Export und Speichern von Keys, W7 ML-DSA, W8 Quellen der Befunde, U2 Vertrauensanker, U11 Zielgruppe |
+| S8 | U11 Zielgruppe (vorgezogen) |
+| vor v1 | W5 Export und Speichern von Keys, W7 ML-DSA, W8 Quellen der Befunde, U2 Vertrauensanker |
