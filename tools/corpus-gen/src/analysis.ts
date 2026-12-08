@@ -5,7 +5,8 @@
  * a CSR with a broken signature, a Vault response after a CA rotation, a key
  * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits, a
  * leaf with four paths, a chain beyond the depth limit, the comparisons of
- * CSR, certificate and key (sprint 6) and the performance bundle.
+ * CSR, certificate and key (sprint 6), names for the OpenSSL configuration
+ * of "Extract CSR" (sprint 7) and the performance bundle.
  *
  *   pnpm --filter @pki-inspector/corpus-gen analysis                 # all cases
  *   pnpm --filter @pki-inspector/corpus-gen analysis <case path> ... # only these
@@ -29,6 +30,7 @@ import {
   KU,
   certificate,
   csr,
+  ctx,
   extension,
   keyIdOf,
   name,
@@ -41,6 +43,7 @@ import {
   simpleName,
   spkiOf,
   utc,
+  utf8,
 } from "./x509build.ts";
 
 const generator = "tools/corpus-gen/src/analysis.ts";
@@ -804,6 +807,88 @@ function keyUnmatched(): CaseSpec {
   };
 }
 
+/**
+ * Every kind of name the OpenSSL configuration of "Extract CSR" must carry
+ * (S-07-4): a custom attribute, a multi-valued RDN, characters OpenSSL's
+ * config parser treats specially, and SANs of every kind.
+ */
+function namesForCsrConfig(): CaseSpec {
+  const { root, intermediate } = chain("CSR Names");
+  const host = "names.example.test";
+  const subject = name(
+    [[ATTR.C, printable("DE")]],
+    [[ATTR.O, utf8("PKI Inspector Tests #1; $HOME")]],
+    [
+      [ATTR.OU, utf8("Ops")],
+      [ATTR.L, utf8("Berlin")],
+    ],
+    [["1.3.6.1.4.1.55555.2", utf8("custom value")]],
+    [[ATTR.CN, utf8(host)]],
+  );
+  const ipv4 = Uint8Array.of(10, 0, 0, 7);
+  const ipv6 = Uint8Array.of(
+    0x20,
+    0x01,
+    0x0d,
+    0xb8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    7,
+  );
+  const san = extension(
+    "2.5.29.17",
+    seq(
+      prim(2, Uint8Array.from(Buffer.from(host, "latin1"))),
+      prim(1, Uint8Array.from(Buffer.from("pki@names.example.test", "latin1"))),
+      prim(
+        6,
+        Uint8Array.from(
+          Buffer.from("https://names.example.test/a?b=1#c", "latin1"),
+        ),
+      ),
+      prim(7, ipv4),
+      prim(7, ipv6),
+      prim(8, oid("1.3.6.1.4.1.55555.3").subarray(2)),
+      ctx(
+        4,
+        simpleName(
+          [ATTR.O, "PKI Inspector Tests"],
+          [ATTR.CN, "Directory Name"],
+        ),
+      ),
+      ctx(
+        0,
+        oid("1.3.6.1.4.1.311.20.2.3"),
+        ctx(0, utf8("user@names.example.test")),
+      ),
+    ),
+  );
+  const leaf = issue("leaf", host, intermediate, false, {
+    subject,
+    extensions: [san],
+  });
+  return {
+    ...base(
+      "formats/names-csr-config",
+      "Names and SANs of every kind for the OpenSSL configuration of Extract CSR",
+      { "chain.pem": bundle(leaf, intermediate, root) },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("chain.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+  };
+}
+
 function performance(): CaseSpec {
   const leaves: Cert[] = [];
   const middles: Cert[] = [];
@@ -878,6 +963,7 @@ for (const spec of [
   csrMismatch(),
   csrKeyDiffers(),
   keyUnmatched(),
+  namesForCsrConfig(),
   performance(),
 ]) {
   const only = process.argv.slice(2);

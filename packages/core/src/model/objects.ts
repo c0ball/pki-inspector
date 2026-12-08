@@ -47,6 +47,11 @@ export interface RelativeDistinguishedNameValue {
   readonly shortName?: string;
   readonly value: string;
   readonly stringType: StringType;
+  /**
+   * Hex of the value's encoding, for types without a short name: RFC 4514
+   * (2.4) writes them as `1.2.3=#0C05…` in the display form.
+   */
+  readonly encoded?: string;
 }
 
 export interface NameInfo {

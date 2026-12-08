@@ -115,6 +115,16 @@ function opensslSan(name: GeneralName): string {
       return `URI:${name.value}`;
     case "registered-id":
       return `Registered ID:${name.value}`;
+    case "directory":
+      // OpenSSL prints the name in encoding order with slashes.
+      return `DirName:${name.value
+        .split(",")
+        .reverse()
+        .map((part) => `/${part}`)
+        .join("")}`;
+    case "other-name":
+      // OpenSSL names the UPN by its short name.
+      return `othername: ${name.value.replace(/^User Principal Name: /u, "UPN:")}`;
     default:
       return `${name.type}:${name.value}`;
   }

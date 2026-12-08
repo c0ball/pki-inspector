@@ -20,6 +20,7 @@ import { csrFileBase, requestableExtensions } from "./build.ts";
 
 /** What the configuration cannot carry over exactly (S-07-4). */
 export type CsrConfigNote =
+  | "value-too-long"
   | "string-types"
   | "multi-valued-rdn"
   | "custom-attribute"
@@ -62,6 +63,19 @@ const OPENSSL_NAMES: Readonly<Record<string, string>> = {
   "1.3.6.1.4.1.311.60.2.1.1": "jurisdictionL",
   "1.3.6.1.4.1.311.60.2.1.2": "jurisdictionST",
   "1.3.6.1.4.1.311.60.2.1.3": "jurisdictionC",
+};
+
+/** OpenSSL's upper bounds per attribute (a_strnid.c); longer values fail. */
+const OPENSSL_MAX_LENGTH: Readonly<Record<string, number>> = {
+  "2.5.4.3": 64,
+  "2.5.4.5": 64,
+  "2.5.4.6": 2,
+  "2.5.4.7": 128,
+  "2.5.4.8": 128,
+  "2.5.4.10": 64,
+  "2.5.4.11": 64,
+  "2.5.4.12": 64,
+  "1.2.840.113549.1.9.1": 128,
 };
 
 const KEY_USAGE_NAMES = [
@@ -136,6 +150,11 @@ class Writer {
     return values.map((value) => {
       if (value.stringType !== "UTF8String") {
         this.notes.add("string-types");
+      }
+      const limit = OPENSSL_MAX_LENGTH[value.type];
+      // OpenSSL counts characters (code points), not bytes.
+      if (limit !== undefined && Array.from(value.value).length > limit) {
+        this.notes.add("value-too-long");
       }
       const name = this.attributeName(value.type);
       const index = seen.get(name) ?? 0;
@@ -277,7 +296,9 @@ function altNames(writer: Writer, extension: ExtensionInfo): string[] {
 /** The configuration for `openssl req` (V-07-5). */
 export function csrConfig(certificate: CertificateObject): CsrConfig {
   const base = csrFileBase(certificate);
-  const command = `openssl req -new -key ${base}.key -config ${base}.cnf -out ${base}.csr`;
+  // OpenSSL wants at least one DN field from a config; `-subj /` allows none.
+  const empty = certificate.subject.rdns.length === 0 ? " -subj /" : "";
+  const command = `openssl req -new -key ${base}.key -config ${base}.cnf${empty} -out ${base}.csr`;
   try {
     const writer = new Writer();
     const dn = writer.distinguishedName(certificate.subject.rdns);

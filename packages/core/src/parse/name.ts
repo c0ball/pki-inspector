@@ -51,9 +51,11 @@ export function displayName(
     .map((rdn) =>
       [...rdn]
         .reverse()
-        .map(
-          (value) =>
-            `${value.shortName ?? value.type}=${value.stringType === "other" ? value.value : escapeValue(value.value)}`,
+        .map((value) =>
+          // A dotted type shows its value as encoding (RFC 4514, 2.4).
+          value.shortName === undefined && value.encoded !== undefined
+            ? `${value.type}=#${value.encoded}`
+            : `${value.shortName ?? value.type}=${value.stringType === "other" ? value.value : escapeValue(value.value)}`,
         )
         .join("+"),
     )
@@ -79,7 +81,9 @@ export function parseRdn(
     const short = oidEntry(type)?.short;
     return {
       type,
-      ...(short === undefined ? {} : { shortName: short }),
+      ...(short === undefined
+        ? { encoded: toHex(encoding(bytes, valueNode)).toUpperCase() }
+        : { shortName: short }),
       value: text?.value ?? `#${toHex(encoding(bytes, valueNode))}`,
       stringType: text?.stringType ?? "other",
     };

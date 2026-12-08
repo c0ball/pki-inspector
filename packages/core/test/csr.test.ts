@@ -166,6 +166,49 @@ describe("CSR from a certificate", () => {
     ]);
   });
 
+  test("names of every kind reach the configuration (S-07-4)", async () => {
+    const testCase = loadCases().find(
+      (entry) => entry.name === "formats/names-csr-config",
+    );
+    if (testCase === undefined) {
+      throw new Error("missing case");
+    }
+    const { engine, snapshot } = await analyse(testCase);
+    const leaf = certificates(snapshot).find((entry) =>
+      entry.subject.display.startsWith("CN=names.example.test"),
+    );
+    if (leaf === undefined) {
+      throw new Error("missing leaf");
+    }
+    const result = await engine.extractCsr(leaf.id);
+    if (result.kind !== "config" || !result.config.ok) {
+      throw new Error("no configuration");
+    }
+    const { config, notes } = result.config;
+    expect([...notes].sort()).toEqual([
+      "custom-attribute",
+      "multi-valued-rdn",
+      "string-types",
+    ]);
+    expect(config).toContain(
+      "oid_section = new_oids\n\n[new_oids]\nattribute1 = 1.3.6.1.4.1.55555.2",
+    );
+    expect(config).toContain("O = PKI Inspector Tests \\#1\\; \\$HOME");
+    expect(config).toContain("OU = Ops\nL = Berlin\nattribute1 = custom value");
+    for (const line of [
+      "email.1 = pki@names.example.test",
+      "URI.1 = https://names.example.test/a?b=1\\#c",
+      "IP.1 = 10.0.0.7",
+      "IP.2 = 2001:db8:0:0:0:0:0:7",
+      "RID.1 = 1.3.6.1.4.1.55555.3",
+      "dirName.1 = dir_sect1",
+      "otherName.1 = 1.3.6.1.4.1.311.20.2.3;UTF8:user@names.example.test",
+      "[dir_sect1]\nO = PKI Inspector Tests\nCN = Directory Name",
+    ]) {
+      expect(config).toContain(line);
+    }
+  });
+
   test("config values are escaped; control characters are refused", () => {
     expect(escapeConfigValue("a#b;c$d\"e\\f'g")).toBe(
       "a\\#b\\;c\\$d\\\"e\\\\f\\'g",
