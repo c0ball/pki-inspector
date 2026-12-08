@@ -161,8 +161,10 @@ Adresse: <https://c0ball.github.io/pki-inspector/>.
 - **Rechte:** Nur der Job `deploy` bekommt `pages: write` und `id-token: write`.
   Die Umgebung `github-pages` erlaubt Deployments nur von `main` (manueller
   Lauf) und von Tags `v*.*.*`.
-- **Keine Header:** Pages schickt nur `cache-control: max-age=600` und
-  `access-control-allow-origin: *`. Was die Dateien selbst mitbringen, schützt
+- **Keine Header:** Pages schickt nur `cache-control: max-age=600`,
+  `access-control-allow-origin: *` und unter `github.io` HSTS
+  (`strict-transport-security: max-age=31556952`), keine der Sicherheits-Header
+  aus Abschnitt 4. Was die Dateien selbst mitbringen, schützt
   weiter: die CSP als Meta-Tag (Abschnitt 5), über das `blob:`-Modul auch im
   Worker (Abschnitt 4), und `<meta name="referrer" content="no-referrer">`.
   Ein E2E-Test entfernt alle Sicherheits-Header und prüft genau das.
