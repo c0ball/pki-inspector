@@ -1,6 +1,6 @@
 # Sprint 06: Abgleich und MVP-Abnahme
 
-Stand: 07.12.2026 · umgesetzt, lokaler Test und Endabnahme offen
+Stand: 08.12.2026 · abgeschlossen; MVP abgenommen mit `0.2.1`, `0.1.0` nicht einzeln veröffentlicht
 
 ## Ziel
 
@@ -71,7 +71,7 @@ und der [Referenzbildschirm in 900 px](../design/mockups/reference-narrow-light.
 | S-06-11 | Nachweis „keine Key-Bytes“: Kerntest über jeden Korpusfall mit Private Key (der serialisierte Snapshot enthält weder die geheimen Werte in Hex, Base64 oder PEM noch das DER des Keys); E2E-Test, dass der DOM nach dem Laden aller Key-Fälle diese Zeichenfolgen nicht enthält. Einen Export gibt es im MVP nicht | MVP-Abnahme |
 | S-06-12 | Tab beim Wählen: „Comparison“ bei einem CSR mit Abgleich, sonst „Details“; der Tab bleibt stehen, solange Objekte derselben Art gewählt werden | beim CSR geht es um den Abgleich (Mockup 07) |
 | S-06-13 | Abnahme mit echten Vault-Ausgaben: Der Projektinhaber legt sie vor der Endabnahme in `corpus/local/` ab (von Git ignoriert). Der lokale Korpus-Test prüft die Mindesterwartung (lesbar, jedes Zertifikat auf einem Pfad); berichtet werden nur Ergebnisse (Zahl der Dateien, Befundcodes, Abweichungen), keine Inhalte. Abweichungen werden vor dem Sprintende behoben | U6; echte Daten bleiben auf dem Rechner |
-| S-06-14 | Version `0.1.0` in allen `package.json` und im „Über“-Dialog. Den Tag `v0.1.0` auf `main` setzt Claude erst nach der Endabnahme und einer ausdrücklichen Freigabe, weil er das Image veröffentlicht. Die README nennt `:0.1.0` | „v1“ und „v2“ sind Phasen der Roadmap; `1.0.0` würde verwechselt |
+| S-06-14 | Version `0.1.0` in allen `package.json` und im „Über“-Dialog. Den Tag `v0.1.0` auf `main` setzt Claude erst nach der Endabnahme und einer ausdrücklichen Freigabe, weil er das Image veröffentlicht. Die README nennt `:0.1.0`. **Nachtrag (08.12.2026, Entscheidung des Projektinhabers):** Der Tag `v0.1.0` und das Image `0.1.0` entfallen. Das MVP steckt in `0.2.0` und `0.2.1` und wurde mit `0.2.1` abgenommen; ein Tag auf den S6-Stand hätte über `publish` auch `latest` auf diese ältere Fassung ohne die Härtung aus S8 gesetzt | „v1“ und „v2“ sind Phasen der Roadmap; `1.0.0` würde verwechselt |
 | S-06-15 | README (englisch) für Betreiber und Nutzer: was die App kann; Datenschutz und Sicherheit (nichts verlässt den Browser, CSP, Keys bleiben im Worker); Betrieb (`docker run --read-only`, TLS davor, Image-Tags, Security-Header, andere Webserver, Updates); Bedienung (Eingabe, Auswahl, Tastatur, Prüfzeitpunkt); Grenzen des MVP; Entwicklung. Ohne Abschnitt „Status“ | Abnahme „Betrieb im README beschrieben“ |
 | S-06-16 | Keine Zwischenabnahme; neue Zustände („Compare with …“, „Key differs“, OpenSSL-Hinweis) als Screenshots im PR | Mockup 07 gibt die Tabelle vor |
 | S-06-17 | **Ergänzt U14:** Unter dem Einfügefeld (erster Start und Bestand) steht der Link „Get a server's chain with OpenSSL“; er klappt einen Bereich auf, standardmäßig zu. Darin Felder „Host“ und „Port“ (Vorgabe 443), der fertige Befehl in Mono mit Kopieren-Schaltfläche (`openssl s_client -connect <host>:<port> -servername <host> -showcerts </dev/null`), ein Umschalter „macOS / Linux \| Windows“ (Windows: `echo \| openssl s_client …` ohne `</dev/null`) und der Satz, dass die ganze Ausgabe eingefügt werden kann und die App selbst keine Verbindung aufbaut. Ohne Eingabe steht `example.com` im Befehl | die Erkennung liest die Ausgabe von `s_client -showcerts` seit S2; der Weg dahin soll sichtbar sein, ohne die Leitprinzipien zu ändern |
@@ -154,21 +154,23 @@ und der [Referenzbildschirm in 900 px](../design/mockups/reference-narrow-light.
 
 ## Abnahme (zugleich MVP-Abnahme)
 
-- [ ] Alle Korpusfälle grün, Katalog-Abdeckung für alle 34 Codes.
-- [ ] V1–V9 und die Ausgaben in `corpus/local/` werden korrekt als Chain angezeigt.
-- [ ] Kein Snapshot und keine Ansicht enthält Bytes eines Private Keys (Kern- und E2E-Test).
-- [ ] Der Abgleich aus Mockup 07 zeigt Tabelle und Befunde; die Zuordnung von Hand meldet `MATCH.CSR_KEY_DIFFERS`.
-- [ ] `perf/` weiterhin unter 1 s; Größenbericht dokumentiert.
-- [ ] E2E in drei Browsern, axe ohne Verstöße, keine CSP-Verstöße, keine Anfragen.
-- [ ] Der OpenSSL-Hinweis erzeugt aus Host und Port einen gültigen Befehl und lässt keine Shell-Zeichen zu.
-- [ ] Betrieb und Bedienung im README beschrieben; Version `0.1.0`.
-- [ ] Endabnahme durch den Projektinhaber; danach Image `0.1.0` in `ghcr.io`.
+- [x] Alle Korpusfälle grün, Katalog-Abdeckung für alle 34 Codes.
+- [x] V1–V9 werden korrekt als Chain angezeigt (Korpus). Statt Ausgaben in `corpus/local/` hat der Projektinhaber am 08.12.2026 ein echtes, von Vault ausgestelltes Zertifikat geprüft, mit dem er bisher Probleme hatte; in `0.2.1` lief es einwandfrei.
+- [x] Kein Snapshot und keine Ansicht enthält Bytes eines Private Keys (Kern- und E2E-Test).
+- [x] Der Abgleich aus Mockup 07 zeigt Tabelle und Befunde; die Zuordnung von Hand meldet `MATCH.CSR_KEY_DIFFERS`.
+- [x] `perf/` weiterhin unter 1 s; Größenbericht dokumentiert.
+- [x] E2E in drei Browsern, axe ohne Verstöße, keine CSP-Verstöße, keine Anfragen.
+- [x] Der OpenSSL-Hinweis erzeugt aus Host und Port einen gültigen Befehl und lässt keine Shell-Zeichen zu.
+- [x] Betrieb und Bedienung im README beschrieben; Version `0.1.0` im S6-Stand `3c3cbe3`.
+- [x] Endabnahme durch den Projektinhaber (08.12.2026). Das Image `0.1.0` entfällt (Nachtrag zu S-06-14); veröffentlicht sind `0.2.0` und `0.2.1`.
 
 ## Ergebnis
 
-Umgesetzt am 07.12.2026 auf `sprint/06-abgleich`, PR #16. Offen sind der
-lokale Test mit echten Vault-Ausgaben (S-06-13), die Endabnahme und danach der
-Tag `v0.1.0`. Lokal grün: Lint, Typen, Lint-Probe, 240 Kern- und Korpustests
+Umgesetzt am 07.12.2026 auf `sprint/06-abgleich`, PR #16, gemergt am
+08.12.2026 (Stand `3c3cbe3`). Endabnahme am 08.12.2026 bestanden: Der
+Projektinhaber hat ein echtes, von Vault ausgestelltes Zertifikat, mit dem er
+bisher Probleme hatte, in `0.2.1` geprüft; es lief einwandfrei. Der Tag
+`v0.1.0` entfällt (Nachtrag zu S-06-14 und S-07-2). Lokal grün: Lint, Typen, Lint-Probe, 240 Kern- und Korpustests
 (Abdeckung `packages/core` 94,5 % der Zeilen; Katalog-Abdeckung für alle 34
 Codes), 261 Web- und Komponententests, E2E in drei Browsern (160 Tests), 78
 Screenshot-Tests. Der Korpus hat 93 Fälle, 3 davon neu; 14 bestehende Fälle
@@ -214,7 +216,5 @@ von 700 KB auf 730 KB (unkomprimiert).
 
 ### Offen
 
-- Lokaler Test mit echten Vault-Ausgaben in `corpus/local/` (S-06-13).
-- Endabnahme; danach Tag `v0.1.0` und Image in `ghcr.io` (S-06-14).
-- Vor v1: W5, W7, W8, U2, U11 aus den offenen Punkten; Pfadvalidierung nach
-  RFC 5280.
+- Vor v1: W5, W7, W8, U2, U12 aus den offenen Punkten (U11 ist seit S8
+  entschieden); Pfadvalidierung nach RFC 5280.
