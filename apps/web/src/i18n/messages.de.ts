@@ -316,7 +316,7 @@ export const messagesDe = {
   "about.source": "Quellcode",
   "about.thirdParty": "Lizenzen von Drittanbietern",
   "about.privacy":
-    "Alle Daten bleiben in deinem Browser. Die App sendet nichts über das Netzwerk und speichert nur Sprache und Darstellung.",
+    "Alle Daten bleiben in deinem Browser. Die App sendet nichts über das Netzwerk und speichert nur Sprache, Darstellung und ob die vorsorgliche Prüfung an ist.",
   "about.host":
     "Der Server, der diese Seite ausliefert, sieht wie jeder Webserver deine IP-Adresse, aber nie deine Eingaben.",
   "about.warranty": "Ohne Gewähr. Prüfe wichtige Ergebnisse selbst nach.",
@@ -478,4 +478,29 @@ export const messagesDe = {
   "chain.notInInventory": "Nicht im Bestand.",
   "chain.aia": "Aussteller laut AIA:",
   "chain.expectedKeyId": "Key-ID",
+  "findings.sources": "Quellen",
+  "precautionary.label": "Vorsorgliche Prüfung",
+  "precautionary.about": "Vorsorgliche Prüfung erklären",
+  "precautionary.what":
+    "Meldet zusätzlich Keys auf Kurven, die die NSA jetzt ersetzen lassen will (alle außer P-384 und P-521, dazu EdDSA), und Zertifikate, die über die NIST-Fristen für klassische Keys hinaus gelten, Ende 2030 und Ende 2035.",
+  "precautionary.caveat":
+    "Ein Angriff auf diese Kurven ist nicht öffentlich bekannt. Die Prüfung ist eine Vorsorge, kein Beleg für einen Bruch.",
+  "precautionary.asOf":
+    "Stand der Hinweise: {date}; ein neueres Release kann sie ändern.",
+  "algRole.root": "Root-CA",
+  "algRole.intermediate": "Intermediate-CA",
+  "algRole.csr": "CSR für eine CA",
+  "algState.upcoming": "zum Prüfzeitpunkt noch bevorstehend",
+  "algState.in-effect": "zum Prüfzeitpunkt in Kraft",
+  "algMark.p256Ca": "Chrome: kein Vertrauen ab {date}",
+  "algMark.rsaTooSmall": "RSA unter 2048 Bit",
+  "algMark.weakSignature": "Schwacher Signatur-Hash",
+  "algMark.suspected": "Kurve unter Verdacht",
+  "algMark.quantumDeadline": "Über die NIST-Frist {deadline} hinaus",
+  "csr.algorithm.heading": "Zum Key",
+  "csr.algorithm.sameKey":
+    "Ein CSR mit demselben Key überträgt das auf das neue Zertifikat.",
+  "csr.algorithm.newKey":
+    "Für einen neuen Key auf P-384 diesen zuerst erzeugen; der Befehl unten nimmt ihn dann:",
+  "about.guidance": "Stand der Algorithmus-Hinweise",
 } as const satisfies Messages;

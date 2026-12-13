@@ -4,6 +4,8 @@
  * curve, the public key and where it came from, the import result. Never a
  * secret value; the snapshot holds none.
  */
+import { AlgorithmMarks } from "../algorithms/AlgorithmMarks.tsx";
+import { KEY_CODES } from "../algorithms/marks.ts";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import type { PrivateKeyObject, Snapshot } from "@pki-inspector/core";
 import { RoleBadge } from "../../components/icons/RoleIcon.tsx";
@@ -107,7 +109,20 @@ export function KeyView({
             },
             ...(algorithm === ""
               ? []
-              : [{ label: t("details.algorithm"), value: algorithm }]),
+              : [
+                  {
+                    label: t("details.algorithm"),
+                    value: (
+                      <>
+                        {algorithm}
+                        <AlgorithmMarks
+                          objectId={privateKey.id}
+                          codes={KEY_CODES}
+                        />
+                      </>
+                    ),
+                  },
+                ]),
             ...(size === null ? [] : [size]),
           ]}
         />

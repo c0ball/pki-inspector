@@ -96,27 +96,18 @@
   font-size: var(--text-footnote-size);
 }
 
-/* Links to the source (S-07-6): open in a new tab. */
-.sourceLink {
-  color: var(--color-accent);
-  /* Inside text a link must not rely on colour alone (WCAG 1.4.1). */
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  overflow-wrap: anywhere;
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.sourceLink:hover {
-  text-decoration-thickness: 2px;
+.precautionary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
 }
 
-.sourceLink:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
-}
-
-.external {
-  margin-inline-start: 0.15em;
-  vertical-align: -0.1em;
+.popoverSources {
+  color: var(--color-text-secondary);
 }

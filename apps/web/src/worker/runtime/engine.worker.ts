@@ -43,6 +43,8 @@ async function run(
       return engine.clear();
     case "setValidationTime":
       return engine.setValidationTime(command.time);
+    case "setPrecautionary":
+      return engine.setPrecautionary(command.on);
     case "setPairing":
       return engine.setPairing(command.csr, command.certificate);
     case "debugHang":

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { InfoIcon } from "@phosphor-icons/react";
+import { ALGORITHM_GUIDANCE_DATE } from "@pki-inspector/core";
+import { formatDate } from "../../components/format/date.ts";
+import { usePreferences } from "../../state/preferences.ts";
 import { Dialog } from "../../components/Dialog.tsx";
 import { IconButton } from "../../components/IconButton.tsx";
 import { Fields } from "../../components/values/Fields.tsx";
@@ -11,6 +14,7 @@ export const SOURCE_URL = "https://github.com/c0ball/pki-inspector";
 /** Version, commit, license and third-party notices of the running build (S-01-19). */
 export function AboutDialog() {
   const t = useT();
+  const locale = usePreferences((state) => state.locale);
   return (
     <Dialog
       trigger={
@@ -29,6 +33,10 @@ export function AboutDialog() {
           {
             label: t("about.commit"),
             value: <code className={styles.mono}>{__APP_COMMIT__}</code>,
+          },
+          {
+            label: t("about.guidance"),
+            value: formatDate(ALGORITHM_GUIDANCE_DATE, locale),
           },
           { label: t("about.license"), value: t("about.licenseName") },
           {

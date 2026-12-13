@@ -4,6 +4,8 @@
  * questions people ask: who is it, until when, for which names, who issued
  * it, which key, which extensions, which identifiers, where it was found.
  */
+import { AlgorithmMarks } from "../algorithms/AlgorithmMarks.tsx";
+import { KEY_CODES, SIGNATURE_CODES } from "../algorithms/marks.ts";
 import {
   oidEntry,
   validityAt,
@@ -181,13 +183,26 @@ export function CertificateView({
           fields={[
             {
               label: t("details.algorithm"),
-              value: algorithmLabel(certificate.publicKey),
+              value: (
+                <>
+                  {algorithmLabel(certificate.publicKey)}
+                  <AlgorithmMarks objectId={certificate.id} codes={KEY_CODES} />
+                </>
+              ),
             },
             {
               label: t("details.signature"),
-              value: `${certificate.signatureAlgorithm.name ?? certificate.signatureAlgorithm.oid}${
-                signatureVerifiable ? "" : `, ${t("details.notVerifiable")}`
-              }`,
+              value: (
+                <>
+                  {`${certificate.signatureAlgorithm.name ?? certificate.signatureAlgorithm.oid}${
+                    signatureVerifiable ? "" : `, ${t("details.notVerifiable")}`
+                  }`}
+                  <AlgorithmMarks
+                    objectId={certificate.id}
+                    codes={SIGNATURE_CODES}
+                  />
+                </>
+              ),
             },
             {
               label: t("details.version"),

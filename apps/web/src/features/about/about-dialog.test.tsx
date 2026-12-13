@@ -19,6 +19,8 @@ describe("about dialog", () => {
     await expect.element(dialog.getByText("0.0.0-test")).toBeVisible();
     await expect.element(dialog.getByText("0123456789ab")).toBeVisible();
     await expect.element(dialog.getByText("Apache License 2.0")).toBeVisible();
+    // Status of the algorithm guidance this release carries (S-09-6).
+    await expect.element(dialog.getByText("13 Dec 2026")).toBeVisible();
     await expect
       .element(
         dialog.getByRole("link", { name: "github.com/c0ball/pki-inspector" }),

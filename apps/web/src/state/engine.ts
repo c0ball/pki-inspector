@@ -36,6 +36,8 @@ interface EngineState {
   /** A fixed check time (ISO 8601) or `null` for "now" (S-03-6). */
   readonly fixedTime: string | null;
   readonly setValidationTime: (time: string | null) => Promise<void>;
+  /** Precautionary algorithm checks on or off (S-09-7). */
+  readonly setPrecautionary: (on: boolean) => Promise<void>;
   /** Compares a CSR with a certificate by hand (S-06-2 c). */
   readonly setPairing: (
     csr: ObjectId,
@@ -113,6 +115,7 @@ export const useEngine = create<EngineState>()((set) => {
       await run((worker) => worker.setValidationTime(time));
       set({ fixedTime: time });
     },
+    setPrecautionary: (on) => run((worker) => worker.setPrecautionary(on)),
     setPairing: (csr, certificate) =>
       run((worker) => worker.setPairing(csr, certificate)),
     extractCsr: (certificate) => {

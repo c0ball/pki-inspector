@@ -8,7 +8,7 @@ import type { InputPayload } from "./worker/protocol.ts";
 /** Resets stored and in-memory preferences between component tests. */
 export function resetPreferences(locale: "de" | "en" = "en"): void {
   localStorage.clear();
-  usePreferences.setState({ theme: "system", locale });
+  usePreferences.setState({ theme: "system", locale, precautionary: false });
   delete document.documentElement.dataset.theme;
 }
 
@@ -39,6 +39,7 @@ export function useInMemoryEngine(): { readonly received: InputPayload[] } {
     removeInput: (id) => engine.removeInput(id),
     clear: () => Promise.resolve(engine.clear()),
     setValidationTime: (time) => engine.setValidationTime(time),
+    setPrecautionary: (on) => engine.setPrecautionary(on),
     setPairing: (csr, certificate) => engine.setPairing(csr, certificate),
     extractCsr: (certificate) => engine.extractCsr(certificate),
     debugHang: () => Promise.reject(new Error("not available")),

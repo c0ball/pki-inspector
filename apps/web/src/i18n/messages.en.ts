@@ -319,7 +319,7 @@ export const messagesEn = {
   "about.source": "Source code",
   "about.thirdParty": "Third-party licenses",
   "about.privacy":
-    "All data stays in your browser. The app sends nothing over the network and stores nothing except your language and theme.",
+    "All data stays in your browser. The app sends nothing over the network and stores nothing except your language, theme and whether the precautionary checks are on.",
   "about.host":
     "The server that delivers this page sees your IP address, like any web server, but never your inputs.",
   "about.warranty":
@@ -480,6 +480,30 @@ export const messagesEn = {
   "chain.notInInventory": "Not in the inventory.",
   "chain.aia": "Issuer named in AIA:",
   "chain.expectedKeyId": "Key ID",
+  "findings.sources": "Sources",
+  "precautionary.label": "Precautionary checks",
+  "precautionary.about": "Explain precautionary checks",
+  "precautionary.what":
+    "Also reports keys on curves the NSA asks to replace now (every curve except P-384 and P-521, and EdDSA), and certificates valid beyond the NIST deadlines for classical keys, the end of 2030 and of 2035.",
+  "precautionary.caveat":
+    "No attack on these curves is public. The checks are a precaution, not proof of a break.",
+  "precautionary.asOf": "Guidance as of {date}; a newer release may change it.",
+  "algRole.root": "root CA",
+  "algRole.intermediate": "intermediate CA",
+  "algRole.csr": "CSR for a CA",
+  "algState.upcoming": "still ahead at the check time",
+  "algState.in-effect": "in effect at the check time",
+  "algMark.p256Ca": "Chrome distrust from {date}",
+  "algMark.rsaTooSmall": "RSA below 2048 bits",
+  "algMark.weakSignature": "Weak signature hash",
+  "algMark.suspected": "Curve under suspicion",
+  "algMark.quantumDeadline": "Beyond the NIST deadline {deadline}",
+  "csr.algorithm.heading": "About the key",
+  "csr.algorithm.sameKey":
+    "A CSR with the same key carries this over to the new certificate.",
+  "csr.algorithm.newKey":
+    "To use a new key on P-384 instead, create it first; the command below then takes it:",
+  "about.guidance": "Algorithm guidance",
 } as const satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof messagesEn;

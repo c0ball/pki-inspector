@@ -16,7 +16,7 @@ import type { Role } from "../../components/icons/RoleIcon.tsx";
 import type { StatusState } from "../../components/status/status.ts";
 import type { MessageKey } from "../../i18n/messages.en.ts";
 import { oidName } from "@pki-inspector/core";
-import { formatDateTime } from "../../components/format/date.ts";
+import { formatDate, formatDateTime } from "../../components/format/date.ts";
 import type { Locale, MessageParams } from "../../i18n/i18n.ts";
 import { isUnreadable, kindOf, objectName } from "./objects.ts";
 
@@ -312,6 +312,18 @@ export function localParams(
   // MATCH.EXTENSION_CHANGED (S-06-8).
   if (typeof params.status === "string") {
     params.status = word("extensionStatus", params.status);
+  }
+  // Algorithm findings (S-09-2, S-09-6).
+  if (typeof params.role === "string") {
+    params.role = word("algRole", params.role);
+  }
+  for (const key of ["chrome", "microsoft"] as const) {
+    if (typeof params[key] === "string") {
+      params[key] = word("algState", params[key]);
+    }
+  }
+  if (typeof params.asOf === "string") {
+    params.asOf = formatDate(params.asOf, locale);
   }
   for (const key of ["notBefore", "notAfter"] as const) {
     const value = params[key];
