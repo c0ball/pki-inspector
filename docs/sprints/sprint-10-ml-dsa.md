@@ -1,6 +1,6 @@
 # Sprint 10: ML-DSA
 
-Stand: 13.12.2026 · Planung
+Stand: 13.12.2026 · abgestimmt
 
 ## Ziel
 
