@@ -28,10 +28,7 @@ for (const theme of themes) {
     await page.getByRole("button", { name: "About" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await settle(page);
-    await expect(page).toHaveScreenshot(`app-about-${theme}.png`, {
-      // The commit changes with every build (and reads "unknown" without git).
-      mask: [page.getByRole("dialog").locator("code")],
-    });
+    await expect(page).toHaveScreenshot(`app-about-${theme}.png`);
   });
 
   test(`framed notice, ${theme}`, async ({ page }) => {
