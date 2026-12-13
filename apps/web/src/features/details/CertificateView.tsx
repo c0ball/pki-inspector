@@ -4,6 +4,7 @@
  * questions people ask: who is it, until when, for which names, who issued
  * it, which key, which extensions, which identifiers, where it was found.
  */
+import { mlDsaFields } from "./mlDsa.ts";
 import { AlgorithmMarks } from "../algorithms/AlgorithmMarks.tsx";
 import { KEY_CODES, SIGNATURE_CODES } from "../algorithms/marks.ts";
 import {
@@ -190,6 +191,7 @@ export function CertificateView({
                 </>
               ),
             },
+            ...mlDsaFields(certificate.publicKey.oid, t, locale),
             {
               label: t("details.signature"),
               value: (

@@ -503,4 +503,12 @@ export const messagesDe = {
   "csr.algorithm.newKey":
     "Für einen neuen Key auf P-384 diesen zuerst erzeugen; der Befehl unten nimmt ihn dann:",
   "about.guidance": "Stand der Algorithmus-Hinweise",
+  "details.securityCategory": "Sicherheitskategorie",
+  "details.securityCategoryValue": "{category} von 5 (FIPS 204)",
+  "details.sizes": "Größen",
+  "details.sizesValue":
+    "Public Key {publicKey} Byte, Signatur {signature} Byte",
+  "csr.mlDsaOpenssl":
+    "Für einen ML-DSA-Key braucht openssl req OpenSSL 3.5 oder neuer.",
+  "reason.key-inconsistent": "Seed und erweiterter Key gehören nicht zusammen",
 } as const satisfies Messages;

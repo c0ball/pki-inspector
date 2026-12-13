@@ -270,6 +270,10 @@ function Result({
               {t("csr.download", { file: `${config.fileBase}.cnf` })}
             </Button>
             <p className={styles.hint}>{t("csr.command")}</p>
+            {certificate.publicKey.algorithm === "ml-dsa" && (
+              // openssl req knows ML-DSA from OpenSSL 3.5 on (S-10-4).
+              <p className={styles.hint}>{t("csr.mlDsaOpenssl")}</p>
+            )}
             <Block
               text={config.command}
               what={t("csr.copyCommand")}
