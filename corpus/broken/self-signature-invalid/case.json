@@ -31,6 +31,10 @@
       {
         "code": "SIG.SELF_INVALID",
         "ref": "root"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
       }
     ],
     "certificates": [

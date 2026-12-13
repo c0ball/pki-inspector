@@ -39,7 +39,12 @@
         "root"
       ]
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "ALG.RSA_KEY_TOO_SMALL",
+        "ref": "intermediate"
+      }
+    ],
     "certificates": [
       {
         "sha256": "134872e6a11cba3f0c3a736f92583d61f2765e5dcdbd6cca9d504216e4b0a2ce",

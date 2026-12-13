@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Links to the source of a finding (V-07-2, S-07-6): RFC sections on
- * rfc-editor.org, X.690 on the ITU's page. Opening one is a navigation in a
- * new tab, never a request of the app.
+ * rfc-editor.org, X.690 on the ITU's page, announcements and guidance at the
+ * fixed address the catalog gives them (S-09-5). Opening one is a navigation
+ * in a new tab, never a request of the app.
  */
 import type { FindingSource } from "./types.ts";
 
@@ -46,6 +47,17 @@ export function sectionNumberLength(text: string): number {
 
 /** The source as links and plain text, in reading order. */
 export function sourceParts(source: FindingSource): SourcePart[] {
+  if (source.url !== undefined) {
+    return [
+      {
+        kind: "link",
+        text: [source.document, source.section].filter(Boolean).join(", "),
+        href: source.url,
+        document: source.document,
+        ...(source.section === undefined ? {} : { section: source.section }),
+      },
+    ];
+  }
   const rfc = /^RFC (\d+)$/u.exec(source.document)?.[1];
   const base =
     rfc === undefined

@@ -58,6 +58,14 @@
       {
         "code": "VAULT.ISSUING_CA_NOT_ISSUER",
         "ref": "leaf->issuing-ca-1"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "issuing-ca-1"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
       }
     ],
     "certificates": [

@@ -33,6 +33,8 @@ export interface CorpusCase {
   readonly description: string;
   readonly inputs: readonly string[];
   readonly validationTime: string;
+  /** Precautionary algorithm checks (S-09-3); off when missing. */
+  readonly precautionary?: boolean;
   readonly generator?: string;
   readonly crossCheck?: string;
   readonly openssl?: string;

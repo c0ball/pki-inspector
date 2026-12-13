@@ -31,4 +31,9 @@ export type { OidEntry, OidGroup } from "./oid/oids.ts";
 export { oidTextsEn } from "./oid/texts.en.ts";
 export { oidTextsDe } from "./oid/texts.de.ts";
 export { EXPIRES_SOON_DAYS, validityAt } from "./analysis/validity.ts";
+export {
+  ALGORITHM_GUIDANCE_DATE,
+  CHROME_P256_CA_DISTRUST,
+  WINDOWS_P256_ROOT_REMOVAL,
+} from "./analysis/algorithms.ts";
 export type { Validity, ValidityState } from "./analysis/validity.ts";

@@ -93,7 +93,52 @@
         "ca-2"
       ]
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-10"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-9"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-8"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-7"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-6"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-5"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-4"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-3"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-2"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-1"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
+      }
+    ],
     "certificates": [
       {
         "sha256": "10a67b0cc3bedc2168d87b59de1ec369d0a9def51bd0e6139bdf543fdbad8aff",

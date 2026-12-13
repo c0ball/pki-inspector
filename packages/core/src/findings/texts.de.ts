@@ -214,4 +214,34 @@ export const findingTextsDe = {
     why: "Ob er zu einem Zertifikat passt, bleibt offen.",
     fix: "Den Key unverschlüsselt laden oder mit openssl pkey -pubout gegen den Public Key des Zertifikats vergleichen.",
   },
+  "ALG.CA_KEY_P256_DISTRUST": {
+    title: "CA-Key auf P-256: Chrome und Microsoft entziehen das Vertrauen",
+    what: "{child} ({role}) hat einen ECDSA-Key auf P-256.",
+    why: "Chrome vertraut CA-Keys auf P-256 in Chains zu öffentlich vertrauten Roots ab dem 15.03.2027 nicht mehr ({chrome}). Microsoft entfernt Root-Zertifikate mit P-256 ab dem 23.02.2027 aus Windows und ab dem 15.03.2027 aus Edge ({microsoft}). Private PKIs blockt Chrome nicht, und die App kann nicht erkennen, ob diese Chain zu einer öffentlich vertrauten Root führt. Stand der Hinweise: {asOf}.",
+    fix: "Die CA auf einen Key auf P-384 oder einen RSA-Key mit mindestens 3072 Bit umstellen und die Zertifikate darunter neu ausstellen. Bei einer öffentlich vertrauten CA vor den Terminen.",
+  },
+  "ALG.RSA_KEY_TOO_SMALL": {
+    title: "RSA-Key unter 2048 Bit",
+    what: "{child} hat einen RSA-Key mit {bits} Bit.",
+    why: "So kurze Keys lassen sich mit genug Rechenleistung faktorisieren. Die Baseline Requirements verbieten sie; Browser und OpenSSL in der Standardeinstellung lehnen sie ab.",
+    fix: "Einen neuen Key mit mindestens 3072 Bit oder auf P-384 erzeugen und das Zertifikat neu ausstellen.",
+  },
+  "ALG.SIGNATURE_SHA1": {
+    title: "Mit SHA-1 oder MD5 signiert",
+    what: "{child} ist mit {algorithm} signiert.",
+    why: "Für SHA-1 und MD5 lassen sich Kollisionen berechnen; ein gefälschtes Zertifikat könnte so eine gültige Signatur tragen. Die Baseline Requirements verbieten solche Signaturen; Browser und aktuelles OpenSSL lehnen sie ab.",
+    fix: "Das Zertifikat oder den CSR mit SHA-256 oder stärker neu signieren lassen.",
+  },
+  "ALG.KEY_UNDER_SUSPICION": {
+    title: "Key auf einer Kurve unter Verdacht",
+    what: "Der Key von {child} liegt auf {curve}.",
+    why: "Die NSA fordert Betreiber auf, alle elliptischen Kurven außer P-384 und P-521 sowie EdDSA jetzt für den Austausch zu erfassen. Mozilla berichtet von einem Fortschritt der klassischen Kryptoanalyse bei mindestens einem verbreiteten Public-Key-Verfahren. Welche Kurve betroffen ist, wurde nicht veröffentlicht, und ein Angriff ist nicht öffentlich bekannt. Stand der Hinweise: {asOf}.",
+    fix: "Für dieses Zertifikat und seine Nachfolger einen neuen Key auf P-384 oder RSA mit mindestens 3072 Bit planen. Langfristig auf Post-Quanten-Signaturen wie ML-DSA umsteigen.",
+  },
+  "ALG.QUANTUM_DEADLINE": {
+    title: "Gültig über die NIST-Frist für klassische Keys hinaus",
+    what: "{child} gilt bis {notAfter}, über das Ende von {deadline} hinaus.",
+    why: "NIST IR 8547 stuft RSA, ECDSA und EdDSA nach 2030 als veraltet ein und lässt sie nach 2035 nicht mehr zu, weil ein Quantenrechner sie brechen könnte. Stand der Hinweise: {asOf}.",
+    fix: "Neue Zertifikate höchstens bis zur Frist ausstellen oder den Umstieg auf Post-Quanten-Signaturen wie ML-DSA planen.",
+  },
 } as const satisfies Record<FindingCode, FindingText>;

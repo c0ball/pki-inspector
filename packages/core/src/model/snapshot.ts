@@ -14,6 +14,8 @@ export interface Snapshot {
   readonly revision: number;
   /** Point in time the analysis refers to, ISO 8601. */
   readonly validationTime: string;
+  /** Whether the precautionary algorithm checks are on (S-09-3). */
+  readonly precautionary: boolean;
   readonly inputs: readonly InputInfo[];
   readonly fragments: readonly Fragment[];
   readonly objects: readonly InventoryObject[];
@@ -26,6 +28,7 @@ export function emptySnapshot(validationTime: Date = new Date(0)): Snapshot {
   return {
     revision: 0,
     validationTime: validationTime.toISOString(),
+    precautionary: false,
     inputs: [],
     fragments: [],
     objects: [],

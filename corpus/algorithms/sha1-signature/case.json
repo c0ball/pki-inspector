@@ -1,0 +1,94 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "SHA-1 signatures: the self-signed root is exempt, the intermediate signed with SHA-1 is reported",
+  "inputs": [
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:340bbfd20c7d6a4699732a10130030e793af317a4707b14dc17a786514f94ef4",
+    "intermediate": "sha256:39d39009b115ddd2f197743d5da33bc334662f139161830fc50f02a429b38cc0",
+    "leaf": "sha256:b3fb71c2fd251ed7c8e96162bc5ef048210ea330e0afbee1acf70888c848a93c"
+  },
+  "expect": {
+    "containers": [
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "ALG.SIGNATURE_SHA1",
+        "ref": "intermediate"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "340bbfd20c7d6a4699732a10130030e793af317a4707b14dc17a786514f94ef4",
+        "sha1": "b407e6c38e0bfa1065f29a5486b4ead7e2431bed",
+        "serial": "017B",
+        "subject": "CN=SHA-1 Root,O=PKI Inspector Tests",
+        "issuer": "CN=SHA-1 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "39d39009b115ddd2f197743d5da33bc334662f139161830fc50f02a429b38cc0",
+        "sha1": "920495fd5cd3dd07cb38afb0c111102bd86c0dfd",
+        "serial": "017C",
+        "subject": "CN=SHA-1 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=SHA-1 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "b3fb71c2fd251ed7c8e96162bc5ef048210ea330e0afbee1acf70888c848a93c",
+        "sha1": "0d8ff07b2baff91cd53fd6e78e93bc7f85346010",
+        "serial": "017D",
+        "subject": "CN=sha1.algorithms.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=SHA-1 Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

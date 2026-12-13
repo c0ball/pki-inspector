@@ -10,13 +10,22 @@ import type {
 export type Severity = "error" | "warning" | "info";
 
 export type FindingCategory =
-  "input" | "signature" | "chain" | "validity" | "match";
+  "input" | "signature" | "chain" | "validity" | "match" | "algorithm";
 
 export interface FindingSource {
-  /** Distinguishes RFC requirements, CA/Browser Forum rules and implementation behaviour. */
-  readonly kind: "rfc" | "cabf" | "implementation";
+  /**
+   * RFC requirements, CA/Browser Forum rules, the behaviour of an
+   * implementation (a browser, an operating system) or the guidance of an
+   * agency such as NIST or the NSA (S-09-5).
+   */
+  readonly kind: "rfc" | "cabf" | "implementation" | "guidance";
   readonly document: string;
   readonly section?: string;
+  /**
+   * Fixed address from the catalog, never from an input. RFCs and X.690 are
+   * linked by their name instead.
+   */
+  readonly url?: string;
 }
 
 /** Static part of a finding: fixed per code, never changed by a rule. */
@@ -24,7 +33,9 @@ export interface FindingDefinition<Code extends string = string> {
   readonly code: Code;
   readonly severity: Severity;
   readonly category: FindingCategory;
-  readonly source?: FindingSource;
+  readonly sources?: readonly FindingSource[];
+  /** Reported only while the precautionary checks are on (S-09-3). */
+  readonly precautionary?: true;
 }
 
 /** User-facing texts of a finding in one language. */

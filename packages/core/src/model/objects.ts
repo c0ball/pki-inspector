@@ -271,6 +271,8 @@ export interface CsrObject extends ObjectBase {
     readonly masked?: true;
   }[];
   readonly summary: {
+    /** Requested Basic Constraints; `null` when the CSR does not request them. */
+    readonly isCA: boolean | null;
     readonly subjectAltNames: readonly GeneralName[];
     readonly keyUsage: readonly string[] | null;
     readonly extKeyUsage: readonly string[] | null;

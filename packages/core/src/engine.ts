@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { analyseGraph, type SignatureCache } from "./analysis/graph.ts";
 import { analysisFindings } from "./analysis/rules.ts";
+import { algorithmFindings } from "./analysis/algorithms.ts";
 import { buildComparisons, comparisonFindings } from "./analysis/comparison.ts";
 import { validityAt } from "./analysis/validity.ts";
 import type { CryptoBackend, KeyHandle } from "./crypto/types.ts";
@@ -76,6 +77,8 @@ export interface Engine {
   clear(): Snapshot;
   /** `null` returns to "now". */
   setValidationTime(time: string | null): Promise<Snapshot>;
+  /** Turns the precautionary algorithm checks on or off (S-09-3). */
+  setPrecautionary(on: boolean): Promise<Snapshot>;
   /**
    * Compares a CSR with a certificate by hand (S-06-2 c); `null` removes the
    * pairing. It lasts until one of the two objects leaves the inventory.
@@ -141,6 +144,7 @@ export function createEngine(options: EngineOptions): Engine {
   const subtle = options.crypto.subtle;
   const inputs = new Map<InputId, StoredInput>();
   let validationTime: string | null = null;
+  let precautionary = false;
   const pairings = new Map<ObjectId, ObjectId>();
   let nextInputNumber = 1;
   let current = emptySnapshot(now());
@@ -283,8 +287,10 @@ export function createEngine(options: EngineOptions): Engine {
           fragments: base.fragments,
         }),
         ...comparisonFindings(base.objects, comparisons),
+        ...algorithmFindings({ objects: base.objects, time, precautionary }),
       ],
       validationTime: time,
+      precautionary,
       revision: current.revision + 1,
     };
     return current;
@@ -348,6 +354,7 @@ export function createEngine(options: EngineOptions): Engine {
       current = {
         ...buildSnapshot([], time),
         validationTime: time,
+        precautionary,
         revision: current.revision + 1,
       };
       return current;
@@ -360,6 +367,11 @@ export function createEngine(options: EngineOptions): Engine {
         );
       }
       validationTime = time === null ? null : new Date(time).toISOString();
+      return recompute();
+    },
+
+    setPrecautionary(on) {
+      precautionary = on;
       return recompute();
     },
 
@@ -493,7 +505,7 @@ function objectFindings(object: InventoryObject, time: string): Finding[] {
 function buildSnapshot(
   stored: readonly StoredInput[],
   time: string,
-): Omit<Snapshot, "revision" | "validationTime"> {
+): Omit<Snapshot, "revision" | "validationTime" | "precautionary"> {
   const inputs: InputInfo[] = [];
   const fragments: Fragment[] = [];
   const objects = new Map<ObjectId, InventoryObject>();

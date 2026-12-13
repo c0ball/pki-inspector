@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { certificateAlgorithmFindings } from "./algorithm-findings.ts";
 import { corpusRoot, repositoryRoot } from "./paths.ts";
 
 export interface ExpectedFragment {
@@ -18,6 +19,8 @@ export interface CaseSpec {
   readonly description: string;
   readonly generator: string;
   readonly validationTime: string;
+  /** Precautionary algorithm checks (S-09-3); off when missing. */
+  readonly precautionary?: boolean;
   readonly files: Readonly<Record<string, string | Uint8Array>>;
   readonly containers: readonly string[];
   readonly objects: { certificate?: number; csr?: number; privateKey?: number };
@@ -48,6 +51,9 @@ export function writeCase(spec: CaseSpec): void {
     description: spec.description,
     inputs: Object.keys(spec.files),
     validationTime: spec.validationTime,
+    ...(spec.precautionary === undefined
+      ? {}
+      : { precautionary: spec.precautionary }),
     generator: spec.generator,
     ...(spec.crossCheck === undefined ? {} : { crossCheck: spec.crossCheck }),
     ...(spec.aliases === undefined ? {} : { aliases: spec.aliases }),
@@ -67,7 +73,10 @@ export function writeCase(spec: CaseSpec): void {
               openssl: "pending",
             })),
           }),
-      findings: spec.findings ?? [],
+      findings: [
+        ...(spec.findings ?? []),
+        ...certificateAlgorithmFindings(spec.files, spec.aliases),
+      ],
     },
   };
   writeFileSync(

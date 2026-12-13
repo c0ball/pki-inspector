@@ -323,6 +323,7 @@ async function readCsr(
     requestedExtensions,
     attributes,
     summary: {
+      isCA: summary.isCA,
       subjectAltNames: summary.subjectAltNames,
       keyUsage: summary.keyUsage,
       extKeyUsage: summary.extKeyUsage,

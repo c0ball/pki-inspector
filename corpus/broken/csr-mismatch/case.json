@@ -71,6 +71,14 @@
       {
         "code": "MATCH.EXTENSION_CHANGED",
         "ref": "csr->leaf"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
       }
     ],
     "certificates": [

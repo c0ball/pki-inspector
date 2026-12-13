@@ -64,6 +64,18 @@
       {
         "code": "CHAIN.MULTIPLE_PATHS",
         "ref": "leaf"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "link"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root-old"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root-new"
       }
     ],
     "certificates": [
