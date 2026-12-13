@@ -1,6 +1,6 @@
-# Befundkatalog (MVP)
+# Befundkatalog
 
-Stand: 08.12.2026 · alle 34 Codes umgesetzt (MVP, 0.1.0); Quellen verlinkt seit 0.2.0
+Stand: 13.12.2026 · 39 Codes: 34 aus dem MVP, 5 Algorithmus-Befunde seit 0.3.0 (Sprint 9); Quellen verlinkt seit 0.2.0
 
 Jeder Befund hat einen festen Code, einen festen Schweregrad und im Code-Katalog
 Texte auf Deutsch und Englisch: was gefunden wurde, warum das ein Problem ist,
@@ -14,11 +14,15 @@ sondern höchstens abgelöst.
 **Schweregrade:** Fehler (bricht die Verwendung), Warnung (bricht sie
 wahrscheinlich oder in manchen Clients), Hinweis (gut zu wissen).
 
-**Quellen:** Die Spalte „Quelle“ steht im Code als `source` (`document`,
-`section`). Seit Sprint 7 verlinkt die Oberfläche sie: RFCs auf
+**Quellen:** Die Spalte „Quelle“ steht im Code als `sources`, eine Liste aus
+`kind`, `document`, `section` und, seit Sprint 9, einer festen `url` (S-09-5).
+Seit Sprint 7 verlinkt die Oberfläche sie: RFCs auf
 `https://www.rfc-editor.org/rfc/rfcNNNN.html#section-X.Y`, Zusätze wie
 `(a)(1)` als Text dahinter, mehrere Abschnitte je ein Link, X.690 auf die
-Seite der ITU (`packages/core/src/findings/links.ts`).
+Seite der ITU (`packages/core/src/findings/links.ts`). Ankündigungen und
+Richtlinien (`implementation`, `guidance`, `cabf`) verlinkt sie auf die
+`url` aus dem Katalog; ohne `url` steht die Quelle als Text. URLs kommen nie
+aus Eingaben.
 
 Diese Liste ist der Entwurf; endgültig wird sie in der Planung des jeweiligen
 Sprints.
@@ -168,6 +172,45 @@ Key Usage, Extended Key Usage und Basic Constraints.
 | `MATCH.EXTENSION_CHANGED` | Kante CSR → Zertifikat | `oid`, `status` (`changed`, `missing`, `added`); je Erweiterung ein Befund |
 | `MATCH.KEY_UNMATCHED` | Key | – |
 | `MATCH.KEY_CHECK_UNAVAILABLE` | Key | `reason` (`encrypted`, `no-public-key`) |
+
+## Algorithmen
+
+| Code | Schweregrad | Befund | Quelle |
+| --- | --- | --- | --- |
+| `ALG.CA_KEY_P256_DISTRUST` | Warnung | CA-Zertifikat oder CSR mit `CA:TRUE` und einem Key auf P-256: Chrome vertraut solchen CA-Keys ab 15.03.2027 nicht mehr, Microsoft entfernt P-256-Roots (Windows 23.02.2027, Edge 15.03.2027) | Chrome, Microsoft Trusted Root Program |
+| `ALG.RSA_KEY_TOO_SMALL` | Fehler | RSA-Key unter 2048 Bit an Zertifikat, CSR oder Key | Baseline Requirements, 6.1.5 |
+| `ALG.SIGNATURE_SHA1` | Fehler | Zertifikat oder CSR mit SHA-1- oder MD5-Signatur, außer selbstsignierten Roots | Baseline Requirements, 7.1.3.2 |
+| `ALG.KEY_UNDER_SUSPICION` | Warnung | nur mit vorsorglicher Prüfung: Key auf einer Kurve, die das NSA-Advisory zur Inventur nennt (alle außer P-384 und P-521, dazu EdDSA); einmal je Key | NSA-Advisory (ohne Link), Mozilla |
+| `ALG.QUANTUM_DEADLINE` | Hinweis | nur mit vorsorglicher Prüfung: Zertifikat mit RSA-, EC- oder EdDSA-Key, das über Ende 2030 hinaus gilt | NIST IR 8547 |
+
+Umgesetzt seit Sprint 9 (S-09-2 bis S-09-9) in
+`packages/core/src/analysis/algorithms.ts`. Die drei ersten sind immer an, die
+zwei letzten nur mit dem Schalter „Vorsorgliche Prüfung“; im Katalog tragen
+sie `precautionary: true`. ML-DSA-Keys bekommen keinen dieser Befunde.
+
+### Parameter
+
+| Code | Bezug | Parameter |
+| --- | --- | --- |
+| `ALG.CA_KEY_P256_DISTRUST` | Zertifikat oder CSR | `role` (`root`, `intermediate`, `csr`), `chrome` und `microsoft` (`upcoming`, `in-effect` am Prüfzeitpunkt; Microsoft nach dem Windows-Termin), `asOf` |
+| `ALG.RSA_KEY_TOO_SMALL` | Objekt | `bits` |
+| `ALG.SIGNATURE_SHA1` | Zertifikat oder CSR | `algorithm` |
+| `ALG.KEY_UNDER_SUSPICION` | alle Objekte mit diesem Key, Zertifikate zuerst | `curve`, `asOf` |
+| `ALG.QUANTUM_DEADLINE` | Zertifikat | `deadline` (`2030` oder, ab 01.01.2036, `2035`), `notAfter`, `asOf` |
+
+### Stand der Hinweise und Aktualisierung
+
+Die Termine und Listen beruhen auf Ankündigungen und Richtlinien, nicht auf
+Standards, und ändern sich (Recherche:
+[Kryptolage Dezember 2026](../recherche/kryptolage-2026-12.md)). Die
+Konstante `ALGORITHM_GUIDANCE_DATE` nennt ihren Stand, zuerst 13.12.2026; die
+Texte der datierten Befunde, das Popover des Schalters und der About-Dialog
+zeigen ihn. Das Tool lädt nichts nach. Ändert sich die Lage:
+
+1. Termine und Listen in `algorithms.ts`, Texte und Quellen im Katalog
+   anpassen, `ALGORITHM_GUIDANCE_DATE` auf den neuen Stand setzen.
+2. Korpusfälle und Tabellentests (`algorithms.test.ts`) nachziehen.
+3. Patch-Release; der Tag veröffentlicht Image und Pages.
 
 ## Nicht im MVP
 

@@ -86,11 +86,11 @@ Jede Prüfung erzeugt Befunde im gleichen Format: Schweregrad (Fehler, Warnung, 
 | Pfadvalidierung (RFC 5280) | Basic Constraints, pathLenConstraint, keyCertSign, Laufzeiten, Name Constraints, EKU-Verkettung | „pathLen=0 an Intermediate A verbietet Intermediate B darunter“ | Must |
 | CSR ↔ Zertifikat ↔ Key | Gleicher Public Key, übernommene und veränderte SANs und Extensions | „SAN `api.intern` aus dem CSR fehlt im Zertifikat“ | Must |
 | Verwendung | Hostname/IP gegen SAN, EKU für Server/Client-Auth, Key Usage passend zum Algorithmus | „ECDSA-Zertifikat mit keyEncipherment“ | Should |
-| Best Practices | Schlüssellängen, Hash-Algorithmen, Laufzeiten, Seriennummer-Entropie, fehlende SKI/AKI | „RSA 2048 an einer Root mit 20 Jahren Laufzeit“ | Should |
+| Best Practices | Schlüssellängen, Hash-Algorithmen, Laufzeiten, Seriennummer-Entropie, fehlende SKI/AKI | „RSA 2048 an einer Root mit 20 Jahren Laufzeit“ | Should; Schlüssellängen, Hash-Algorithmen, P-256 an CAs und Quantenfristen seit 0.3.0 (Sprint 9, E21) |
 | Profile / Linting | zlint als WebAssembly (CA/B Forum TLS, RFC 5280, ETSI); eigene Unternehmensprofile als zusätzliche Regeln in TypeScript | „CN nicht in SANs enthalten“ | Could |
 | Sperrung | Zertifikat gegen geladene CRL prüfen, CRL-Signatur und -Aktualität | „CRL ist seit 3 Tagen abgelaufen“ | Could |
 
-**Algorithmen:** Das MVP unterstützt RSA mit 2048, 3072 und 4096 Bit (PKCS#1 v1.5 und PSS), ECDSA mit P-256, P-384 und P-521 sowie Ed25519, alles über WebCrypto. Als nächste Ausbaustufe folgt ML-DSA (FIPS 204) für Signaturen; ML-KEM und Composite-Zertifikate sind vorerst nicht geplant. Dafür ist eine JavaScript-Bibliothek nötig, weil WebCrypto ML-DSA noch nicht durchgängig anbietet. Brainpool und Ed448 sind optional.
+**Algorithmen:** Das MVP unterstützt RSA mit 2048, 3072 und 4096 Bit (PKCS#1 v1.5 und PSS), ECDSA mit P-256, P-384 und P-521 sowie Ed25519, alles über WebCrypto. Als nächste Ausbaustufe folgt ML-DSA (FIPS 204) für Signaturen, vorgezogen als Sprint S10 (W7); ML-KEM und Composite-Zertifikate sind vorerst nicht geplant. Dafür ist eine JavaScript-Bibliothek nötig, weil WebCrypto ML-DSA noch nicht durchgängig anbietet. Brainpool und Ed448 sind optional.
 
 ## Export und Hilfswerkzeuge
 

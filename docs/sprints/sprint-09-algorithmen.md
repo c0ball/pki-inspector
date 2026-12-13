@@ -1,6 +1,6 @@
 # Sprint 09: Algorithmen bewerten
 
-Stand: 13.12.2026 · abgestimmt
+Stand: 13.12.2026 · umgesetzt, Endabnahme und Tag `v0.3.0` stehen aus
 
 ## Ziel
 
@@ -146,4 +146,48 @@ Mockup-Prinzip steht in der Gestaltungsreferenz.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 13.12.2026 auf `sprint/09-algorithmen`, PR #24. Lokal grün:
+Lint, Typen, Lint-Probe, 319 Kern- und Korpustests (Abdeckung
+`packages/core` 94,4 % der Zeilen), 278 Web- und Komponententests, 198 Tests
+in `tools/corpus-gen`, E2E in drei Browsern, 94 Screenshot-Tests. Der Korpus
+hat 97 Fälle, 3 davon neu. 22 bestehende Fälle haben neue Erwartungen (21 mit
+P-256-CA, `algorithms/rsa-sizes`); jede ist zweifach gegengeprüft, mit
+OpenSSL und mit `node:crypto`. Größen unkomprimiert (gzip): Haupt-Bundle
+754,2 KiB (221,8 KiB), Worker 141,4 KiB (47,9 KiB); nach S8 waren es
+731,4 KiB und 137,4 KiB.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| SHA-1-Signaturen mit dem Korpus-Werkzeug | ja, mit dem eigenen Baukasten und `node:crypto` (`signer(key, { hash: "sha1" })`); MD5 prüft nur der Tabellentest, weil OpenSSL MD5-Kanten im Korpus-Test ablehnen würde |
+| Popover ohne neuen Inline-Style | ja; die E2E-Tests mit CSP-Prüfung und der Test für mobiles WebKit bleiben grün, ein neuer Hash ist nicht nötig |
+| `perf/fifty-certificates` mit Schalter | 13 bis 26 ms im Kern, mit und ohne Schalter; der E2E-Leistungstest bleibt grün |
+
+### Abweichungen vom Plan
+
+- **CA-CSR im Korpus:** Der Vault-Fall V8 ist ein RSA-CSR ohne beantragtes
+  Basic Constraints und bekommt den Befund zu Recht nicht. Den CSR für eine
+  P-256-CA deckt der neue Fall `algorithms/p256-ca-dates`.
+- **Erwartungen im Generator:** `writeCase` leitet die zwei immer aktiven
+  Befunde an Zertifikaten mit `node:crypto` ab, damit ein späterer Lauf sie
+  behält; ein neuer Test prüft das gegen jeden erzeugten Fall.
+- **NSA ohne Link:** Für das Advisory fand sich keine Primär-URL; es steht als
+  Quelle ohne Link, Mozilla und NIST sind verlinkt.
+- **Info-Button:** heißt „Explain precautionary checks“ statt „About …“, damit
+  er sich vom Button „About“ der Kopfleiste unterscheidet.
+- **Marken:** `ALG.SIGNATURE_SHA1` steht an der Zeile „Signature“, nicht an
+  „Public key“. In der Chain gibt es ein Symbol je Schweregrad statt je
+  Befund. Die Marken in den Details sind mindestens 24 px hoch (axe
+  `target-size`, WCAG 2.2).
+- **Tests:** Die Erkennungstests in `detect-engine.test.ts` blenden
+  `ALG.*`-Befunde aus, weil ihre Fixtures P-256-CAs enthalten. Der E2E-Test
+  „no view shows bytes of a private key“ klappt nur noch Befundzeilen auf, weil
+  auch der Info-Button `aria-expanded` trägt.
+
+### Offen
+
+- Endabnahme, dann Tag `v0.3.0` nach ausdrücklicher Freigabe.
+- S10: ML-DSA lesen und prüfen (W7).
+- Aus S8: Ob die öffentliche Seite ein Impressum oder eine
+  Datenschutzerklärung braucht, klärt der Projektinhaber.
