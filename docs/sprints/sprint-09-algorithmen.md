@@ -1,6 +1,6 @@
 # Sprint 09: Algorithmen bewerten
 
-Stand: 13.12.2026 · umgesetzt, Endabnahme und Tag `v0.3.0` stehen aus
+Stand: 13.12.2026 · abgeschlossen, veröffentlicht als `0.3.0`
 
 ## Ziel
 
@@ -136,17 +136,19 @@ Mockup-Prinzip steht in der Gestaltungsreferenz.
 
 ## Abnahme
 
-- [ ] Ein CA-Zertifikat mit P-256-Key zeigt `ALG.CA_KEY_P256_DISTRUST` mit den Terminen von Chrome und Microsoft, je nach Prüfzeitpunkt „ab“ oder „seit“; ein Leaf mit P-256-Key nicht.
-- [ ] RSA unter 2048 Bit und SHA-1-Signaturen melden einen Fehler; eine selbstsignierte Root mit SHA-1 nicht.
-- [ ] Mit eingeschaltetem Schalter erscheinen `ALG.KEY_UNDER_SUSPICION` (einmal je Key) und `ALG.QUANTUM_DEADLINE`; ausgeschaltet nicht. Die Wahl überlebt das Neuladen.
-- [ ] Alle neuen Quellen sind verlinkt und öffnen einen neuen Tab; die App stellt keine Anfrage.
-- [ ] Stand der Hinweise im Popover, in den Befundtexten und im About-Dialog.
-- [ ] Korpus grün, Katalog-Abdeckung für alle 39 Codes; E2E in drei Browsern, axe ohne Verstöße, keine CSP-Verstöße.
-- [ ] Version `0.3.0`; Endabnahme durch den Projektinhaber; Image und Pages nach dem Tag.
+- [x] Ein CA-Zertifikat mit P-256-Key zeigt `ALG.CA_KEY_P256_DISTRUST` mit den Terminen von Chrome und Microsoft, je nach Prüfzeitpunkt „ab“ oder „seit“; ein Leaf mit P-256-Key nicht.
+- [x] RSA unter 2048 Bit und SHA-1-Signaturen melden einen Fehler; eine selbstsignierte Root mit SHA-1 nicht.
+- [x] Mit eingeschaltetem Schalter erscheinen `ALG.KEY_UNDER_SUSPICION` (einmal je Key) und `ALG.QUANTUM_DEADLINE`; ausgeschaltet nicht. Die Wahl überlebt das Neuladen.
+- [x] Alle neuen Quellen sind verlinkt und öffnen einen neuen Tab; die App stellt keine Anfrage. Ausnahme: das NSA-Advisory steht ohne Link, weil es keine Primär-URL gab.
+- [x] Stand der Hinweise im Popover, in den Befundtexten und im About-Dialog.
+- [x] Korpus grün, Katalog-Abdeckung für alle 39 Codes; E2E in drei Browsern, axe ohne Verstöße, keine CSP-Verstöße.
+- [x] Version `0.3.0`; Endabnahme durch den Projektinhaber am 13.12.2026; Tag `v0.3.0` auf `315d8e8` nach ausdrücklicher Freigabe, CI-Lauf 49131750521 mit allen Jobs grün. Image-Tags `0.3.0`, `0.3`, `latest`, `sha-315d8e8`, Digest `sha256:fc7db3dcf20b61cd923381f1abd00071fadf52112835f7a86ca943761263af66`, amd64 und arm64 mit Version und Commit in den Labels. Auf Pages in Chromium, Firefox und WebKit geprüft: P-256-Befunde, Schalter, About mit `0.3.0`, Commit und Stand, keine CSP-Verstöße, Seite und Worker ohne Anfrage.
 
 ## Ergebnis
 
-Umgesetzt am 13.12.2026 auf `sprint/09-algorithmen`, PR #24. Lokal grün:
+Umgesetzt am 13.12.2026 auf `sprint/09-algorithmen`, PR #24. Endabnahme am
+13.12.2026 bestanden; PR #24 ist gemergt (`315d8e8`), der Tag `v0.3.0`
+veröffentlicht Image und Pages. Lokal grün:
 Lint, Typen, Lint-Probe, 319 Kern- und Korpustests (Abdeckung
 `packages/core` 94,4 % der Zeilen), 278 Web- und Komponententests, 198 Tests
 in `tools/corpus-gen`, E2E in drei Browsern, 94 Screenshot-Tests. Der Korpus
@@ -187,7 +189,6 @@ OpenSSL und mit `node:crypto`. Größen unkomprimiert (gzip): Haupt-Bundle
 
 ### Offen
 
-- Endabnahme, dann Tag `v0.3.0` nach ausdrücklicher Freigabe.
 - S10: ML-DSA lesen und prüfen (W7).
 - Aus S8: Ob die öffentliche Seite ein Impressum oder eine
   Datenschutzerklärung braucht, klärt der Projektinhaber.
