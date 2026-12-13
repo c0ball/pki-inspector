@@ -8,7 +8,7 @@ eine eigene Session im Dokument `sprint-NN-<thema>.md`.
 
 ```
 S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain
-                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0) ─► S8 Bereitstellung über GitHub Pages (0.2.1) ─► S9 Algorithmen bewerten (0.3.0)
+                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0) ─► S8 Bereitstellung über GitHub Pages (0.2.1) ─► S9 Algorithmen bewerten (0.3.0) ─► S10 ML-DSA (0.4.0)
 ```
 
 S5 und S6 hängen beide nur an S4. Geplant ist S5 vor S6, damit S6 die Abgleiche
@@ -315,6 +315,27 @@ Angestoßen am 13.12.2026 durch die Recherche
 Schalter wirkt und bleibt gespeichert; Quellen verlinkt ohne Anfrage der App;
 E2E in drei Browsern; Image und Pages mit `0.3.0`.
 
+## S10 · ML-DSA (nach dem MVP)
+
+**Ziel:** Version `0.4.0`. Zertifikate, CSRs und Private Keys mit ML-DSA-44,
+-65 und -87 (RFC 9881) werden gelesen, geprüft und abgeglichen, in allen drei
+Browsern gleich; „Extract CSR“ signiert auch mit ML-DSA-Keys. Vorgezogen nach
+W7 (Entscheidung in S9); Details im
+[Planungsdokument](sprint-10-ml-dsa.md).
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| reines ML-DSA nach RFC 9881 mit `@noble/post-quantum` im Kern | WebCrypto für ML-DSA (R5), SLH-DSA, ML-KEM, HashML-DSA, Composite |
+| Private Keys in allen drei Formaten, Abgleich, „Extract CSR“ | neue Befundcodes |
+| Korpus mit `node:crypto`, Gegenprobe mit OpenSSL 4.1.1 lokal | Gegenprobe mit OpenSSL in der CI |
+
+**Befunde:** keine neuen Codes; `INPUT.UNREADABLE` mit dem Grund
+`key-inconsistent`.
+
+**Abnahme:** ML-DSA-Chains mit „Signature valid“ in drei Browsern, Keys in
+drei Formaten abgeglichen, ML-DSA-CSR aus „Extract CSR“ von OpenSSL
+angenommen, keine Key-Bytes in Snapshots; Image und Pages mit `0.4.0`.
+
 ## Offene Punkte nach Sprint
 
 | Sprint | Punkte aus [offene-punkte.md](../architektur/offene-punkte.md) |
@@ -327,4 +348,5 @@ E2E in drei Browsern; Image und Pages mit `0.3.0`.
 | S6 | U5 Gegenüberstellung bei verschiedenen Keys |
 | S8 | U11 Zielgruppe (vorgezogen) |
 | S9 | W6 Nachtrag (Schalter gespeichert), W7 ML-DSA als S10 |
+| S10 | W7 umgesetzt; R5 WebCrypto für ML-DSA (neu) |
 | vor v1 | W5 Export und Speichern von Keys, W7 ML-DSA, W8 Quellen der Befunde, U2 Vertrauensanker |
