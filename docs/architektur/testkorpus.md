@@ -212,6 +212,16 @@ Unter `tools/corpus-gen/`:
   `algorithms/p256-ca-dates` stammen aus `src/analysis.ts`; SHA-1-Signaturen
   erzeugt der Baukasten mit `signer(key, { hash: "sha1" })`.
 
+- **ML-DSA** (Sprint 10, S-10-5): `src/analysis.ts` signiert mit
+  `node:crypto` (unabhängig von `@noble/post-quantum` in der Engine) und lässt
+  das lokale OpenSSL (3.5 oder neuer) die Key-Formate schreiben:
+  `algorithms/ml-dsa-44`, `-65` und `-87` (Root, Intermediate, Leaf, CSR,
+  Leaf-Key mit Seed, erweitertem Key und beidem), `algorithms/ml-dsa-mixed`
+  (ML-DSA unter ECDSA und umgekehrt), `broken/ml-dsa-signature-invalid` und
+  `broken/ml-dsa-key-inconsistent`. Die CSR-Gegenprobe überspringt
+  `openssl req -verify` für ML-DSA, wenn das OpenSSL ML-DSA nicht kennt (CI:
+  Ubuntu 24.04 mit OpenSSL 3.0); lokal prüft OpenSSL 4.1 sie.
+
 Die erzeugten Dateien werden committet. ECDSA-Signaturen sind zufällig, ein
 erneuter Lauf erzeugt also andere Bytes; die CI erzeugt den Korpus deshalb nicht
 neu, sondern testet gegen den committeten Stand. Der Generator bleibt jederzeit

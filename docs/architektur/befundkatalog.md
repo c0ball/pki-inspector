@@ -57,7 +57,7 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 | --- | --- | --- |
 | `INPUT.REPAIRED` | Fragment | `repairs`: Reparaturen, durch Komma getrennt (`escaped-newlines`, `missing-line-breaks`, `whitespace`, `line-length`, `padding`) |
 | `INPUT.UNRECOGNIZED` | Fragment oder Eingabe | `reason` (`binary-unknown`, `pem-label-unknown`, `openssh-key`, `json-without-pki`, `text-without-pki`, `der-unknown`), `firstBytes` (16 Bytes hex), `label` bei unbekanntem PEM-Label |
-| `INPUT.UNREADABLE` | Fragment | `reason` (`base64-invalid`, `pem-end-missing`, `der-truncated`, `der-invalid`, seit Sprint 3 `structure-invalid`), `firstBytes`, `type` |
+| `INPUT.UNREADABLE` | Fragment | `reason` (`base64-invalid`, `pem-end-missing`, `der-truncated`, `der-invalid`, seit Sprint 3 `structure-invalid`, seit Sprint 10 `key-inconsistent` für einen ML-DSA-Key, dessen Seed und erweiterter Key nicht zusammenpassen), `firstBytes`, `type` |
 | `INPUT.EXTENSION_UNREADABLE` | Objekt | `oid`, `reason` (`der-invalid`, `structure-invalid`); die Oberfläche zeigt den Namen aus dem OID-Verzeichnis |
 | `INPUT.NOT_YET_SUPPORTED` | Fragment | `type` (`pkcs12`, `crl`, `public-key`) |
 | `INPUT.PKCS7_EXTRA_CONTENT` | Fragment | `content` (`crl`, `signed-data`) |
@@ -72,7 +72,7 @@ Codes wie `base64-invalid` oder `certificate` über ihren Katalog (`reason.*`,
 | --- | --- | --- | --- |
 | `SIG.INVALID` | Fehler | Signatur passt nicht zum Key des möglichen Ausstellers, obwohl Name oder AKI passen | RFC 5280, 6.1.3 (a)(1) |
 | `SIG.SELF_INVALID` | Warnung | Selbstsignatur einer Root ist ungültig. Pfadprüfungen prüfen sie meist nicht, sie deutet aber auf eine beschädigte oder falsch gebaute Root hin | RFC 5280, 6.1.1 (d) |
-| `SIG.UNSUPPORTED` | Warnung | Signaturalgorithmus kann nicht geprüft werden, z. B. ML-DSA oder Brainpool | – |
+| `SIG.UNSUPPORTED` | Warnung | Signaturalgorithmus kann nicht geprüft werden, z. B. Brainpool oder SLH-DSA; ML-DSA prüft der Kern seit Sprint 10 selbst | – |
 | `SIG.CSR_INVALID` | Fehler | CSR-Signatur ungültig; der Besitz des Keys ist nicht belegt | RFC 2986, 3 und 4.2 |
 
 Umgesetzt seit Sprint 4 (S-04-2): `SIG.INVALID` nur, wenn kein möglicher

@@ -6,8 +6,9 @@ the browser: a strict Content Security Policy blocks network access for scripts,
 and nothing is stored except your language and theme.
 
 Use it online at <https://c0ball.github.io/pki-inspector/> or run the container
-yourself. Version 0.3.0 assesses key and signature algorithms; 0.2.1 publishes
-every release on GitHub Pages; 0.2.0 added links to the sources of findings and
+yourself. Version 0.4.0 reads and verifies ML-DSA, the post-quantum signature
+of FIPS 204; 0.3.0 assesses key and signature algorithms; 0.2.1 publishes every
+release on GitHub Pages; 0.2.0 added links to the sources of findings and
 “Extract CSR” to the MVP, which was accepted with 0.2.1 and never released as a
 version of its own.
 
@@ -26,6 +27,12 @@ version of its own.
   in the browser, every path with the preferred one marked, missing issuers as
   placeholders with their AIA URL, cross-signed and key-rollover certificates.
   The chain shows the paths of the selected object.
+- **Reads post-quantum signatures:** ML-DSA-44, -65 and -87 (RFC 9881) in
+  certificates, CSRs and private keys, the latter with the seed, the expanded
+  key or both. They are checked the same way in every browser, with
+  `@noble/post-quantum` in the analysis worker, because Firefox and Safari
+  have no ML-DSA in WebCrypto yet. The details show the security category and
+  the sizes; “Extract CSR” signs with ML-DSA keys too.
 - **Compares CSR, certificate and key:** same public key, subject, SANs and the
   requested extensions, as a table. A CSR can also be compared by hand with a
   certificate that has a different key.
@@ -80,12 +87,12 @@ the tool inside your own network, run the container.
 ## Run it yourself
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.3.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.4.0
 ```
 
 Then open <http://localhost:8080>.
 
-- **Image tags:** `0.3.0` and `0.3` for this release, `latest` for the newest
+- **Image tags:** `0.4.0` and `0.4` for this release, `latest` for the newest
   release, `main` and `sha-<commit>` for the current development state. The
   image is based on `nginxinc/nginx-unprivileged`, runs as an unprivileged
   user on port 8080, works with a read-only root file system and has a health
@@ -137,7 +144,7 @@ Then open <http://localhost:8080>.
   certificate will be deployed.
 - **Language and theme:** German or English, light, dark or as the system.
 
-## Limits of 0.3.0
+## Limits of 0.4.0
 
 - No path validation after RFC 5280 yet (basic constraints, path length, name
   constraints, key usage of CAs); the chain shows signatures, names and key IDs.
@@ -146,7 +153,10 @@ Then open <http://localhost:8080>.
 - The algorithm guidance is built in and cannot update itself: the app sends
   nothing, so it fetches nothing either.
 - No PKCS#12, no CRLs, no encrypted private keys (they are recognised and
-  reported), no ML-DSA.
+  reported).
+- Of the post-quantum methods only ML-DSA: SLH-DSA, ML-KEM, HashML-DSA and
+  composite certificates are named but not checked. For an ML-DSA key,
+  `openssl req` with the generated configuration needs OpenSSL 3.5 or newer.
 - No export of keys, and no new key pairs: a CSR comes from a loaded key or
   from your own key with the OpenSSL configuration. RSA-PSS keys get the
   configuration.
