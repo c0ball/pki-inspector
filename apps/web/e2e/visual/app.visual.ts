@@ -46,6 +46,66 @@ for (const theme of themes) {
     await expect(page).toHaveScreenshot(`app-framed-${theme}.png`);
   });
 
+  test(`precautionary checks on, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "algorithms/ec-p256/chain.pem");
+    await fixCheckTime(page);
+    await page.getByText("Precautionary checks", { exact: true }).click();
+    await page
+      .getByRole("button", { name: /Key on a curve under suspicion/u })
+      .first()
+      .click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-precautionary-${theme}.png`);
+  });
+
+  test(`precautionary popover, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await page
+      .getByRole("button", { name: "Explain precautionary checks" })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(
+      `app-precautionary-popover-${theme}.png`,
+      // The check time is "now" without inputs.
+      { mask: [page.getByText(/^checked at /u)] },
+    );
+  });
+
+  test(`algorithm mark in the details, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "algorithms/ec-p256/chain.pem");
+    await fixCheckTime(page);
+    await page
+      .getByRole("option", { name: /Algorithms EC-P256 Intermediate/u })
+      .click();
+    // The marks sit next to the key, further down in the details.
+    await page
+      .locator('[data-area="details"]')
+      .getByRole("heading", { name: "Public key" })
+      .scrollIntoViewIfNeeded();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-details-algorithm-${theme}.png`);
+  });
+
+  test(`Extract CSR from a P-256 CA, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "algorithms/ec-p256/chain.pem");
+    await fixCheckTime(page);
+    await page
+      .getByRole("option", { name: /Algorithms EC-P256 Intermediate/u })
+      .click();
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(page.getByText("About the key")).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-csr-algorithm-${theme}.png`);
+  });
+
   test(`filled inventory, ${theme}`, async ({ page }) => {
     await presetPreferences(page, { theme, locale: "en" });
     await page.goto(appUrl);
