@@ -4,7 +4,8 @@
  * algorithm. What WebCrypto cannot import or does not know is "unsupported",
  * never "invalid".
  */
-import { mlDsaParameters, verifyMlDsa } from "../crypto/mldsa.ts";
+import { verifyMlDsa } from "../crypto/mldsa.ts";
+import { mlDsaParameters } from "../crypto/mldsaParameters.ts";
 import type {
   CryptoBackend,
   HashName,

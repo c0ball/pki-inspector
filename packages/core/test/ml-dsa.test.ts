@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
-  mlDsaParameters,
+  mlDsaLengths,
   readMlDsaPrivateKey,
   signMlDsa,
   verifyMlDsa,
 } from "../src/crypto/mldsa.ts";
+import { mlDsaParameters } from "../src/crypto/mldsaParameters.ts";
 import { content, encodeDer, encodeOid, readNode } from "../src/detect/der.ts";
 import { createEngine } from "../src/engine.ts";
 import type { CertificateObject } from "../src/index.ts";
@@ -62,6 +63,8 @@ describe("ML-DSA parameter sets (S-10-6)", () => {
       publicKey,
       signature,
     });
+    // The plain table of the interface agrees with the library.
+    expect(mlDsaLengths(oid)).toMatchObject({ publicKey, signature });
   });
 
   test.each([
