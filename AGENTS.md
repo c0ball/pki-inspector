@@ -69,7 +69,7 @@ pnpm lint:probe      # proves boundary, SPDX and raw-HTML rules fire
 pnpm test            # unit, corpus, component tests
 pnpm build
 pnpm e2e             # Playwright, three browsers, against vite preview
-pnpm design          # design gallery with hot reload on http://localhost:5174
+pnpm design          # design gallery (components, mockups, live screens) on http://localhost:5174
 pnpm visual          # screenshot tests in the pinned Playwright container (Docker)
 pnpm visual:update   # rewrite screenshot baselines; look at every changed image
 ```

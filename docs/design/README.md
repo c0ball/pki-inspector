@@ -155,7 +155,9 @@ Galerie in allen Zuständen zu sehen.
 | SegmentedControl | `SegmentedControl.tsx` | eine Wahl aus wenigen (Sprache, Theme, Filter), optional mit Zähler |
 | Tabs | `Tabs.tsx` | Ansichten desselben Objekts (Details, Abgleich) |
 | Tooltip, IconButton | `Tooltip.tsx`, `IconButton.tsx` | Symbol-Schaltfläche, deren Name zugleich Tooltip ist |
-| Dialog | `Dialog.tsx` | modal, dimmt das Fenster, Escape schließt; mit `primary` wird Schließen zu „Abbrechen“ und die Hauptaktion steht am Ende |
+| Dialog | `Dialog.tsx` | modal, dimmt das Fenster, Escape schließt; mit `primary` wird Schließen zu „Abbrechen“ und die Hauptaktion steht am Ende; `size="wide"` lässt 64 Zeichen PEM je Zeile Platz (S-07-5) |
+| Switch | `Switch.tsx` | Option, die sofort wirkt, etwa die vorsorgliche Prüfung (S-09-7) |
+| InfoPopover | `InfoPopover.tsx` | Info-Symbol mit erklärendem Popover (S-09-11) |
 | Notice | `Notice.tsx` | Hinweis an der Eingabe oder über der Arbeitsfläche |
 | Loading | `Loading.tsx` | Ladezustand mit Verzögerung |
 | ObjectList | `ObjectList.tsx` | Bestand mit Einfachauswahl, Pfeiltasten bewegen die Auswahl |
@@ -372,6 +374,48 @@ Screenshot-Tests: `app-details-ml-dsa-*.png`, `app-chain-ml-dsa-mixed-*.png`
 und `app-csr-ml-dsa-*.png` in hell und dunkel; im CSR-Bild ist der PEM-Block
 maskiert, weil ML-DSA mit Zufallsanteil signiert.
 
+## Live-Screens
+
+Seit S6 kamen Ansichten ohne eigenes Mockup dazu. Die Galerie zeigt sie als
+Live-Screens ab 12, in der Gruppe „Live screens“. Anders als die Mockups
+01–11, die festhalten, wonach gebaut wurde, rendern sie die echte App mit der
+echten Engine und ändern sich daher mit ihr:
+
+- `LiveScreen` in `apps/web/design/live/` leert die Stores, installiert einen
+  In-Memory-Client (`src/worker/inMemoryClient.ts`, derselbe wie in den
+  Komponententests) und rendert `App`. Die Engine läuft dabei auf der Seite,
+  nie im Worker; die App selbst nutzt diesen Client nie.
+- Jeder Screen lädt Dateien aus dem Korpus (nur Testmaterial), prüft zum
+  15.06.2027, 10:00 UTC und stellt seinen Zustand selbst her: Objekt wählen,
+  Schalter setzen, Schaltfläche drücken, Feld ausfüllen, Bereich scrollen.
+  Schaltflächen findet er über die UI-Texte der eingestellten Sprache, daher
+  funktionieren alle Screens auch mit `?lang=de`.
+- Ein per Skript ausgelöster Klick gilt für den Browser und für React Aria als
+  Tastatureingabe; der Button, den ein Dialog fokussiert, zeigte dann einen
+  Fokusring. Die Vorbereitung setzt den Fokus im Dialog deshalb ohne Ring
+  neu, wie nach einem Mausklick.
+- `data-live="ready"` markiert das Ende der Vorbereitung; darauf warten die
+  Screenshot-Tests in `apps/web/e2e/visual/live.visual.ts`.
+
+| Ansicht | aus | Eingaben aus `corpus/` | Hell | Dunkel |
+| --- | --- | --- | --- | --- |
+| 12 Server-Chain mit OpenSSL holen, Host ausgefüllt | S6 | – | [hell](../../apps/web/e2e/visual/__screenshots__/live-12-openssl-hint-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-12-openssl-hint-dark.png) |
+| 13a CSR extrahieren, mit dem geladenen Key signiert | S7 | `broken/csr-mismatch`: `chain.pem`, `key.pem` | [hell](../../apps/web/e2e/visual/__screenshots__/live-13a-csr-signed-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-13a-csr-signed-dark.png) |
+| 13b CSR extrahieren als OpenSSL-Konfiguration, mit „About the key“ | S7, S9 | `algorithms/ec-p256/chain.pem` | [hell](../../apps/web/e2e/visual/__screenshots__/live-13b-csr-config-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-13b-csr-config-dark.png) |
+| 14 Befund mit Quellen, vorsorgliche Prüfung an | S9 | `algorithms/precautionary`: `chain.pem`, `ed25519.pem`, `rsa.pem` | [hell](../../apps/web/e2e/visual/__screenshots__/live-14-finding-sources-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-14-finding-sources-dark.png) |
+| 15 Algorithmus-Marken in Details und Chain, vorsorgliche Prüfung an | S9 | `algorithms/ec-p256/chain.pem` | [hell](../../apps/web/e2e/visual/__screenshots__/live-15-algorithm-marks-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-15-algorithm-marks-dark.png) |
+| 16 ML-DSA-Details und gemischte Chain | S10 | `algorithms/ml-dsa-mixed`: `chain-a.pem`, `chain-b.pem` | [hell](../../apps/web/e2e/visual/__screenshots__/live-16-ml-dsa-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-16-ml-dsa-dark.png) |
+| 17a Startseite im Frame einer fremden Seite | S8 | – | [hell](../../apps/web/e2e/visual/__screenshots__/live-17a-framed-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-17a-framed-dark.png) |
+| 17b Startseite ohne sicheren Kontext | S1, S8 | – | [hell](../../apps/web/e2e/visual/__screenshots__/live-17b-insecure-context-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-17b-insecure-context-dark.png) |
+| 18 Über PKI Inspector | S1, S8, S9 | – | [hell](../../apps/web/e2e/visual/__screenshots__/live-18-about-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-18-about-dark.png) |
+
+In 13a ist der PEM-Block maskiert (ECDSA signiert mit Zufallsanteil), in 18
+der Commit, der sich mit jedem Build ändert. Neuer Live-Screen: ein
+`LiveSetup` mit Eingaben und `prepare` in
+`apps/web/design/screens/LiveScreens.tsx`, ein Eintrag in
+`apps/web/design/pages/registry.ts` und in `live.visual.ts`, dann
+`pnpm visual:update` und die Bilder ansehen.
+
 ## Galerie und Screenshot-Tests
 
 ```sh
@@ -383,6 +427,15 @@ pnpm visual:update     # Baselines neu schreiben (Bilder prüfen, dann committen
 - Die Galerie ist ein eigener Vite-Einstieg (`apps/web/design/`), gebaut nach
   `apps/web/dist/design`, mit derselben CSP wie die App und nicht im Image.
   `?theme=light|dark` und `?lang=de|en` legen Darstellung und Sprache fest.
+- Gruppen und Routen: „Foundations“ (`#/foundations/…`), „Components“
+  (`#/components/…`, darunter seit dem Galerie-Update nach S10 die Seite
+  „Chain“ mit dem Rückgrat), „Screens“ mit Referenz und Mockups 01–11 und
+  „Live screens“ ab 12 (beide `#/screens/…`). Screens öffnen in voller
+  Größe; zurück geht es mit dem Zurück-Knopf des Browsers. Beispiel:
+  `http://localhost:5174/?theme=dark&lang=de#/screens/16-ml-dsa`.
+- Baselines: die der Mockups sind die Bilder in `docs/design/mockups`, alle
+  übrigen (Galerie-Seiten, Live-Screens, App) liegen neben den Tests in
+  `apps/web/e2e/visual/__screenshots__`.
 - Die Screenshot-Tests laufen immer im Image aus
   `apps/web/config/visual-image.ts`, lokal per Docker und in der CI als Job
   `visual`. Nur so stimmen Schriften und Kantenglättung auf allen Rechnern
