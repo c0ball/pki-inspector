@@ -326,6 +326,8 @@ export const messagesEn = {
     "Provided as is, without warranty. Check important results yourself.",
   "about.close": "Close",
 
+  "footer.version": "Version {version}",
+
   "insecure.title": "Secure connection required",
   "insecure.body":
     "PKI Inspector needs the browser’s cryptography interface (WebCrypto). Browsers only provide it on secure origins: HTTPS or localhost.",
