@@ -147,6 +147,7 @@ Galerie in allen Zuständen zu sehen.
 | --- | --- | --- |
 | Panel | `Panel.tsx` | Bereich der Arbeitsfläche mit Kopf aus Material |
 | Workspace | `app/Workspace.tsx` | Anordnung der vier Bereiche, schmal untereinander |
+| AppFooter | `app/AppFooter.tsx` | Fußzeile über die ganze Breite im Fenstermaterial: „Version 0.4.0 (dff97c0)“ in Fußnotengröße und Sekundärfarbe, der Commit mit 7 Stellen in Mono, ohne bekannten Commit nur die Version; rechts Platz für spätere Links |
 | EmptyState, ErrorState | `StateMessage.tsx` | sagt, was hier erscheint, oder was schiefging und was zu tun ist |
 | StatusMark | `status/StatusMark.tsx` | Zustand als Zeile, Abzeichen oder Symbol |
 | RoleIcon, RoleBadge | `icons/RoleIcon.tsx` | Root, Intermediate, Leaf, CSR, Key, fehlender Aussteller |
@@ -409,8 +410,8 @@ echten Engine und ändern sich daher mit ihr:
 | 17b Startseite ohne sicheren Kontext | S1, S8 | – | [hell](../../apps/web/e2e/visual/__screenshots__/live-17b-insecure-context-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-17b-insecure-context-dark.png) |
 | 18 Über PKI Inspector | S1, S8, S9 | – | [hell](../../apps/web/e2e/visual/__screenshots__/live-18-about-light.png) | [dunkel](../../apps/web/e2e/visual/__screenshots__/live-18-about-dark.png) |
 
-In 13a ist der PEM-Block maskiert (ECDSA signiert mit Zufallsanteil), in 18
-der Commit, der sich mit jedem Build ändert. Neuer Live-Screen: ein
+In 13a ist der PEM-Block maskiert (ECDSA signiert mit Zufallsanteil). Neuer
+Live-Screen: ein
 `LiveSetup` mit Eingaben und `prepare` in
 `apps/web/design/screens/LiveScreens.tsx`, ein Eintrag in
 `apps/web/design/pages/registry.ts` und in `live.visual.ts`, dann
@@ -436,6 +437,12 @@ pnpm visual:update     # Baselines neu schreiben (Bilder prüfen, dann committen
 - Baselines: die der Mockups sind die Bilder in `docs/design/mockups`, alle
   übrigen (Galerie-Seiten, Live-Screens, App) liegen neben den Tests in
   `apps/web/e2e/visual/__screenshots__`.
+- Fußzeile und About-Dialog zeigen den Commit des Builds. Für die
+  Screenshots bauen App und Galerie mit festem `APP_COMMIT=0123456789ab`
+  (`playwright.visual.config.ts`), lokal wie in der CI; so ändern sich die
+  Bilder nicht mit jedem Commit. Die Version wechselt mit jedem Release;
+  das liegt unter der Toleranz, die Bilder dürfen bis zur nächsten echten
+  Änderung die alte Version zeigen.
 - Die Screenshot-Tests laufen immer im Image aus
   `apps/web/config/visual-image.ts`, lokal per Docker und in der CI als Job
   `visual`. Nur so stimmen Schriften und Kantenglättung auf allen Rechnern
