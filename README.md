@@ -6,11 +6,11 @@ the browser: a strict Content Security Policy blocks network access for scripts,
 and nothing is stored except your language and theme.
 
 Use it online at <https://c0ball.github.io/pki-inspector/> or run the container
-yourself. Version 0.4.0 reads and verifies ML-DSA, the post-quantum signature
-of FIPS 204; 0.3.0 assesses key and signature algorithms; 0.2.1 publishes every
-release on GitHub Pages; 0.2.0 added links to the sources of findings and
-“Extract CSR” to the MVP, which was accepted with 0.2.1 and never released as a
-version of its own.
+yourself. Version 0.4.1 shows its version and commit in the footer; 0.4.0
+reads and verifies ML-DSA, the post-quantum signature of FIPS 204; 0.3.0
+assesses key and signature algorithms; 0.2.1 publishes every release on GitHub
+Pages; 0.2.0 added links to the sources of findings and “Extract CSR” to the
+MVP, which was accepted with 0.2.1 and never released as a version of its own.
 
 ## What it does
 
@@ -87,12 +87,12 @@ the tool inside your own network, run the container.
 ## Run it yourself
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.4.0
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.4.1
 ```
 
 Then open <http://localhost:8080>.
 
-- **Image tags:** `0.4.0` and `0.4` for this release, `latest` for the newest
+- **Image tags:** `0.4.1` and `0.4` for this release, `latest` for the newest
   release, `main` and `sha-<commit>` for the current development state. The
   image is based on `nginxinc/nginx-unprivileged`, runs as an unprivileged
   user on port 8080, works with a read-only root file system and has a health
@@ -144,7 +144,7 @@ Then open <http://localhost:8080>.
   certificate will be deployed.
 - **Language and theme:** German or English, light, dark or as the system.
 
-## Limits of 0.4.0
+## Limits of 0.4.1
 
 - No path validation after RFC 5280 yet (basic constraints, path length, name
   constraints, key usage of CAs); the chain shows signatures, names and key IDs.
