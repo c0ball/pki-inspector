@@ -213,3 +213,28 @@ for (const theme of ["light", "dark"] as const) {
     expect(await violations(page)).toEqual([]);
   });
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`no WCAG AA violations in the details of ML-DSA and its CSR, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await addCorpusFiles(
+      page,
+      "algorithms/ml-dsa-65/chain.pem",
+      "algorithms/ml-dsa-65/key-both.pem",
+    );
+    await page
+      .getByRole("option", { name: /^ml-dsa-65\.algorithms\.example\.test/u })
+      .click();
+    await expect(page.getByText("3 of 5 (FIPS 204)")).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
+}
