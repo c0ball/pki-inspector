@@ -74,11 +74,16 @@ jobs:
           # nginx's default error page from the base image, not part of the app.
           rm -f site/50x.html
           ls -la site
+      # One artifact per attempt: a re-run of this job uploads again, and
+      # deploy-pages stops when a run holds two artifacts of the same name.
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Check that Pages serves the uploaded index.html
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
