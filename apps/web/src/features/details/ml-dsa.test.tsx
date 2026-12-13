@@ -60,7 +60,7 @@ describe("ML-DSA in the details (S-10-6)", () => {
     await expect.element(screen.getByText("3 of 5 (FIPS 204)")).toBeVisible();
     await expect
       .element(
-        screen.getByText("public key 1,952 bytes, signature 3,309 bytes"),
+        screen.getByText("Public key 1,952 bytes, signature 3,309 bytes"),
       )
       .toBeVisible();
     // Verified in the core, so no finding says it cannot be checked.

@@ -508,7 +508,7 @@ export const messagesEn = {
   "details.securityCategoryValue": "{category} of 5 (FIPS 204)",
   "details.sizes": "Sizes",
   "details.sizesValue":
-    "public key {publicKey} bytes, signature {signature} bytes",
+    "Public key {publicKey} bytes, signature {signature} bytes",
   "csr.mlDsaOpenssl":
     "For an ML-DSA key, openssl req needs OpenSSL 3.5 or newer.",
   "reason.key-inconsistent": "seed and expanded key do not belong together",
