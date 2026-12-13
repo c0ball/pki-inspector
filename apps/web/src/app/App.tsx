@@ -10,6 +10,7 @@ import { usePrecautionarySync } from "../features/algorithms/usePrecautionarySyn
 import { useApplyPreferences } from "../features/preferences/useApplyPreferences.ts";
 import { useT } from "../i18n/useT.ts";
 import { useEngine } from "../state/engine.ts";
+import { AppFooter } from "./AppFooter.tsx";
 import { AppHeader } from "./AppHeader.tsx";
 import { EngineErrorBanner } from "./EngineErrorBanner.tsx";
 import { hasComparisonTab } from "../features/comparison/comparisonInfo.ts";
@@ -57,6 +58,7 @@ export function App() {
             <FindingsPanel />
           </Workspace>
         </main>
+        <AppFooter />
       </div>
     </I18nProvider>
   );

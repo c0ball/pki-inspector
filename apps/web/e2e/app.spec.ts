@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { devices, expect, test } from "@playwright/test";
+import { resolveBuildInfo } from "../config/build-info.ts";
 import { allowedInlineStyles } from "../config/security-headers.ts";
 import { trackCspViolations, trackErrors } from "./support.ts";
 
@@ -32,6 +33,25 @@ test.describe("app shell", () => {
     expect(lateRequests).toEqual([]);
     expect(await cspViolations()).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  test("shows the build's version and commit in the footer", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    // The container's build knows its commit even where git does not run,
+    // so the About dialog of the same build is the reference.
+    await page.getByRole("button", { name: "About" }).click();
+    const commit =
+      (await page.getByRole("dialog").locator("code").textContent()) ?? "";
+    await page.keyboard.press("Escape");
+
+    const { version } = resolveBuildInfo();
+    await expect(page.getByRole("contentinfo")).toHaveText(
+      /^[0-9a-f]{12}$/u.test(commit)
+        ? `Version ${version} (${commit.slice(0, 7)})`
+        : `Version ${version}`,
+    );
   });
 
   test("keeps language and theme after a reload", async ({ page }) => {

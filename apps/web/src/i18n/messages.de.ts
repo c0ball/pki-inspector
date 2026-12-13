@@ -322,6 +322,8 @@ export const messagesDe = {
   "about.warranty": "Ohne Gewähr. Prüfe wichtige Ergebnisse selbst nach.",
   "about.close": "Schließen",
 
+  "footer.version": "Version {version}",
+
   "insecure.title": "Sichere Verbindung erforderlich",
   "insecure.body":
     "PKI Inspector braucht die Kryptografie-Schnittstelle des Browsers (WebCrypto). Browser stellen sie nur auf sicheren Ursprüngen bereit: HTTPS oder localhost.",
