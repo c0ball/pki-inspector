@@ -133,8 +133,10 @@ test.describe("comparison", () => {
         await tab.click();
       }
     }
+    // Rows only: the info button of the precautionary checks also has
+    // aria-expanded, and its popover would cover the list.
     for (const row of await findings(page)
-      .locator("button[aria-expanded]")
+      .locator("[data-finding-key] > button")
       .all()) {
       await row.click();
     }

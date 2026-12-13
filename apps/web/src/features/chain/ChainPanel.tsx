@@ -5,6 +5,12 @@
  * the link checks on the edges. Renders the model from `chainView`.
  */
 import {
+  algorithmFindingsOf,
+  KEY_CODES,
+  markLabel,
+  SIGNATURE_CODES,
+} from "../algorithms/marks.ts";
+import {
   validityAt,
   type CertificateObject,
   type ObjectId,
@@ -204,11 +210,24 @@ function useNodeText(snapshot: Snapshot, id: string, compact: boolean) {
     node.role === "root" || node.role === "self-signed-leaf"
       ? node.selfSignature
       : undefined;
+  // Algorithm findings beside the algorithm, errors and warnings only (S-09-8).
+  const algorithmMarks = algorithmFindingsOf(snapshot, certificate.id, [
+    ...KEY_CODES,
+    ...SIGNATURE_CODES,
+  ]).filter((finding) => finding.severity !== "info");
   return {
     marker,
     meta: (
       <>
         <span>{compact ? meta.replace(/^, /u, "") : meta}</span>
+        {algorithmMarks.map((finding) => (
+          <StatusMark
+            key={finding.code}
+            state={finding.severity}
+            label={markLabel(finding, t, locale)}
+            variant="symbol"
+          />
+        ))}
         {self !== undefined && self !== "valid" && (
           <StatusMark
             state={signatureState[self] ?? "info"}

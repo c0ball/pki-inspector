@@ -4,6 +4,7 @@ import { render } from "vitest-browser-react";
 import mismatchChain from "../../../../../corpus/broken/csr-mismatch/chain.pem?raw";
 import mismatchKey from "../../../../../corpus/broken/csr-mismatch/key.pem?raw";
 import namesChain from "../../../../../corpus/formats/names-csr-config/chain.pem?raw";
+import ecChain from "../../../../../corpus/algorithms/ec-p256/chain.pem?raw";
 import brokenLeaf from "../../../../../corpus/broken/signature-invalid/leaf.pem?raw";
 import brokenChain from "../../../../../corpus/broken/signature-invalid/chain.pem?raw";
 import { useDetailsView } from "../../state/detailsView.ts";
@@ -126,5 +127,48 @@ describe("source links", () => {
     await expect.element(link).toHaveAttribute("target", "_blank");
     await expect.element(link).toHaveAttribute("rel", "noopener noreferrer");
     await expect.element(screen.getByText("(a)(1)")).toBeVisible();
+  });
+
+  test("from a P-256 CA it names the key's finding and a command for a new key (S-09-10)", async () => {
+    const screen = await render(<Workspace />);
+    await paste(ecChain);
+    const intermediate = useEngine
+      .getState()
+      .snapshot.objects.find(
+        (object) =>
+          object.kind === "certificate" &&
+          "subject" in object &&
+          object.subject.display.includes("Intermediate"),
+      );
+    useSelection.getState().select(intermediate?.id ?? null);
+    await screen.getByRole("button", { name: "Extract CSR" }).click();
+    const dialog = screen.getByRole("dialog", {
+      name: "CSR from this certificate",
+    });
+    await expect
+      .element(dialog.getByRole("heading", { name: "About the key" }))
+      .toBeVisible();
+    await expect
+      .element(
+        dialog.getByText(
+          "CA key on P-256: Chrome and Microsoft withdraw trust",
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(dialog.getByText(/A CSR with the same key carries this over/u))
+      .toBeVisible();
+    const commands = dialog
+      .getByText(/^openssl /u)
+      .elements()
+      .map((element) => element.textContent);
+    const newKey = commands.find((command) => command.includes("genpkey"));
+    const request = commands.find((command) => command.includes("req -new"));
+    expect(newKey).toMatch(
+      /^openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out (\S+\.key)$/u,
+    );
+    // The new key file is the one the request command takes (S-07-3).
+    const file = /-out (\S+\.key)$/u.exec(newKey ?? "")?.[1] ?? "";
+    expect(request).toContain(`-key ${file} `);
   });
 });

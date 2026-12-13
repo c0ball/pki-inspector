@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Details of a CSR (mockup 10, S-03-24): what it requests, never a secret. */
+import { AlgorithmMarks } from "../algorithms/AlgorithmMarks.tsx";
+import { KEY_CODES, SIGNATURE_CODES } from "../algorithms/marks.ts";
 import { oidName, type CsrObject, type Snapshot } from "@pki-inspector/core";
 import { RoleBadge } from "../../components/icons/RoleIcon.tsx";
 import { Fields, Section } from "../../components/values/Fields.tsx";
@@ -54,11 +56,21 @@ export function CsrView({
           fields={[
             {
               label: t("details.algorithm"),
-              value: algorithmLabel(csr.publicKey),
+              value: (
+                <>
+                  {algorithmLabel(csr.publicKey)}
+                  <AlgorithmMarks objectId={csr.id} codes={KEY_CODES} />
+                </>
+              ),
             },
             {
               label: t("details.signature"),
-              value: csr.signatureAlgorithm.name ?? csr.signatureAlgorithm.oid,
+              value: (
+                <>
+                  {csr.signatureAlgorithm.name ?? csr.signatureAlgorithm.oid}
+                  <AlgorithmMarks objectId={csr.id} codes={SIGNATURE_CODES} />
+                </>
+              ),
             },
           ]}
         />

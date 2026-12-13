@@ -1,20 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
+import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import {
-  ArrowSquareOutIcon,
-  CaretDownIcon,
-  CaretRightIcon,
-} from "@phosphor-icons/react";
-import {
+  ALGORITHM_GUIDANCE_DATE,
   findingDefinition,
   findingTextsDe,
   findingTextsEn,
-  sourceParts,
   type Finding,
-  type FindingSource,
   type Severity,
 } from "@pki-inspector/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { InfoPopover } from "../../components/InfoPopover.tsx";
 import { Panel } from "../../components/Panel.tsx";
+import { Switch } from "../../components/Switch.tsx";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { EmptyState } from "../../components/StateMessage.tsx";
 import { StatusMark } from "../../components/status/StatusMark.tsx";
@@ -22,7 +19,8 @@ import { formatMessage } from "../../i18n/i18n.ts";
 import { useT } from "../../i18n/useT.ts";
 import { usePreferences } from "../../state/preferences.ts";
 import { useEngine } from "../../state/engine.ts";
-import { formatDateTime } from "../../components/format/date.ts";
+import { formatDate, formatDateTime } from "../../components/format/date.ts";
+import { useFindingFocus } from "../../state/findingFocus.ts";
 import { useSelection } from "../../state/selection.ts";
 import {
   localParams,
@@ -30,40 +28,42 @@ import {
   subjectOf,
 } from "../inventory/describe.ts";
 import styles from "./FindingsPanel.module.css";
+import { SourceLinks } from "./SourceLinks.tsx";
 
-/**
- * The source of a finding with links to look it up (V-07-2, S-07-6). A link
- * opens a new tab; the app itself makes no request.
- */
-function SourceLinks({ source }: { readonly source: FindingSource }) {
+/** Sources the popover of the precautionary checks names (S-09-11). */
+const precautionarySources = [
+  ...(findingDefinition("ALG.KEY_UNDER_SUSPICION").sources ?? []),
+  ...(findingDefinition("ALG.QUANTUM_DEADLINE").sources ?? []),
+];
+
+/** Switch and explanation of the precautionary checks (S-09-7, S-09-11). */
+function PrecautionaryControl() {
   const t = useT();
+  const locale = usePreferences((state) => state.locale);
+  const on = usePreferences((state) => state.precautionary);
+  const setOn = usePreferences((state) => state.setPrecautionary);
   return (
-    <>
-      {sourceParts(source).map((part, index) =>
-        part.kind === "text" ? (
-          <span key={index}>{part.text}</span>
-        ) : (
-          <a
-            key={index}
-            className={styles.sourceLink}
-            href={part.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={
-              part.section === undefined
-                ? t("findings.documentLink", { document: part.document })
-                : t("findings.sectionLink", {
-                    document: part.document,
-                    section: part.section,
-                  })
-            }
-          >
-            {part.text}
-            <ArrowSquareOutIcon aria-hidden className={styles.external} />
-          </a>
-        ),
-      )}
-    </>
+    <span className={styles.precautionary}>
+      <Switch isSelected={on} onChange={setOn}>
+        {t("precautionary.label")}
+      </Switch>
+      <InfoPopover
+        label={t("precautionary.about")}
+        title={t("precautionary.label")}
+      >
+        <p>{t("precautionary.what")}</p>
+        <p>{t("precautionary.caveat")}</p>
+        <p>
+          {t("precautionary.asOf", {
+            date: formatDate(ALGORITHM_GUIDANCE_DATE, locale),
+          })}
+        </p>
+        <p className={styles.popoverSources}>
+          {t("findings.sources")}:{" "}
+          <SourceLinks sources={precautionarySources} />
+        </p>
+      </InfoPopover>
+    </span>
   );
 }
 
@@ -98,6 +98,35 @@ export function FindingsPanel() {
       ? all
       : all.filter(({ finding }) => finding.severity === filter);
 
+  // A mark elsewhere asks to open one of the findings of an object (S-09-8).
+  const request = useFindingFocus((state) => state.request);
+  const done = useFindingFocus((state) => state.done);
+  useEffect(() => {
+    if (request === null) {
+      return;
+    }
+    done();
+    const match = all.find(
+      ({ finding }) =>
+        finding.code === request.code &&
+        finding.refs.some(
+          (ref) => ref.kind === "object" && ref.id === request.objectId,
+        ),
+    );
+    if (match === undefined) {
+      return;
+    }
+    setFilter("all");
+    setOpen(match.key);
+    requestAnimationFrame(() => {
+      const row = document.querySelector<HTMLButtonElement>(
+        `[data-finding-key="${match.key}"] button`,
+      );
+      row?.scrollIntoView({ block: "nearest" });
+      row?.focus();
+    });
+  }, [request, done, all]);
+
   const render = (finding: Finding, text: string): string =>
     formatMessage(locale, text, localParams(snapshot, finding, t, locale));
   const checkedAt = formatDateTime(snapshot.validationTime, locale);
@@ -107,28 +136,35 @@ export function FindingsPanel() {
       area="findings"
       title={t("panel.findings.title")}
       tools={
-        all.length === 0 ? undefined : (
-          <SegmentedControl
-            size="small"
-            aria-label={t("findings.filter")}
-            items={[
-              { id: "all", label: t("findings.all"), count: all.length },
-              {
-                id: "error",
-                label: t("findings.errors"),
-                count: count("error"),
-              },
-              {
-                id: "warning",
-                label: t("findings.warnings"),
-                count: count("warning"),
-              },
-              { id: "info", label: t("findings.notes"), count: count("info") },
-            ]}
-            selected={filter}
-            onChange={setFilter}
-          />
-        )
+        <span className={styles.tools}>
+          <PrecautionaryControl />
+          {all.length > 0 && (
+            <SegmentedControl
+              size="small"
+              aria-label={t("findings.filter")}
+              items={[
+                { id: "all", label: t("findings.all"), count: all.length },
+                {
+                  id: "error",
+                  label: t("findings.errors"),
+                  count: count("error"),
+                },
+                {
+                  id: "warning",
+                  label: t("findings.warnings"),
+                  count: count("warning"),
+                },
+                {
+                  id: "info",
+                  label: t("findings.notes"),
+                  count: count("info"),
+                },
+              ]}
+              selected={filter}
+              onChange={setFilter}
+            />
+          )}
+        </span>
       }
       detail={
         all.length === 0
@@ -146,11 +182,12 @@ export function FindingsPanel() {
           {findings.map(({ finding, key }) => {
             const text = texts[finding.code];
             const expanded = open === key;
-            const source = findingDefinition(finding.code).source;
+            const sources = findingDefinition(finding.code).sources ?? [];
             const objectId = objectOfFinding(snapshot, finding);
             return (
               <li
                 key={key}
+                data-finding-key={key}
                 className={styles.finding}
                 data-related={
                   (objectId !== null && objectId === selected) || undefined
@@ -195,10 +232,14 @@ export function FindingsPanel() {
                     <div>
                       <h3 className={styles.heading}>{t("findings.fix")}</h3>
                       <p>{render(finding, text.fix)}</p>
-                      {source !== undefined && (
+                      {sources.length > 0 && (
                         <p className={styles.source}>
-                          {t("findings.source")}:{" "}
-                          <SourceLinks source={source} />
+                          {t(
+                            sources.length > 1
+                              ? "findings.sources"
+                              : "findings.source",
+                          )}
+                          : <SourceLinks sources={sources} />
                         </p>
                       )}
                     </div>

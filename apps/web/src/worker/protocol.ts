@@ -34,6 +34,12 @@ export type Command =
     }
   | {
       readonly id: number;
+      readonly type: "setPrecautionary";
+      /** Precautionary algorithm checks on or off (S-09-7). */
+      readonly on: boolean;
+    }
+  | {
+      readonly id: number;
       readonly type: "setPairing";
       readonly csr: ObjectId;
       /** `null` removes the pairing (S-06-2). */

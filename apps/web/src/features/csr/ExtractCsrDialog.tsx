@@ -4,10 +4,13 @@
  * and requestable extensions, signed in the worker with the matching private
  * key, or the OpenSSL configuration to build it with one's own key.
  */
-import type {
-  CertificateObject,
-  CsrConfigNote,
-  CsrExtraction,
+import {
+  findingTextsDe,
+  findingTextsEn,
+  type CertificateObject,
+  type CsrConfigNote,
+  type CsrExtraction,
+  type FindingCode,
 } from "@pki-inspector/core";
 import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { Fragment, useEffect, useState } from "react";
@@ -20,6 +23,8 @@ import { UnsafeText } from "../../components/values/UnsafeText.tsx";
 import { useT } from "../../i18n/useT.ts";
 import type { MessageKey } from "../../i18n/messages.en.ts";
 import { useEngine } from "../../state/engine.ts";
+import { usePreferences } from "../../state/preferences.ts";
+import { algorithmFindingsOf } from "../algorithms/marks.ts";
 import { extensionView, generalName } from "../details/extensions.ts";
 import styles from "./ExtractCsr.module.css";
 
@@ -134,6 +139,64 @@ function Block({
   );
 }
 
+/** Findings a new CSR with the same key would carry over (S-09-10). */
+const CARRIED_OVER: readonly FindingCode[] = [
+  "ALG.CA_KEY_P256_DISTRUST",
+  "ALG.RSA_KEY_TOO_SMALL",
+  "ALG.KEY_UNDER_SUSPICION",
+];
+
+/**
+ * The key's algorithm findings before the CSR. Without a loaded key it also
+ * gives the command for a new key on P-384, named as the command below takes
+ * it (S-07-3).
+ */
+function AlgorithmNotes({
+  certificate,
+  newKeyFile,
+}: {
+  readonly certificate: CertificateObject;
+  readonly newKeyFile?: string;
+}) {
+  const t = useT();
+  const locale = usePreferences((state) => state.locale);
+  const snapshot = useEngine((state) => state.snapshot);
+  const texts = locale === "de" ? findingTextsDe : findingTextsEn;
+  const findings = algorithmFindingsOf(snapshot, certificate.id, CARRIED_OVER);
+  if (findings.length === 0) {
+    return null;
+  }
+  return (
+    <section aria-labelledby="csr-algorithm" className={styles.section}>
+      <h3 id="csr-algorithm" className={styles.heading}>
+        {t("csr.algorithm.heading")}
+      </h3>
+      <ul className={styles.notes}>
+        {findings.map((finding) => (
+          <li key={finding.code}>
+            <StatusMark
+              state={finding.severity}
+              label={texts[finding.code].title}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className={styles.hint}>{t("csr.algorithm.sameKey")}</p>
+      {newKeyFile !== undefined && (
+        <>
+          <p className={styles.hint}>{t("csr.algorithm.newKey")}</p>
+          <Block
+            text={`openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out ${newKeyFile}`}
+            what={t("csr.copyCommand")}
+            label={t("csr.copyCommand")}
+            command
+          />
+        </>
+      )}
+    </section>
+  );
+}
+
 function Result({
   certificate,
   result,
@@ -150,6 +213,7 @@ function Result({
     return (
       <>
         <TakenOver certificate={certificate} extensions={result.extensions} />
+        <AlgorithmNotes certificate={certificate} />
         <section aria-labelledby="csr-result" className={styles.section}>
           <h3 id="csr-result" className={styles.heading}>
             {t("csr.request")}
@@ -178,6 +242,10 @@ function Result({
   return (
     <>
       <TakenOver certificate={certificate} extensions={result.extensions} />
+      <AlgorithmNotes
+        certificate={certificate}
+        {...(config.ok ? { newKeyFile: `${config.fileBase}.key` } : {})}
+      />
       <section aria-labelledby="csr-config" className={styles.section}>
         <h3 id="csr-config" className={styles.heading}>
           {t("csr.configuration")}

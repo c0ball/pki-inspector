@@ -6,6 +6,7 @@ import { ChainPanel } from "../features/chain/ChainPanel.tsx";
 import { DetailsPanel } from "../features/details/DetailsPanel.tsx";
 import { FindingsPanel } from "../features/findings/FindingsPanel.tsx";
 import { InputPanel } from "../features/input/InputPanel.tsx";
+import { usePrecautionarySync } from "../features/algorithms/usePrecautionarySync.ts";
 import { useApplyPreferences } from "../features/preferences/useApplyPreferences.ts";
 import { useT } from "../i18n/useT.ts";
 import { useEngine } from "../state/engine.ts";
@@ -25,6 +26,8 @@ export function App() {
   useEffect(() => {
     startEngine();
   }, [startEngine]);
+
+  usePrecautionarySync();
 
   const locale = usePreferences((state) => state.locale);
   const snapshot = useEngine((state) => state.snapshot);

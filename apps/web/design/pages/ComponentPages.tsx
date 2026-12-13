@@ -23,7 +23,9 @@ import {
   type ObjectListItem,
 } from "../../src/components/ObjectList.tsx";
 import { Panel } from "../../src/components/Panel.tsx";
+import { InfoPopover } from "../../src/components/InfoPopover.tsx";
 import { SegmentedControl } from "../../src/components/SegmentedControl.tsx";
+import { Switch } from "../../src/components/Switch.tsx";
 import { EmptyState, ErrorState } from "../../src/components/StateMessage.tsx";
 import { StatusMark } from "../../src/components/status/StatusMark.tsx";
 import { Table } from "../../src/components/Table.tsx";
@@ -61,6 +63,8 @@ function Demo({
 export function ControlsPage() {
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   const [form, setForm] = useState<"hex" | "decimal">("hex");
+  const [precautionaryOff, setPrecautionaryOff] = useState(false);
+  const [precautionaryOn, setPrecautionaryOn] = useState(true);
   return (
     <div className={styles.stack}>
       <Demo title="Buttons" note="Default, primary, quiet and disabled.">
@@ -129,6 +133,29 @@ export function ControlsPage() {
             selected={form}
             onChange={setForm}
           />
+        </div>
+      </Demo>
+      <Demo
+        title="Switch and info popover"
+        note="An option that takes effect at once; the info symbol explains it (S-09-11)."
+      >
+        <div className={styles.row}>
+          <Switch isSelected={precautionaryOff} onChange={setPrecautionaryOff}>
+            Precautionary checks
+          </Switch>
+          <Switch isSelected={precautionaryOn} onChange={setPrecautionaryOn}>
+            Precautionary checks
+          </Switch>
+          <InfoPopover
+            label="Explain precautionary checks"
+            title="Precautionary checks"
+          >
+            <p>
+              Also reports keys on curves under suspicion and certificates valid
+              beyond the NIST deadlines.
+            </p>
+            <p>Guidance as of 13 Dec 2026.</p>
+          </InfoPopover>
         </div>
       </Demo>
       <Demo title="Tabs" note="Views of the same object in the right pane.">

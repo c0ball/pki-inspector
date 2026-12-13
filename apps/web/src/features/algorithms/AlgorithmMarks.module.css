@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-inline-start: var(--space-2);
+  vertical-align: baseline;
+}
+
+/* A mark opens its finding: quiet, underlined on hover like a link. */
+.mark {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font: inherit;
+  cursor: default;
+}
+
+.mark[data-hovered] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mark[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}

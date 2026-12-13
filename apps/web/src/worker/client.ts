@@ -41,6 +41,8 @@ export interface WorkerClient {
   removeInput(inputId: InputId): Promise<Snapshot>;
   clear(): Promise<Snapshot>;
   setValidationTime(time: string | null): Promise<Snapshot>;
+  /** Precautionary algorithm checks on or off (S-09-7). */
+  setPrecautionary(on: boolean): Promise<Snapshot>;
   /** Compares a CSR with a certificate by hand; `null` removes it (S-06-2). */
   setPairing(csr: ObjectId, certificate: ObjectId | null): Promise<Snapshot>;
   /** A CSR or OpenSSL configuration; the key stays in the worker (S-07-7). */
@@ -171,6 +173,7 @@ export function createWorkerClient(
     removeInput: (inputId) => enqueue({ type: "removeInput", inputId }),
     clear: () => enqueue({ type: "clear" }),
     setValidationTime: (time) => enqueue({ type: "setValidationTime", time }),
+    setPrecautionary: (on) => enqueue({ type: "setPrecautionary", on }),
     setPairing: (csr, certificate) =>
       enqueue({ type: "setPairing", csr, certificate }),
     extractCsr: async (certificate) => {

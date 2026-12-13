@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+.popover {
+  max-width: min(24rem, calc(100vw - 2 * var(--space-4)));
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 var(--separator-width) var(--color-separator),
+    var(--shadow-popover);
+  color: var(--color-text);
+}
+
+.popover[data-entering] {
+  animation: appear var(--duration-quick) var(--ease-out);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover[data-entering] {
+    animation: none;
+  }
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-footnote-size);
+  line-height: var(--text-footnote-leading);
+  outline: none;
+}
+
+.title {
+  font-size: var(--text-body-size);
+  font-weight: var(--weight-semibold);
+}

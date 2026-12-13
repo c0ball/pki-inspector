@@ -186,3 +186,30 @@ for (const theme of ["light", "dark"] as const) {
     expect(await violations(page)).toEqual([]);
   });
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`no WCAG AA violations with the precautionary checks and their popover, ${theme} theme`, async ({
+    page,
+  }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto("/");
+    await addCorpusFiles(page, "algorithms/ec-p256/chain.pem");
+    await page.getByText("Precautionary checks", { exact: true }).click();
+    await page
+      .getByRole("button", { name: /CA key on P-256/u })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("link", { name: "Chrome (opens in a new tab)" }),
+    ).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+
+    await page
+      .getByRole("button", { name: "Explain precautionary checks" })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await waitForAnimations(page);
+    expect(await violations(page)).toEqual([]);
+  });
+}
