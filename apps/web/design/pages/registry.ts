@@ -14,11 +14,23 @@ import {
   InventoryScreen,
 } from "../screens/InputScreens.tsx";
 import {
+  AboutScreen,
+  AlgorithmMarksScreen,
+  CsrConfigScreen,
+  CsrSignedScreen,
+  FindingSourcesScreen,
+  FramedScreen,
+  InsecureContextScreen,
+  MlDsaScreen,
+  OpensslHintScreen,
+} from "../screens/LiveScreens.tsx";
+import {
   CsrDetailsScreen,
   KeyDetailsScreen,
 } from "../screens/ObjectScreens.tsx";
 import { ReferenceScreen } from "../screens/ReferenceScreen.tsx";
 import { ColorsPage } from "./ColorsPage.tsx";
+import { ChainPage } from "./ChainPage.tsx";
 import {
   ControlsPage,
   FeedbackPage,
@@ -31,7 +43,11 @@ import { TypePage } from "./TypePage.tsx";
 export interface GalleryPage {
   readonly id: string;
   readonly title: string;
-  readonly group: "Foundations" | "Components" | "Screens";
+  /**
+   * Screens are the mockups 01–11 (the design reference); live screens are
+   * the real app with the real engine (12 on).
+   */
+  readonly group: "Foundations" | "Components" | "Screens" | "Live screens";
   /** Screens fill the window without gallery chrome, at their real size. */
   readonly screen?: boolean;
   readonly component: ComponentType;
@@ -79,6 +95,12 @@ export const pages: readonly GalleryPage[] = [
     title: "Values",
     group: "Components",
     component: ValuesPage,
+  },
+  {
+    id: "components/chain",
+    title: "Chain",
+    group: "Components",
+    component: ChainPage,
   },
   {
     id: "screens/reference",
@@ -163,5 +185,68 @@ export const pages: readonly GalleryPage[] = [
     group: "Screens",
     screen: true,
     component: KeyDetailsScreen,
+  },
+  {
+    id: "screens/12-openssl-hint",
+    title: "12 OpenSSL hint",
+    group: "Live screens",
+    screen: true,
+    component: OpensslHintScreen,
+  },
+  {
+    id: "screens/13a-csr-signed",
+    title: "13a Extract CSR, signed",
+    group: "Live screens",
+    screen: true,
+    component: CsrSignedScreen,
+  },
+  {
+    id: "screens/13b-csr-config",
+    title: "13b Extract CSR, OpenSSL configuration",
+    group: "Live screens",
+    screen: true,
+    component: CsrConfigScreen,
+  },
+  {
+    id: "screens/14-finding-sources",
+    title: "14 Findings with sources",
+    group: "Live screens",
+    screen: true,
+    component: FindingSourcesScreen,
+  },
+  {
+    id: "screens/15-algorithm-marks",
+    title: "15 Algorithm marks",
+    group: "Live screens",
+    screen: true,
+    component: AlgorithmMarksScreen,
+  },
+  {
+    id: "screens/16-ml-dsa",
+    title: "16 ML-DSA and a mixed chain",
+    group: "Live screens",
+    screen: true,
+    component: MlDsaScreen,
+  },
+  {
+    id: "screens/17a-framed",
+    title: "17a Inside another page",
+    group: "Live screens",
+    screen: true,
+    component: FramedScreen,
+  },
+  {
+    id: "screens/17b-insecure-context",
+    title: "17b Without a secure context",
+    group: "Live screens",
+    screen: true,
+    component: InsecureContextScreen,
+  },
+  {
+    id: "screens/18-about",
+    title: "18 About",
+    group: "Live screens",
+    screen: true,
+    component: AboutScreen,
   },
 ];

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Only carries the readiness mark; the app lays itself out. */
+.live {
+  display: contents;
+}

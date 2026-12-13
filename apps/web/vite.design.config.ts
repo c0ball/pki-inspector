@@ -29,9 +29,10 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     target: "es2024",
-    // The gallery shows every building block at once and is never shipped;
-    // the app's size is measured in the CI size report instead.
-    chunkSizeWarningLimit: 1024,
+    // The gallery shows every building block at once, and its live screens
+    // bring the whole engine; it is never shipped. The app's size is
+    // measured in the CI size report instead.
+    chunkSizeWarningLimit: 2048,
   },
   server: {
     port: 5174,
