@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
+/* On a line of their own below the value, so a long label wraps cleanly. */
 .marks {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
-  margin-inline-start: var(--space-2);
-  vertical-align: baseline;
+  margin-top: var(--space-1);
 }
 
 /* A mark opens its finding: quiet, underlined on hover like a link. */
@@ -16,6 +16,7 @@
   border-radius: var(--radius-xs);
   background: transparent;
   font: inherit;
+  text-align: start;
   cursor: default;
 }
 

@@ -210,21 +210,30 @@ function useNodeText(snapshot: Snapshot, id: string, compact: boolean) {
     node.role === "root" || node.role === "self-signed-leaf"
       ? node.selfSignature
       : undefined;
-  // Algorithm findings beside the algorithm, errors and warnings only (S-09-8).
-  const algorithmMarks = algorithmFindingsOf(snapshot, certificate.id, [
+  // Algorithm findings beside the algorithm, errors and warnings only
+  // (S-09-8); one symbol per severity, its label names every reason.
+  const algorithmMarks = new Map<"error" | "warning", string[]>();
+  for (const finding of algorithmFindingsOf(snapshot, certificate.id, [
     ...KEY_CODES,
     ...SIGNATURE_CODES,
-  ]).filter((finding) => finding.severity !== "info");
+  ])) {
+    if (finding.severity !== "info") {
+      algorithmMarks.set(finding.severity, [
+        ...(algorithmMarks.get(finding.severity) ?? []),
+        markLabel(finding, t, locale),
+      ]);
+    }
+  }
   return {
     marker,
     meta: (
       <>
         <span>{compact ? meta.replace(/^, /u, "") : meta}</span>
-        {algorithmMarks.map((finding) => (
+        {[...algorithmMarks].map(([severity, labels]) => (
           <StatusMark
-            key={finding.code}
-            state={finding.severity}
-            label={markLabel(finding, t, locale)}
+            key={severity}
+            state={severity}
+            label={labels.join("; ")}
             variant="symbol"
           />
         ))}
