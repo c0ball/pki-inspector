@@ -48,6 +48,14 @@
       {
         "code": "CHAIN.CYCLE",
         "ref": "ca-a"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-a"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "ca-b"
       }
     ],
     "certificates": [

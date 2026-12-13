@@ -156,10 +156,12 @@ export interface Signer {
 }
 
 const SIG = {
+  "rsa-sha1": "1.2.840.113549.1.1.5",
   "rsa-sha256": "1.2.840.113549.1.1.11",
   "rsa-sha384": "1.2.840.113549.1.1.12",
   "rsa-sha512": "1.2.840.113549.1.1.13",
   pss: "1.2.840.113549.1.1.10",
+  "ecdsa-sha1": "1.2.840.10045.4.1",
   "ecdsa-sha256": "1.2.840.10045.4.3.2",
   "ecdsa-sha384": "1.2.840.10045.4.3.3",
   "ecdsa-sha512": "1.2.840.10045.4.3.4",
@@ -175,6 +177,8 @@ const HASH_OID = {
 } as const;
 
 export type Hash = keyof typeof HASH_OID;
+/** SHA-1 only for signatures that must be reported as weak (sprint 9). */
+export type SignatureHash = Hash | "sha1";
 
 /** RSASSA-PSS-params with the given hash, MGF1 over the same hash and salt = hash length. */
 export function pssParams(hash: Hash): Uint8Array {
@@ -189,13 +193,16 @@ export function pssParams(hash: Hash): Uint8Array {
 /** A signer for the key type, with an explicit hash and RSA padding. */
 export function signer(
   key: KeyObject,
-  options: { readonly hash?: Hash; readonly pss?: boolean } = {},
+  options: { readonly hash?: SignatureHash; readonly pss?: boolean } = {},
 ): Signer {
   const hash = options.hash ?? "sha256";
   switch (key.asymmetricKeyType) {
     case "rsa":
     case "rsa-pss":
       if (options.pss === true || key.asymmetricKeyType === "rsa-pss") {
+        if (hash === "sha1") {
+          throw new Error("RSASSA-PSS with SHA-1 is not generated");
+        }
         const saltLength = { sha256: 32, sha384: 48, sha512: 64 }[hash];
         return {
           key,

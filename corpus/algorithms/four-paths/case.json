@@ -95,6 +95,38 @@
       {
         "code": "CHAIN.MULTIPLE_PATHS",
         "ref": "leaf"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate-a"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate-b"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate-c"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate-d"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root-a"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root-b"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root-c"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root-d"
       }
     ],
     "certificates": [

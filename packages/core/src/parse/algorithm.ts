@@ -46,6 +46,8 @@ export const OIDS = {
 } as const;
 
 const signatureHashes: Readonly<Record<string, string>> = {
+  // md5WithRSAEncryption: never verified, named for ALG.SIGNATURE_SHA1.
+  "1.2.840.113549.1.1.4": "MD5",
   "1.2.840.113549.1.1.5": "SHA-1",
   "1.2.840.113549.1.1.11": "SHA-256",
   "1.2.840.113549.1.1.12": "SHA-384",

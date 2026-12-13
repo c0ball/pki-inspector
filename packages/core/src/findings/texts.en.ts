@@ -217,4 +217,34 @@ export const findingTextsEn = {
     why: "Whether it matches a certificate stays open.",
     fix: "Load the key without encryption, or compare it with openssl pkey -pubout and the certificate's public key.",
   },
+  "ALG.CA_KEY_P256_DISTRUST": {
+    title: "CA key on P-256: Chrome and Microsoft withdraw trust",
+    what: "{child} ({role}) has an ECDSA key on P-256.",
+    why: "Chrome stops trusting CA keys on P-256 in chains to publicly trusted roots on 15 March 2027 ({chrome}). Microsoft removes P-256 root certificates from Windows on 23 February 2027 and from Edge on 15 March 2027 ({microsoft}). Chrome does not block private PKIs, and the app cannot tell whether this chain leads to a publicly trusted root. Guidance as of {asOf}.",
+    fix: "Move the CA to a key on P-384 or an RSA key of at least 3072 bits and reissue the certificates below it. For a publicly trusted CA, finish before the dates.",
+  },
+  "ALG.RSA_KEY_TOO_SMALL": {
+    title: "RSA key below 2048 bits",
+    what: "{child} has an RSA key with {bits} bits.",
+    why: "Keys this short can be factored with enough computing power. The Baseline Requirements forbid them, and browsers and OpenSSL in its default settings reject them.",
+    fix: "Create a new key with at least 3072 bits, or on P-384, and issue the certificate again.",
+  },
+  "ALG.SIGNATURE_SHA1": {
+    title: "Signed with SHA-1 or MD5",
+    what: "{child} is signed with {algorithm}.",
+    why: "Collisions in SHA-1 and MD5 can be computed, so a forged certificate could carry a valid signature. The Baseline Requirements forbid such signatures, and browsers and current OpenSSL reject them.",
+    fix: "Have the certificate or CSR signed again with SHA-256 or stronger.",
+  },
+  "ALG.KEY_UNDER_SUSPICION": {
+    title: "Key on a curve under suspicion",
+    what: "The key of {child} is on {curve}.",
+    why: "The NSA asks operators to list every elliptic curve except P-384 and P-521, and EdDSA, for replacement now. Mozilla reports an advance in classical cryptanalysis of at least one widely deployed public-key method. Which curve is affected has not been disclosed, and no attack is public. Guidance as of {asOf}.",
+    fix: "Plan a new key on P-384, or RSA with at least 3072 bits, for this certificate and its successors. In the long run, move to post-quantum signatures such as ML-DSA.",
+  },
+  "ALG.QUANTUM_DEADLINE": {
+    title: "Valid beyond the NIST deadline for classical keys",
+    what: "{child} is valid until {notAfter}, beyond the end of {deadline}.",
+    why: "NIST IR 8547 deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035, because a quantum computer could break them. Guidance as of {asOf}.",
+    fix: "Limit new certificates to the deadline, or plan the move to post-quantum signatures such as ML-DSA.",
+  },
 } as const satisfies Record<FindingCode, FindingText>;

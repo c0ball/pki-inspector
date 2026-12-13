@@ -51,6 +51,10 @@
       {
         "code": "CHAIN.ROOT_MISSING",
         "ref": "intermediate->missing"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate"
       }
     ],
     "paths": [

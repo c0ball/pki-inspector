@@ -1,0 +1,89 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "P-256 keys at a root, an intermediate and a CSR for a sub-CA, checked before the Windows date",
+  "inputs": [
+    "chain.pem",
+    "sub-ca.csr"
+  ],
+  "validationTime": "2027-02-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:b97652dbc5ffd0d94b2d1aef206225576d782efc1d3868a7012145d17321ef3d",
+    "intermediate": "sha256:3cec6d8e8a15bed67e665e56218fc9c66f748744e27e34636196c58ddddbd4dd",
+    "sub-ca": "sha256:58bbe54313f3acd50f53b344091bfc0d3db0e2a0f51f9c7a16c0ed55cba57ed2"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 2,
+      "csr": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "sub-ca.csr:pem[0]",
+        "type": "csr"
+      }
+    ],
+    "paths": [
+      [
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "sub-ca"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "3cec6d8e8a15bed67e665e56218fc9c66f748744e27e34636196c58ddddbd4dd",
+        "sha1": "e18886650d10fce224c9b79f1a27b638fe88c7d8",
+        "serial": "0184",
+        "subject": "CN=P-256 Dates Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=P-256 Dates Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "b97652dbc5ffd0d94b2d1aef206225576d782efc1d3868a7012145d17321ef3d",
+        "sha1": "ebeab48fd8851644953e94f142b70850e84efa06",
+        "serial": "0183",
+        "subject": "CN=P-256 Dates Root,O=PKI Inspector Tests",
+        "issuer": "CN=P-256 Dates Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

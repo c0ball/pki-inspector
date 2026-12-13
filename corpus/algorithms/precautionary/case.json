@@ -1,0 +1,177 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Precautionary checks on: curves under suspicion once per key, and certificates valid beyond the NIST deadlines",
+  "inputs": [
+    "chain.pem",
+    "leaf.key",
+    "ed25519.pem",
+    "rsa.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "precautionary": true,
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:28b6d484da9cfa2c5395ff23347535a134f965fac20fc49ca37c31d369ba1548",
+    "intermediate": "sha256:84c9c296eb1046b3258d2ec7be94d7cf526d0d4b1e4184916a14a5d7df6a315d",
+    "leaf": "sha256:d3d75d3b27eab627d656e43768d1793fb68190a6f0cf605e4a67aaa944b49f1d",
+    "leaf-ed25519": "sha256:7285337551b99dfdfc58f094d12e944f6a6c1a7d560499abd1f69f10a04dd97c",
+    "leaf-rsa": "sha256:d7c065d7284a949be680ccd3513de3985695cb6b055f86639534a923e0925d86",
+    "key": "key:e7f83dd34e05cfedd70458c5cf6583bf150a96929c2f48af13e2ef839582776e"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 5,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "leaf.key:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "ed25519.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "rsa.pem:pem[0]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ],
+      [
+        "leaf-ed25519",
+        "intermediate",
+        "root"
+      ],
+      [
+        "leaf-rsa",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "leaf.key"
+      },
+      {
+        "code": "ALG.KEY_UNDER_SUSPICION",
+        "ref": "leaf"
+      },
+      {
+        "code": "ALG.KEY_UNDER_SUSPICION",
+        "ref": "leaf-ed25519"
+      },
+      {
+        "code": "ALG.QUANTUM_DEADLINE",
+        "ref": "root"
+      },
+      {
+        "code": "ALG.QUANTUM_DEADLINE",
+        "ref": "intermediate"
+      },
+      {
+        "code": "ALG.QUANTUM_DEADLINE",
+        "ref": "leaf-rsa"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "28b6d484da9cfa2c5395ff23347535a134f965fac20fc49ca37c31d369ba1548",
+        "sha1": "e72cc1c4400533964d68375eeb2bb028b7865334",
+        "serial": "017E",
+        "subject": "CN=Precautionary Root,O=PKI Inspector Tests",
+        "issuer": "CN=Precautionary Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2040-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "7285337551b99dfdfc58f094d12e944f6a6c1a7d560499abd1f69f10a04dd97c",
+        "sha1": "5596257c5838aa07be9440186dbfd9e9c656baaf",
+        "serial": "0181",
+        "subject": "CN=ed25519.precautionary.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Precautionary Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "84c9c296eb1046b3258d2ec7be94d7cf526d0d4b1e4184916a14a5d7df6a315d",
+        "sha1": "1ac6fa7a954fc9b65484ec32b1eec61483b14a2f",
+        "serial": "017F",
+        "subject": "CN=Precautionary Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=Precautionary Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2032-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "d3d75d3b27eab627d656e43768d1793fb68190a6f0cf605e4a67aaa944b49f1d",
+        "sha1": "5ad69e86c972db2e51ad179eb0cf3e7e1f4c63a2",
+        "serial": "0180",
+        "subject": "CN=p256.precautionary.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Precautionary Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "d7c065d7284a949be680ccd3513de3985695cb6b055f86639534a923e0925d86",
+        "sha1": "a8c00af3002f93d0d6300604defd2034d8123eda",
+        "serial": "0182",
+        "subject": "CN=rsa.precautionary.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Precautionary Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2037-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf-ed25519",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf-rsa",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

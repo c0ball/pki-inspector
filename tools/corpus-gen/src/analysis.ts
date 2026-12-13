@@ -6,7 +6,8 @@
  * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits, a
  * leaf with four paths, a chain beyond the depth limit, the comparisons of
  * CSR, certificate and key (sprint 6), names for the OpenSSL configuration
- * of "Extract CSR" (sprint 7) and the performance bundle.
+ * of "Extract CSR" (sprint 7), the performance bundle and the algorithm
+ * findings of sprint 9.
  *
  *   pnpm --filter @pki-inspector/corpus-gen analysis                 # all cases
  *   pnpm --filter @pki-inspector/corpus-gen analysis <case path> ... # only these
@@ -75,6 +76,8 @@ interface Options {
   readonly signingKey?: KeyObject;
   /** Further extensions after the standard ones (sprint 6). */
   readonly extensions?: readonly Uint8Array[];
+  /** Hash of the issuer's signature; SHA-1 only to report it (sprint 9). */
+  readonly hash?: "sha1";
 }
 
 function issue(
@@ -113,7 +116,10 @@ function issue(
           ]),
       ...(options.extensions ?? []),
     ],
-    signer: signer(options.signingKey ?? issuer?.key ?? key),
+    signer: signer(
+      options.signingKey ?? issuer?.key ?? key,
+      options.hash === undefined ? {} : { hash: options.hash },
+    ),
   });
   return { alias, der, subject, key, spki };
 }
@@ -944,6 +950,170 @@ function performance(): CaseSpec {
   };
 }
 
+const rsaKey = (bits = 2048): KeyObject =>
+  generateKeyPairSync("rsa", { modulusLength: bits }).privateKey;
+const p384Key = (): KeyObject =>
+  generateKeyPairSync("ec", { namedCurve: "P-384" }).privateKey;
+
+/**
+ * SHA-1 signatures (S-09-4): the self-signed root is exempt, because clients
+ * do not check its signature; the intermediate it signed with SHA-1 is
+ * reported; the leaf is signed with SHA-256.
+ */
+function sha1Signature(): CaseSpec {
+  const root = issue("root", "SHA-1 Root", null, true, {
+    key: rsaKey(),
+    hash: "sha1",
+  });
+  const intermediate = issue("intermediate", "SHA-1 Intermediate", root, true, {
+    key: rsaKey(),
+    hash: "sha1",
+  });
+  const leaf = issue(
+    "leaf",
+    "sha1.algorithms.example.test",
+    intermediate,
+    false,
+    {
+      key: rsaKey(),
+    },
+  );
+  return {
+    ...base(
+      "algorithms/sha1-signature",
+      "SHA-1 signatures: the self-signed root is exempt, the intermediate signed with SHA-1 is reported",
+      { "chain.pem": bundle(leaf, intermediate, root) },
+    ),
+    objects: { certificate: 3 },
+    fragments: certFragments("chain.pem", 3),
+    aliases: aliasesOf(root, intermediate, leaf),
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [{ code: "ALG.SIGNATURE_SHA1", ref: "intermediate" }],
+  };
+}
+
+/**
+ * The precautionary checks (S-09-3), switched on: a P-384 chain whose root
+ * and intermediate outlive the NIST deadlines, a P-256 leaf next to its key
+ * (one finding for both, S-09-9), an Ed25519 leaf and an RSA leaf valid
+ * beyond 2035.
+ */
+function precautionary(): CaseSpec {
+  const root = issue("root", "Precautionary Root", null, true, {
+    key: p384Key(),
+    notAfter: "400101000000Z",
+  });
+  const intermediate = issue(
+    "intermediate",
+    "Precautionary Intermediate",
+    root,
+    true,
+    { key: p384Key(), notAfter: "320101000000Z" },
+  );
+  const leafKey = newKey();
+  const leaf = issue(
+    "leaf",
+    "p256.precautionary.example.test",
+    intermediate,
+    false,
+    {
+      key: leafKey,
+    },
+  );
+  const ed25519 = issue(
+    "leaf-ed25519",
+    "ed25519.precautionary.example.test",
+    intermediate,
+    false,
+    { key: generateKeyPairSync("ed25519").privateKey },
+  );
+  const rsaLeaf = issue(
+    "leaf-rsa",
+    "rsa.precautionary.example.test",
+    intermediate,
+    false,
+    {
+      key: rsaKey(3072),
+      notAfter: "370101000000Z",
+    },
+  );
+  return {
+    ...base(
+      "algorithms/precautionary",
+      "Precautionary checks on: curves under suspicion once per key, and certificates valid beyond the NIST deadlines",
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+        "leaf.key": keyPem(leafKey),
+        "ed25519.pem": bundle(ed25519),
+        "rsa.pem": bundle(rsaLeaf),
+      },
+    ),
+    precautionary: true,
+    objects: { certificate: 5, privateKey: 1 },
+    fragments: [
+      ...certFragments("chain.pem", 3),
+      ...pemFragments("leaf.key", "private-key"),
+      ...certFragments("ed25519.pem", 1),
+      ...certFragments("rsa.pem", 1),
+    ],
+    aliases: aliasesOf(root, intermediate, leaf, ed25519, rsaLeaf),
+    paths: [
+      ["leaf", "intermediate", "root"],
+      ["leaf-ed25519", "intermediate", "root"],
+      ["leaf-rsa", "intermediate", "root"],
+    ],
+    findings: [
+      { code: "INPUT.PRIVATE_KEY", ref: "leaf.key" },
+      { code: "ALG.KEY_UNDER_SUSPICION", ref: "leaf" },
+      { code: "ALG.KEY_UNDER_SUSPICION", ref: "leaf-ed25519" },
+      { code: "ALG.QUANTUM_DEADLINE", ref: "root" },
+      { code: "ALG.QUANTUM_DEADLINE", ref: "intermediate" },
+      { code: "ALG.QUANTUM_DEADLINE", ref: "leaf-rsa" },
+    ],
+  };
+}
+
+/**
+ * P-256 at CAs before the first date (S-09-2): checked on 1 February 2027,
+ * before Windows removes P-256 roots. Next to the chain, a CSR that requests
+ * a CA certificate for a P-256 key.
+ */
+function p256CaDates(): CaseSpec {
+  const { root, intermediate } = chain("P-256 Dates");
+  const subCaKey = newKey();
+  const subCa = csr({
+    subject: simpleName(
+      [ATTR.O, "PKI Inspector Tests"],
+      [ATTR.CN, "P-256 Dates Sub CA"],
+    ),
+    spki: spkiOf(subCaKey),
+    extensions: [
+      EXT.basicConstraints(true),
+      EXT.keyUsage([KU.keyCertSign, KU.cRLSign]),
+    ],
+    signer: signer(subCaKey),
+  });
+  return {
+    ...base(
+      "algorithms/p256-ca-dates",
+      "P-256 keys at a root, an intermediate and a CSR for a sub-CA, checked before the Windows date",
+      {
+        "chain.pem": bundle(intermediate, root),
+        "sub-ca.csr": pem("CERTIFICATE REQUEST", subCa),
+      },
+    ),
+    validationTime: "2027-02-01T00:00:00Z",
+    objects: { certificate: 2, csr: 1 },
+    fragments: [
+      ...certFragments("chain.pem", 2),
+      ...pemFragments("sub-ca.csr", "csr"),
+    ],
+    aliases: { ...aliasesOf(root, intermediate), "sub-ca": objectId(subCa) },
+    paths: [["intermediate", "root"]],
+    findings: [{ code: "ALG.CA_KEY_P256_DISTRUST", ref: "sub-ca" }],
+  };
+}
+
 for (const spec of [
   signatureInvalid(),
   selfSignatureInvalid(),
@@ -965,6 +1135,9 @@ for (const spec of [
   keyUnmatched(),
   namesForCsrConfig(),
   performance(),
+  sha1Signature(),
+  precautionary(),
+  p256CaDates(),
 ]) {
   const only = process.argv.slice(2);
   if (only.length === 0 || only.includes(spec.path)) {

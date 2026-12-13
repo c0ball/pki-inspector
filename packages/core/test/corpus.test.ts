@@ -163,6 +163,7 @@ async function analyse(testCase: LoadedCase): Promise<Snapshot> {
     now: () => new Date(definition.validationTime),
   });
   await engine.setValidationTime(definition.validationTime);
+  await engine.setPrecautionary(definition.precautionary ?? false);
   return engine.addInputs(
     definition.inputs.map((file) => ({
       name: file,

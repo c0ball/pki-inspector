@@ -39,7 +39,16 @@
         "root"
       ]
     ],
-    "findings": [],
+    "findings": [
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
+      }
+    ],
     "certificates": [
       {
         "sha256": "2115943b87aca00563b9439e93c3c4abdd1d1e2ea62ba7c24458b2b028717269",

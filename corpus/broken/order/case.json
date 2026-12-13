@@ -43,6 +43,14 @@
       {
         "code": "CHAIN.ORDER",
         "ref": "bundle.pem:pem[2]"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate"
       }
     ],
     "certificates": [

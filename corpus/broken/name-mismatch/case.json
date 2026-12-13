@@ -43,6 +43,14 @@
       {
         "code": "CHAIN.NAME_MISMATCH",
         "ref": "leaf->intermediate"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "intermediate"
+      },
+      {
+        "code": "ALG.CA_KEY_P256_DISTRUST",
+        "ref": "root"
       }
     ],
     "certificates": [

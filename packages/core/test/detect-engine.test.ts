@@ -32,9 +32,17 @@ async function analyse(
     crypto: globalThis.crypto,
     now: () => new Date("2027-01-01T00:00:00Z"),
   });
-  return engine.addInputs(
+  const snapshot = await engine.addInputs(
     inputs.map(([name, bytes]) => ({ name, kind: "file" as const, bytes })),
   );
+  // These tests are about detection. The P-256 CAs of the fixtures would add
+  // algorithm findings (sprint 9), which algorithms.test.ts covers.
+  return {
+    ...snapshot,
+    findings: snapshot.findings.filter(
+      (finding) => !finding.code.startsWith("ALG."),
+    ),
+  };
 }
 
 const codes = (snapshot: Snapshot): string[] =>
