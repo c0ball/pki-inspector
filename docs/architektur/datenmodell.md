@@ -72,6 +72,7 @@ type ReasonCode =                   // Grund, warum ein Fragment kein Objekt wur
   | 'json-without-pki' | 'text-without-pki' | 'der-unknown'
   | 'base64-invalid' | 'pem-end-missing'                        // INPUT.UNREADABLE
   | 'der-truncated' | 'der-invalid'
+  | 'key-inconsistent'                // ML-DSA: Seed und erweiterter Key passen nicht (S-10-3)
   | 'not-yet-supported' | 'encrypted' | 'limit-exceeded';
 ```
 

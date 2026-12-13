@@ -1,6 +1,6 @@
 # Sprint 10: ML-DSA
 
-Stand: 13.12.2026 · abgestimmt
+Stand: 13.12.2026 · umgesetzt, Endabnahme und Tag `v0.4.0` stehen aus
 
 ## Ziel
 
@@ -132,4 +132,50 @@ nutzen die vorhandenen Bausteine.
 
 ## Ergebnis
 
-Nach der Umsetzung: was abweicht, was offen bleibt, was in spätere Sprints wandert.
+Umgesetzt am 13.12.2026 auf `sprint/10-ml-dsa`, PR #26. Lokal grün: Lint,
+Typen, Lint-Probe, 357 Kern- und Korpustests (Abdeckung `packages/core`
+94,3 % der Zeilen), 286 Web- und Komponententests, 210 Tests in
+`tools/corpus-gen` (die CSR-Gegenprobe mit OpenSSL 4.1.1 auch für ML-DSA), E2E
+in drei Browsern (217 bestanden, 5 übersprungen), 100 Screenshot-Tests. Der
+Korpus hat 103 Fälle, 6 davon neu. Größen unkomprimiert (gzip): Haupt-Bundle
+755,8 KiB (222,3 KiB), Worker 172,6 KiB (57,4 KiB); nach S9 waren es
+754,2 KiB und 141,4 KiB (47,9 KiB). Der Worker wächst also um 31 KiB
+(gzip 9,5 KiB) für ML-DSA.
+
+### Ergebnisse der Prüfungen
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Prüft die Bibliothek, was `node:crypto` signiert? | ja, alle drei Parametersätze, Zertifikate und CSRs; die Korpusfälle liefen auf Anhieb grün |
+| Nimmt OpenSSL 4.1.1 die im Worker signierten ML-DSA-CSRs an? | ja, `openssl req -verify` für alle drei Parametersätze; in der CI übersprungen, weil OpenSSL 3.0 ML-DSA nicht kennt |
+| Bleibt die Analyse flüssig? | 15 Objekte mit allen ML-DSA-Chains und zwei Keys bis zur Anzeige: Chromium 312 ms, WebKit 301 ms, Firefox 440 ms |
+| Wie stark wächst der Worker? | um 31 KiB (gzip 9,5 KiB); das Haupt-Bundle nur um 1,6 KiB für Texte |
+
+### Abweichungen vom Plan
+
+- **Parametertabelle getrennt:** Die Oberfläche las die Parametersätze zuerst
+  aus dem Modul mit der Bibliothek und zog sie so in den Hauptthread (+28 KiB).
+  Jetzt liegt die Tabelle in `crypto/mldsaParameters.ts` ohne Bibliothek; ein
+  Test gleicht sie mit den Längen der Bibliothek ab.
+- **Erweiterter Key ohne Seed:** Die Bibliothek leitet den Public Key auch aus
+  dem erweiterten Key ab (`getPublicKey`); eine Signatur-Probe ist nicht nötig.
+- **Widersprüchlicher Key:** Die Erkennung prüft ihn und macht das Fragment
+  „unreadable“ (`key-inconsistent`); er wird gar nicht erst zum Key-Objekt.
+- **Public Key:** Ein ML-DSA-Key mit falscher Länge oder mit Parametern im
+  AlgorithmIdentifier macht das Objekt unlesbar (`structure-invalid`), wie
+  andere Verstöße gegen die Struktur.
+- **Key-Byte-Test:** Er nimmt Seed und erweiterten Key direkt aus der Datei,
+  weil Node ML-DSA-Keys ohne Seed nicht als PKCS#8 exportiert. Er erwartet
+  jetzt genau so viele Key-Objekte, wie der Fall nennt, statt „mindestens
+  eins“.
+- **Kaputte Signatur:** `broken/ml-dsa-signature-invalid` legt das Leaf wie
+  `broken/signature-invalid` in eine eigene Datei, sonst meldet die Engine
+  Intermediate und Root als „unrelated in bundle“.
+
+### Offen
+
+- Zeile S10 in der Statustabelle nach dem Merge von #25.
+- Endabnahme, dann Tag `v0.4.0` nach ausdrücklicher Freigabe.
+- R5: auf WebCrypto umsteigen, sobald Firefox und Safari ML-DSA können.
+- Optional: echte Ausgaben von Vault Enterprise mit ML-DSA in `corpus/local/`.
+- Aus S8: Impressum und Datenschutzerklärung klärt der Projektinhaber.

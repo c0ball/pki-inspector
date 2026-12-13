@@ -90,7 +90,7 @@ Jede Prüfung erzeugt Befunde im gleichen Format: Schweregrad (Fehler, Warnung, 
 | Profile / Linting | zlint als WebAssembly (CA/B Forum TLS, RFC 5280, ETSI); eigene Unternehmensprofile als zusätzliche Regeln in TypeScript | „CN nicht in SANs enthalten“ | Could |
 | Sperrung | Zertifikat gegen geladene CRL prüfen, CRL-Signatur und -Aktualität | „CRL ist seit 3 Tagen abgelaufen“ | Could |
 
-**Algorithmen:** Das MVP unterstützt RSA mit 2048, 3072 und 4096 Bit (PKCS#1 v1.5 und PSS), ECDSA mit P-256, P-384 und P-521 sowie Ed25519, alles über WebCrypto. Als nächste Ausbaustufe folgt ML-DSA (FIPS 204) für Signaturen, vorgezogen als Sprint S10 (W7); ML-KEM und Composite-Zertifikate sind vorerst nicht geplant. Dafür ist eine JavaScript-Bibliothek nötig, weil WebCrypto ML-DSA noch nicht durchgängig anbietet. Brainpool und Ed448 sind optional.
+**Algorithmen:** Das MVP unterstützt RSA mit 2048, 3072 und 4096 Bit (PKCS#1 v1.5 und PSS), ECDSA mit P-256, P-384 und P-521 sowie Ed25519, alles über WebCrypto. Seit 0.4.0 (Sprint 10, W7) prüft es auch ML-DSA-44, -65 und -87 (FIPS 204, RFC 9881) in Zertifikaten, CSRs und Private Keys, mit der JavaScript-Bibliothek `@noble/post-quantum`, weil WebCrypto ML-DSA noch nicht in allen Browsern anbietet (E22, R5). ML-KEM und Composite-Zertifikate sind vorerst nicht geplant. Brainpool und Ed448 sind optional.
 
 ## Export und Hilfswerkzeuge
 

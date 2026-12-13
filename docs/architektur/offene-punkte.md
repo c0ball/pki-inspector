@@ -1,6 +1,6 @@
 # Offene Punkte zu den Anforderungen
 
-Stand: 13.12.2026 · erste Entscheidungen eingetragen
+Stand: 13.12.2026 · erste Entscheidungen eingetragen; Nachträge bis Sprint 10
 
 Punkte, die in den [Anforderungen](../PKI-Inspector-Anforderungen.md) unklar
 oder widersprüchlich sind, jeweils mit Vorschlag. **W** = Widerspruch,
@@ -37,6 +37,7 @@ sinnvollen Zeitpunkt.
 | R2 | Namensvergleich nach RFC 5280 gegen Byte-Vergleich | Sprint-Planung Analyse | entschieden |
 | R3 | Byte-Positionen aus `asn1js` | Sprint-Planung Parser | entschieden |
 | R4 | Randfälle bei Algorithmen | Sprint-Planung Analyse | entschieden |
+| R5 | WebCrypto für ML-DSA in Firefox und Safari | sobald verfügbar | offen |
 
 ## Widersprüche
 
@@ -136,6 +137,9 @@ Einbau klein.
 S10 direkt nach S9. Vault Enterprise stellt seit 2.2.0 ML-DSA-Zertifikate aus,
 und die Lage um elliptische Kurven drängt zum Umstieg (Recherche
 [Kryptolage Dezember 2026](../recherche/kryptolage-2026-12.md)).
+
+**Umgesetzt (Sprint 10, 0.4.0):** ML-DSA-44, -65 und -87 nach RFC 9881 in
+Zertifikaten, CSRs und Private Keys, geprüft mit `@noble/post-quantum` (E22).
 
 ### W8 · EKU-Verkettung und Laufzeit-Verschachtelung sind kein RFC 5280
 
@@ -449,9 +453,22 @@ nach Möglichkeit geprüft und markiert, aber nicht abgelehnt.
 **Entscheidung (07.12.2026, S-04-2):** RSA 2048–4096 Bit garantiert und
 getestet; 1024 und 8192 Bit werden geprüft, wenn der Browser sie annimmt. Was
 WebCrypto nicht importiert oder nicht kennt (Ed448, Brainpool, DSA, ML-DSA),
-ergibt `SIG.UNSUPPORTED`, nie „ungültig“.
+ergibt `SIG.UNSUPPORTED`, nie „ungültig“. **Nachtrag (Sprint 10):** ML-DSA
+prüft der Kern seitdem selbst (E22).
 
 **Ergebnis der Umsetzung (Sprint 4):** Chromium, Firefox und WebKit unter
 Linux prüfen 1024 und 8192 Bit; WebKit auf macOS lehnt den Import eines
 8192-Bit-Keys ab, die Kante heißt dort „nicht prüfbar“ (`key-import-failed`).
 Korpusfall `algorithms/rsa-sizes`, E2E-Test in drei Browsern.
+
+### R5 · WebCrypto für ML-DSA in Firefox und Safari
+
+Chromium 159 kann ML-DSA per WebCrypto, Firefox 159 und Safari 27.2 nicht
+(geprüft am 13.12.2026). Sprint 10 prüft und signiert ML-DSA deshalb überall
+mit `@noble/post-quantum` im Kern (E22). Der Key-Tresor hält ML-DSA-Keys dafür
+als Bytes statt als nicht exportierbare WebCrypto-Keys.
+
+**Vorschlag:** umsteigen, sobald alle drei Zielbrowser ML-DSA in WebCrypto
+können: Prüfen und Signieren über `CryptoBackend`, Keys als nicht
+exportierbare `CryptoKey`, die Bibliothek fällt weg. Bis dahin bei jedem
+Update der Browser im Playwright-Container kurz prüfen.

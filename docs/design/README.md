@@ -356,6 +356,22 @@ Screenshot-Tests: `app-precautionary-*.png`,
 maskiert. Alle übrigen App-Bilder sind neu aufgenommen, weil der Kopf der
 Befundliste den Schalter trägt.
 
+### Stand nach Sprint 10
+
+Kein eigenes Mockup (S-10-6). Für ML-DSA kommen in den Details unter „Public
+key“ zwei Zeilen dazu, gebaut aus `Fields`:
+
+| Teil | Stand S10 |
+| --- | --- |
+| Algorithmus | Name des Parametersatzes („ML-DSA-65“) in Details, Chain, Liste und Key-Ansicht |
+| „Security category“ | „3 of 5 (FIPS 204)“ |
+| „Sizes“ | „Public key 1,952 bytes, signature 3,309 bytes“, Zahlen nach Sprache formatiert |
+| „Extract CSR“ | ohne geladenen Key unter dem Befehl der Satz, dass `openssl req` für ML-DSA-Keys OpenSSL 3.5 oder neuer braucht |
+
+Screenshot-Tests: `app-details-ml-dsa-*.png`, `app-chain-ml-dsa-mixed-*.png`
+und `app-csr-ml-dsa-*.png` in hell und dunkel; im CSR-Bild ist der PEM-Block
+maskiert, weil ML-DSA mit Zufallsanteil signiert.
+
 ## Galerie und Screenshot-Tests
 
 ```sh
