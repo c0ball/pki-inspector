@@ -12,6 +12,7 @@
 | [Gestaltung](design/README.md) | Zielbild, Prinzipien, Tokens, Bausteine und Mockups aller Hauptansichten |
 | [Sprints](sprints/README.md) | Arbeitsweise, Stand der Sprints, je Sprint ein Planungsdokument |
 | [Sprint-Schnitt](sprints/sprint-schnitt.md) | Ziel, Scope und Abnahme der MVP-Sprints (S1, S1b, S2 bis S6) |
+| [Kryptolage Dezember 2026](recherche/kryptolage-2026-12.md) | Recherche zu elliptischen Kurven und Post-Quanten-Kryptografie; Relevanz für das Tool und Vorschlag für S9 |
 
 ## Arbeitsweise
 
