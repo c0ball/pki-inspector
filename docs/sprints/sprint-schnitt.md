@@ -8,7 +8,7 @@ eine eigene Session im Dokument `sprint-NN-<thema>.md`.
 
 ```
 S1 Fundament ─► S1b Gestaltung ─► S2 Eingabe und Erkennung ─► S3 Parser und Detailansicht ─► S4 Analyse-Engine ─┬─► S5 Chain
-                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0) ─► S8 Bereitstellung über GitHub Pages (0.2.1)
+                                                                                                                 └─► S6 Abgleich und MVP-Abnahme ─► S7 Quellen-Links und CSR aus Zertifikat (0.2.0) ─► S8 Bereitstellung über GitHub Pages (0.2.1) ─► S9 Algorithmen bewerten (0.3.0)
 ```
 
 S5 und S6 hängen beide nur an S4. Geplant ist S5 vor S6, damit S6 die Abgleiche
@@ -292,6 +292,29 @@ bereitstellen?“); Details und Entscheidungen im
 `0.2.1`, Analyse auf der Pages-Adresse in drei Browsern ohne CSP-Verstoß,
 Hinweis statt App in einem fremden Frame.
 
+## S9 · Algorithmen bewerten (nach dem MVP)
+
+**Ziel:** Version `0.3.0`. Der PKI Inspector bewertet die Algorithmen von Keys
+und Signaturen: immer bei P-256-Keys an CAs (Termine von Chrome und
+Microsoft), bei RSA unter 2048 Bit und bei SHA-1- oder MD5-Signaturen; auf
+Wunsch vorsorglich bei Kurven unter Verdacht und den Quantenfristen der NIST.
+Angestoßen am 13.12.2026 durch die Recherche
+[Kryptolage Dezember 2026](../recherche/kryptolage-2026-12.md); Details im
+[Planungsdokument](sprint-09-algorithmen.md).
+
+| Im Sprint | Nicht im Sprint |
+| --- | --- |
+| fünf Befunde der Kategorie `algorithm`, drei immer an, zwei hinter dem Schalter „Vorsorgliche Prüfung“ | Trust Store (U2), zlint |
+| Quellen mit URL (Chrome, Microsoft, NSA, NIST); Stand der Hinweise | Nachladen aktueller Hinweise |
+| Schalter, gespeichert neben Sprache und Theme (W6) | ML-DSA (S10, W7) |
+
+**Befunde:** `ALG.CA_KEY_P256_DISTRUST`, `ALG.RSA_KEY_TOO_SMALL`,
+`ALG.SIGNATURE_SHA1`, `ALG.KEY_UNDER_SUSPICION`, `ALG.QUANTUM_DEADLINE`.
+
+**Abnahme:** jeder neue Code mit Korpusfall, Katalog-Abdeckung für 39 Codes;
+Schalter wirkt und bleibt gespeichert; Quellen verlinkt ohne Anfrage der App;
+E2E in drei Browsern; Image und Pages mit `0.3.0`.
+
 ## Offene Punkte nach Sprint
 
 | Sprint | Punkte aus [offene-punkte.md](../architektur/offene-punkte.md) |
@@ -303,4 +326,5 @@ Hinweis statt App in einem fremden Frame.
 | S4 | R2 Namensvergleich, R4 Randfälle bei Algorithmen |
 | S6 | U5 Gegenüberstellung bei verschiedenen Keys |
 | S8 | U11 Zielgruppe (vorgezogen) |
+| S9 | W6 Nachtrag (Schalter gespeichert), W7 ML-DSA als S10 |
 | vor v1 | W5 Export und Speichern von Keys, W7 ML-DSA, W8 Quellen der Befunde, U2 Vertrauensanker |
