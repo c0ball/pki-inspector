@@ -21,8 +21,7 @@ const screens: readonly (readonly [string, ((page: Page) => Locator[])?])[] = [
   ["16-ml-dsa"],
   ["17a-framed"],
   ["17b-insecure-context"],
-  // The commit changes with every build.
-  ["18-about", (page) => [page.getByRole("dialog").locator("code")]],
+  ["18-about"],
 ];
 
 for (const [screen, mask] of screens) {

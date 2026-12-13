@@ -12,6 +12,13 @@ import { defineConfig, devices } from "@playwright/test";
 const isCI = process.env.CI !== undefined;
 const repoRoot = join(import.meta.dirname, "..", "..");
 
+/**
+ * Footer and About dialog show the build's commit. A fixed one keeps the
+ * screenshots from changing with every commit; it also spares git, which
+ * refuses the checkout owned by another user inside the container.
+ */
+const commit = "APP_COMMIT=0123456789ab";
+
 export default defineConfig({
   testDir: "./e2e/visual",
   testMatch: "**/*.visual.ts",
@@ -49,13 +56,13 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm build && pnpm preview",
+      command: `${commit} pnpm build && pnpm preview`,
       url: "http://127.0.0.1:4173",
       reuseExistingServer: !isCI,
       timeout: 180_000,
     },
     {
-      command: "pnpm design:build && pnpm design:preview",
+      command: `${commit} pnpm design:build && pnpm design:preview`,
       url: "http://127.0.0.1:4174",
       reuseExistingServer: !isCI,
       timeout: 180_000,
