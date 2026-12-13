@@ -4,6 +4,9 @@
  * curve, the public key and where it came from, the import result. Never a
  * secret value; the snapshot holds none.
  */
+import { mlDsaParameters } from "@pki-inspector/core";
+import { usePreferences } from "../../state/preferences.ts";
+import { mlDsaFields } from "./mlDsa.ts";
 import { AlgorithmMarks } from "../algorithms/AlgorithmMarks.tsx";
 import { KEY_CODES } from "../algorithms/marks.ts";
 import { LockSimpleIcon } from "@phosphor-icons/react";
@@ -26,13 +29,16 @@ export function KeyView({
   readonly privateKey: PrivateKeyObject;
 }) {
   const t = useT();
+  const locale = usePreferences((state) => state.locale);
   const algorithm = {
     rsa: "RSA",
     ec: "ECDSA",
     ed25519: "Ed25519",
     ed448: "Ed448",
     dsa: "DSA",
-    "ml-dsa": "ML-DSA",
+    // The parameter set, once the public key is known (S-10-6).
+    "ml-dsa":
+      mlDsaParameters(privateKey.publicKey?.oid ?? "")?.name ?? "ML-DSA",
     unknown: "",
   }[privateKey.algorithm];
   const size =
@@ -124,6 +130,7 @@ export function KeyView({
                   },
                 ]),
             ...(size === null ? [] : [size]),
+            ...mlDsaFields(privateKey.publicKey?.oid, t, locale),
           ]}
         />
       </Section>

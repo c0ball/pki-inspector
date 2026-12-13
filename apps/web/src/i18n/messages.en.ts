@@ -504,6 +504,14 @@ export const messagesEn = {
   "csr.algorithm.newKey":
     "To use a new key on P-384 instead, create it first; the command below then takes it:",
   "about.guidance": "Algorithm guidance",
+  "details.securityCategory": "Security category",
+  "details.securityCategoryValue": "{category} of 5 (FIPS 204)",
+  "details.sizes": "Sizes",
+  "details.sizesValue":
+    "public key {publicKey} bytes, signature {signature} bytes",
+  "csr.mlDsaOpenssl":
+    "For an ML-DSA key, openssl req needs OpenSSL 3.5 or newer.",
+  "reason.key-inconsistent": "seed and expanded key do not belong together",
 } as const satisfies Record<string, Message>;
 
 export type MessageKey = keyof typeof messagesEn;

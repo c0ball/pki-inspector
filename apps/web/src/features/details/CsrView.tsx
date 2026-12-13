@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Details of a CSR (mockup 10, S-03-24): what it requests, never a secret. */
+import { usePreferences } from "../../state/preferences.ts";
+import { mlDsaFields } from "./mlDsa.ts";
 import { AlgorithmMarks } from "../algorithms/AlgorithmMarks.tsx";
 import { KEY_CODES, SIGNATURE_CODES } from "../algorithms/marks.ts";
 import { oidName, type CsrObject, type Snapshot } from "@pki-inspector/core";
@@ -22,6 +24,7 @@ export function CsrView({
   readonly csr: CsrObject;
 }) {
   const t = useT();
+  const locale = usePreferences((state) => state.locale);
   const sha256 = csr.id.startsWith("sha256:") ? csr.id.slice(7) : "";
   return (
     <article className={styles.details}>
@@ -63,6 +66,7 @@ export function CsrView({
                 </>
               ),
             },
+            ...mlDsaFields(csr.publicKey.oid, t, locale),
             {
               label: t("details.signature"),
               value: (
