@@ -1,6 +1,6 @@
 # Sprint 09: Algorithmen bewerten
 
-Stand: 13.12.2026 · Planung
+Stand: 13.12.2026 · abgestimmt
 
 ## Ziel
 
