@@ -276,7 +276,7 @@ pki-inspector/
 │   └── web/                       @pki-inspector/web – React-Oberfläche
 │       ├── index.html             mit CSP-Meta-Tag
 │       ├── public/
-│       ├── design/                Galerie: Bausteine, Referenzbildschirm, Mockups (nicht im Image)
+│       ├── design/                Galerie: Bausteine, Referenzbildschirm, Mockups, Live-Screens (nicht im Image)
 │       ├── src/
 │       │   ├── worker/            Worker-Einstieg, Nachrichtenprotokoll, Key-Tresor, Timeout
 │       │   ├── state/             Store: Snapshot und UI-Zustand (Auswahl, Sprache, Theme)

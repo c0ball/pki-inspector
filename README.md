@@ -182,13 +182,39 @@ pnpm --filter @pki-inspector/web exec playwright install
 | `pnpm test` | unit, corpus and component tests |
 | `pnpm build` | production build into `apps/web/dist` |
 | `pnpm e2e` | end-to-end tests in Chromium, Firefox and WebKit against `vite preview` |
-| `pnpm design` | design gallery with building blocks and mockups on `http://localhost:5174` |
+| `pnpm design` | design gallery on `http://localhost:5174`, see below |
 | `pnpm visual` | screenshot tests in the pinned Playwright container (needs Docker) |
 | `pnpm visual:update` | rewrite the screenshot baselines after an intended change |
 | `docker build -t pki-inspector .` | container image |
 
 To run the end-to-end tests against a running container instead:
 `E2E_BASE_URL=http://127.0.0.1:8080 E2E_TARGET=container pnpm e2e`.
+
+### Design gallery
+
+`pnpm design` starts the design gallery with hot reload on
+`http://localhost:5174`. It is a separate Vite entry in `apps/web/design/`,
+built from the app's tokens and components, served with the same CSP, and
+never part of the image. It has four groups:
+
+| Group | What it shows |
+| --- | --- |
+| Foundations | colours, typography, status marks and roles |
+| Components | controls, notices and states, lists and tables, values, the chain; each in the states the views need |
+| Screens | the reference screen and mockups 01–11 with invented data: the design reference the views were built after |
+| Live screens | 12 on: the real app with the real engine and test files from the corpus, each in one state, for example an open "Extract CSR" dialog; they change with the app |
+
+Each page has a hash route, for example `http://localhost:5174/#/components/chain`
+or `http://localhost:5174/#/screens/16-ml-dsa`. Screens open at full size; the
+browser's back button returns to the list. `?theme=light|dark` and
+`?lang=de|en` fix the look and the language:
+`http://localhost:5174/?theme=dark&lang=de#/screens/13b-csr-config`.
+
+`pnpm visual` takes a screenshot of every page in light and dark. The
+baselines of the mockups are the pictures in `docs/design/mockups`; all
+others are in `apps/web/e2e/visual/__screenshots__`. The design principles
+and the list of screens are in [docs/design/README.md](docs/design/README.md)
+(German).
 
 ## Repository layout
 
