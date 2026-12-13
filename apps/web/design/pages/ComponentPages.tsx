@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { Button } from "react-aria-components";
+import ecP256Csr from "../../../../corpus/algorithms/ec-p256/leaf.csr?raw";
 import controls from "../../src/components/controls.module.css";
 import { Dialog } from "../../src/components/Dialog.tsx";
 import { IconButton } from "../../src/components/IconButton.tsx";
@@ -30,33 +31,16 @@ import { EmptyState, ErrorState } from "../../src/components/StateMessage.tsx";
 import { StatusMark } from "../../src/components/status/StatusMark.tsx";
 import { Table } from "../../src/components/Table.tsx";
 import { Tabs } from "../../src/components/Tabs.tsx";
+import { CopyButton } from "../../src/components/values/CopyButton.tsx";
 import { DateTimeValue } from "../../src/components/values/DateTimeValue.tsx";
 import { DistinguishedName } from "../../src/components/values/DistinguishedName.tsx";
 import { Fields, Section } from "../../src/components/values/Fields.tsx";
 import { HexValue } from "../../src/components/values/HexValue.tsx";
 import { SerialNumber } from "../../src/components/values/SerialNumber.tsx";
 import { UnsafeText } from "../../src/components/values/UnsafeText.tsx";
+import csr from "../../src/features/csr/ExtractCsr.module.css";
+import { Demo } from "./Demo.tsx";
 import styles from "./pages.module.css";
-
-function Demo({
-  title,
-  note,
-  children,
-  wide = false,
-}: {
-  readonly title: string;
-  readonly note?: string;
-  readonly children: ReactNode;
-  readonly wide?: boolean;
-}) {
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>{title}</h2>
-      {note !== undefined && <p className={styles.note}>{note}</p>}
-      <div className={wide ? styles.stageWide : styles.stage}>{children}</div>
-    </section>
-  );
-}
 
 /* ----------------------------------------------------------------- controls */
 
@@ -199,6 +183,25 @@ export function ControlsPage() {
             All loaded inputs and keys are removed from this tab. Nothing is
             stored, so this cannot be undone.
           </p>
+        </Dialog>
+      </Demo>
+      <Demo
+        title="Wide dialog"
+        note="Room for 64 characters of PEM per line (S-07-5), e.g. for Extract CSR."
+      >
+        <Dialog
+          size="wide"
+          trigger={
+            <Button className={controls.button}>Open wide dialog</Button>
+          }
+          title="CSR from this certificate"
+        >
+          <div className={csr.block}>
+            <pre aria-label="ec-p256.algorithms.example.test.csr" tabIndex={0}>
+              {ecP256Csr.trimEnd()}
+            </pre>
+            <CopyButton value={ecP256Csr} what="CSR" />
+          </div>
         </Dialog>
       </Demo>
     </div>
@@ -405,6 +408,9 @@ export function ListsPage() {
 
 /* ------------------------------------------------------------------- values */
 
+const opensslCommand =
+  "openssl s_client -connect example.com:443 -servername example.com -showcerts </dev/null";
+
 export function ValuesPage() {
   return (
     <div className={styles.stack}>
@@ -435,6 +441,23 @@ export function ValuesPage() {
             label="SHA-1 fingerprint"
             value="1D4075883F2020D187886CB7A1DDD7811F8947A7"
           />
+        </div>
+      </Demo>
+      <Demo
+        title="Copy"
+        note="Copies a value and confirms it in place for a moment; a failure shows a cross. Both are announced to screen readers. Identifiers carry it built in."
+      >
+        <div className={styles.column}>
+          <div className={csr.block}>
+            <pre aria-label="Command" tabIndex={0} className={csr.command}>
+              {opensslCommand}
+            </pre>
+            <CopyButton value={opensslCommand} what="command" />
+          </div>
+          <div className={styles.row}>
+            <span>Copy on its own</span>
+            <CopyButton value="api.example.com" what="host name" />
+          </div>
         </div>
       </Demo>
       <Demo

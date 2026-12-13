@@ -11,6 +11,7 @@ const pages = [
   "components/feedback",
   "components/lists",
   "components/values",
+  "components/chain",
 ];
 
 for (const route of pages) {

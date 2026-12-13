@@ -12,6 +12,7 @@ const groups: readonly GalleryPage["group"][] = [
   "Foundations",
   "Components",
   "Screens",
+  "Live screens",
 ];
 
 export function Gallery() {
@@ -21,7 +22,8 @@ export function Gallery() {
 
   if (page?.screen === true) {
     const Screen = page.component;
-    return <Screen />;
+    // A new key per page, so every live screen starts afresh.
+    return <Screen key={page.id} />;
   }
 
   const Current = page?.component;
@@ -65,10 +67,12 @@ export function Gallery() {
         <div className={styles.page}>
           {Current === undefined ? (
             <p className={styles.intro}>
-              Building blocks and mockups of PKI Inspector, built from the real
-              tokens and components. See docs/design/README.md for the
-              principles. Screens open at full size; use the browser’s back
-              button to return.
+              Building blocks and screens of PKI Inspector, built from the real
+              tokens and components. Screens 01–11 are the mockups the views
+              were built after; live screens show the real app with the real
+              engine and test files from the corpus. See docs/design/README.md
+              for the principles. Screens open at full size; use the browser’s
+              back button to return.
             </p>
           ) : (
             <Current />
