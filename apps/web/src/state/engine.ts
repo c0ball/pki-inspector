@@ -50,8 +50,11 @@ interface EngineState {
 
 let client: WorkerClient | null = null;
 
-/** Component tests only: replaces the worker client and empties the state. */
-export function useClientForTests(next: WorkerClient): void {
+/**
+ * Component tests and the design gallery's live screens: replaces the worker
+ * client and empties the state. `start` keeps a client installed this way.
+ */
+export function replaceClient(next: WorkerClient): void {
   client?.dispose();
   client = next;
   useEngine.setState({
