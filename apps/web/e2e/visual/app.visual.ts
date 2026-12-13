@@ -294,6 +294,60 @@ for (const theme of themes) {
     });
   });
 
+  test(`ML-DSA details, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(page, "algorithms/ml-dsa-65/chain.pem");
+    await fixCheckTime(page);
+    await page
+      .getByRole("option", { name: /^ml-dsa-65\.algorithms\.example\.test/u })
+      .click();
+    // Category and sizes sit with the key, further down (S-10-6).
+    await page
+      .locator('[data-area="details"]')
+      .getByRole("heading", { name: "Public key" })
+      .scrollIntoViewIfNeeded();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-details-ml-dsa-${theme}.png`);
+  });
+
+  test(`mixed chain with ML-DSA, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(
+      page,
+      "algorithms/ml-dsa-mixed/chain-a.pem",
+      "algorithms/ml-dsa-mixed/chain-b.pem",
+    );
+    await fixCheckTime(page);
+    await page
+      .getByRole("option", { name: /^ml-dsa\.mixed\.example\.test/u })
+      .click();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-chain-ml-dsa-mixed-${theme}.png`);
+  });
+
+  test(`Extract CSR with an ML-DSA key, ${theme}`, async ({ page }) => {
+    await presetPreferences(page, { theme, locale: "en" });
+    await page.goto(appUrl);
+    await addCorpusFiles(
+      page,
+      "algorithms/ml-dsa-65/chain.pem",
+      "algorithms/ml-dsa-65/key-both.pem",
+    );
+    await fixCheckTime(page);
+    await page
+      .getByRole("option", { name: /^ml-dsa-65\.algorithms\.example\.test/u })
+      .click();
+    await page.getByRole("button", { name: "Extract CSR" }).click();
+    await expect(page.getByText(/Signed with the private key/u)).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`app-csr-ml-dsa-${theme}.png`, {
+      // ML-DSA signs with fresh randomness (S-10-4).
+      mask: [page.getByLabel("ml-dsa-65.algorithms.example.test.csr")],
+    });
+  });
+
   test(`Extract CSR without key, ${theme}`, async ({ page }) => {
     await presetPreferences(page, { theme, locale: "en" });
     await page.goto(appUrl);
