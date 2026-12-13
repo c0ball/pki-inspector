@@ -16,37 +16,20 @@ import {
 } from "../detect/der.ts";
 
 const ML_DSA = {
-  "2.16.840.1.101.3.4.3.17": { name: "ML-DSA-44", category: 2, dsa: ml_dsa44 },
-  "2.16.840.1.101.3.4.3.18": { name: "ML-DSA-65", category: 3, dsa: ml_dsa65 },
-  "2.16.840.1.101.3.4.3.19": { name: "ML-DSA-87", category: 5, dsa: ml_dsa87 },
+  "2.16.840.1.101.3.4.3.17": { dsa: ml_dsa44 },
+  "2.16.840.1.101.3.4.3.18": { dsa: ml_dsa65 },
+  "2.16.840.1.101.3.4.3.19": { dsa: ml_dsa87 },
 } as const;
 
 type MlDsaOid = keyof typeof ML_DSA;
 
-/** What the interface shows of a parameter set (S-10-6). */
-export interface MlDsaParameters {
-  readonly name: "ML-DSA-44" | "ML-DSA-65" | "ML-DSA-87";
-  /** NIST security category of FIPS 204. */
-  readonly category: 2 | 3 | 5;
-  /** Sizes in bytes. */
-  readonly publicKey: number;
-  readonly signature: number;
-}
+const isMlDsaOid = (oid: string): oid is MlDsaOid => Object.hasOwn(ML_DSA, oid);
 
-const isMlDsaOid = (oid: string): oid is MlDsaOid => oid in ML_DSA;
-
-/** The parameter set of an ML-DSA OID, or undefined for any other OID. */
-export function mlDsaParameters(oid: string): MlDsaParameters | undefined {
-  if (!isMlDsaOid(oid)) {
-    return undefined;
-  }
-  const entry = ML_DSA[oid];
-  return {
-    name: entry.name,
-    category: entry.category,
-    publicKey: entry.dsa.lengths.publicKey ?? 0,
-    signature: entry.dsa.lengths.signature ?? 0,
-  };
+/** Sizes of a parameter set as the library has them, for a test. */
+export function mlDsaLengths(
+  oid: string,
+): { publicKey?: number; signature?: number } | undefined {
+  return isMlDsaOid(oid) ? ML_DSA[oid].dsa.lengths : undefined;
 }
 
 /**

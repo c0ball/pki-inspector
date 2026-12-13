@@ -7,7 +7,7 @@
  * public key is left to S3. Nothing here hashes or copies secret bytes; the
  * result describes the public half only.
  */
-import { mlDsaParameters } from "../crypto/mldsa.ts";
+import { mlDsaParameters } from "../crypto/mldsaParameters.ts";
 import type { KeyAlgorithm } from "../model/objects.ts";
 import {
   type DerNode,

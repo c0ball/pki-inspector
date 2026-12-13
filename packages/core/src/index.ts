@@ -31,8 +31,8 @@ export type { OidEntry, OidGroup } from "./oid/oids.ts";
 export { oidTextsEn } from "./oid/texts.en.ts";
 export { oidTextsDe } from "./oid/texts.de.ts";
 export { EXPIRES_SOON_DAYS, validityAt } from "./analysis/validity.ts";
-export { mlDsaParameters } from "./crypto/mldsa.ts";
-export type { MlDsaParameters } from "./crypto/mldsa.ts";
+export { mlDsaParameters } from "./crypto/mldsaParameters.ts";
+export type { MlDsaParameters } from "./crypto/mldsaParameters.ts";
 export {
   ALGORITHM_GUIDANCE_DATE,
   CHROME_P256_CA_DISTRUST,

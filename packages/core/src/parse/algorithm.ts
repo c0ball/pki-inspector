@@ -3,7 +3,7 @@
  * AlgorithmIdentifier and SubjectPublicKeyInfo (RFC 5280, 4.1.1.2 and
  * 4.1.2.7; RFC 4055 for RSASSA-PSS; RFC 8410 for Ed25519 and Ed448).
  */
-import { mlDsaParameters } from "../crypto/mldsa.ts";
+import { mlDsaParameters } from "../crypto/mldsaParameters.ts";
 import {
   type DerNode,
   UNIVERSAL,
