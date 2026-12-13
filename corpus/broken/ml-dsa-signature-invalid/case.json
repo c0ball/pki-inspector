@@ -1,0 +1,99 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "An ML-DSA-65 chain whose leaf signature is broken in its last byte",
+  "inputs": [
+    "leaf.pem",
+    "chain.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:3f14d46c11742971b370cbbcc633e753e0ddfa7978c6a41320272ad44f0bee76",
+    "intermediate": "sha256:34d355332ed075249d4c72b2df7c20bc37dd5b158d32eab0da75968068ca77b8",
+    "leaf": "sha256:9a3253dcbfe65e067ccfcf8608802bbdaf6a64d2a2bf5e85d1c83114375dae6c"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3
+    },
+    "fragments": [
+      {
+        "ref": "leaf.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "missing"
+      ],
+      [
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "SIG.INVALID",
+        "ref": "leaf->intermediate"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "34d355332ed075249d4c72b2df7c20bc37dd5b158d32eab0da75968068ca77b8",
+        "sha1": "3dcaa8c4e1f1a6b2c50732693b8ee22a7331ec67",
+        "serial": "0193",
+        "subject": "CN=ML-DSA Broken Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=ML-DSA Broken Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "3f14d46c11742971b370cbbcc633e753e0ddfa7978c6a41320272ad44f0bee76",
+        "sha1": "61cc0df3541293ed40a6df1ad761109ebf078a0b",
+        "serial": "0192",
+        "subject": "CN=ML-DSA Broken Root,O=PKI Inspector Tests",
+        "issuer": "CN=ML-DSA Broken Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "9a3253dcbfe65e067ccfcf8608802bbdaf6a64d2a2bf5e85d1c83114375dae6c",
+        "sha1": "4650a3da7a8ed8913b9f34ee6daa0f46e252692e",
+        "serial": "0194",
+        "subject": "CN=ml-dsa-broken.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=ML-DSA Broken Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "certificate signature failure"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

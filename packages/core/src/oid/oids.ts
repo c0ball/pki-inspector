@@ -60,18 +60,9 @@ const entries: readonly (readonly [string, OidEntry])[] = [
     "2.16.840.1.101.3.4.3.2",
     { name: "dsa-with-SHA256", group: "signature", verifiable: false },
   ],
-  [
-    "2.16.840.1.101.3.4.3.17",
-    { name: "ML-DSA-44", group: "signature", verifiable: false },
-  ],
-  [
-    "2.16.840.1.101.3.4.3.18",
-    { name: "ML-DSA-65", group: "signature", verifiable: false },
-  ],
-  [
-    "2.16.840.1.101.3.4.3.19",
-    { name: "ML-DSA-87", group: "signature", verifiable: false },
-  ],
+  ["2.16.840.1.101.3.4.3.17", { name: "ML-DSA-44", group: "signature" }],
+  ["2.16.840.1.101.3.4.3.18", { name: "ML-DSA-65", group: "signature" }],
+  ["2.16.840.1.101.3.4.3.19", { name: "ML-DSA-87", group: "signature" }],
   // Public key algorithms
   ["1.2.840.113549.1.1.1", { name: "rsaEncryption", group: "public-key" }],
   ["1.2.840.10045.2.1", { name: "id-ecPublicKey", group: "public-key" }],

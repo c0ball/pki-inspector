@@ -168,6 +168,10 @@ const SIG = {
   "dsa-sha256": "2.16.840.1.101.3.4.3.2",
   ed25519: "1.3.101.112",
   ed448: "1.3.101.113",
+  // RFC 9881 (sprint 10): pure ML-DSA, the AlgorithmIdentifier without parameters.
+  "ml-dsa-44": "2.16.840.1.101.3.4.3.17",
+  "ml-dsa-65": "2.16.840.1.101.3.4.3.18",
+  "ml-dsa-87": "2.16.840.1.101.3.4.3.19",
 } as const;
 
 const HASH_OID = {
@@ -244,6 +248,17 @@ export function signer(
         algorithm: seq(oid(SIG.ed448)),
         sign: (tbs) => sign(null, tbs, key),
       };
+    case "ml-dsa-44":
+    case "ml-dsa-65":
+    case "ml-dsa-87": {
+      const algorithm = SIG[key.asymmetricKeyType];
+      return {
+        key,
+        algorithm: seq(oid(algorithm)),
+        // node:crypto signs pure ML-DSA with an empty context.
+        sign: (tbs) => sign(null, tbs, key),
+      };
+    }
     default:
       throw new Error(`No signer for ${String(key.asymmetricKeyType)}`);
   }

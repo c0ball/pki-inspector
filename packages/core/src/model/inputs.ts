@@ -93,7 +93,12 @@ export type UnrecognizedReason =
 
 /** Why a recognised fragment could not be read (INPUT.UNREADABLE, S-02-14). */
 export type UnreadableReason =
-  "base64-invalid" | "pem-end-missing" | "der-truncated" | "der-invalid";
+  | "base64-invalid"
+  | "pem-end-missing"
+  | "der-truncated"
+  | "der-invalid"
+  /** An ML-DSA key whose seed and expanded key disagree (S-10-3). */
+  | "key-inconsistent";
 
 /** Machine-readable reason why a fragment did not become an object. */
 export type ReasonCode =

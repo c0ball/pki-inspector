@@ -45,6 +45,10 @@ function signerOf(key: PrivateKeyObject): CsrSigner | null {
         ? { kind: "ecdsa", curve }
         : null;
     }
+    case "ml-dsa":
+      return key.publicKey === null
+        ? null
+        : { kind: "ml-dsa", oid: key.publicKey.oid };
     default:
       return null;
   }

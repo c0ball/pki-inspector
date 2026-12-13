@@ -3,6 +3,7 @@
  * AlgorithmIdentifier and SubjectPublicKeyInfo (RFC 5280, 4.1.1.2 and
  * 4.1.2.7; RFC 4055 for RSASSA-PSS; RFC 8410 for Ed25519 and Ed448).
  */
+import { mlDsaParameters } from "../crypto/mldsa.ts";
 import {
   type DerNode,
   UNIVERSAL,
@@ -151,9 +152,9 @@ function keyAlgorithm(algorithmOid: string): KeyAlgorithm {
     case OIDS.dsa:
       return "dsa";
     default:
-      return algorithmOid.startsWith("2.16.840.1.101.3.4.3.")
-        ? "ml-dsa"
-        : "unknown";
+      // Only ML-DSA-44/65/87; the same arc holds SLH-DSA and RSA or ECDSA
+      // with SHA-3 (S-10-1).
+      return mlDsaParameters(algorithmOid) === undefined ? "unknown" : "ml-dsa";
   }
 }
 
@@ -189,6 +190,13 @@ export function parseSpki(
     if (algorithmOid === OIDS.rsassaPss && params !== undefined) {
       pss = pssParams(bytes, params);
     }
+  } else if (algorithm === "ml-dsa") {
+    // RFC 9881: no parameters, and the key has the length of its set.
+    expect(params === undefined, "ML-DSA parameters must be absent");
+    expect(
+      bits.length === mlDsaParameters(algorithmOid)?.publicKey,
+      "ML-DSA public key length",
+    );
   } else if (algorithm === "ec") {
     const curveOid = oid(bytes, params, "EC parameters: named curve");
     ec = {

@@ -6,6 +6,7 @@
  * that WebKit on macOS imports EC keys too (R1). Runs in the worker only; the
  * secret bytes never reach a snapshot.
  */
+import { type MlDsaVaultKey, readMlDsaPrivateKey } from "../crypto/mldsa.ts";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { p256, p384, p521 } from "@noble/curves/nist.js";
 import {
@@ -30,6 +31,8 @@ export interface PreparedKey {
   /** PKCS#8 for the import; null for algorithms the MVP does not import. */
   readonly pkcs8: Uint8Array | null;
   readonly algorithm: ImportAlgorithm | null;
+  /** ML-DSA keys go to the vault as bytes, not through WebCrypto (S-10-9). */
+  readonly mlDsa?: MlDsaVaultKey;
 }
 
 const curves = {
@@ -180,6 +183,44 @@ function prepareEd25519(
   };
 }
 
+/**
+ * ML-DSA (S-10-3): the public key from the seed or the expanded key, the
+ * expanded key for the vault. Inconsistent keys never get here; detection
+ * reports them as unreadable.
+ */
+function prepareMlDsa(
+  der: Uint8Array,
+  root: DerNode,
+  facts: KeyFacts,
+): PreparedKey {
+  const unchanged: PreparedKey = {
+    facts,
+    derived: false,
+    pkcs8: null,
+    algorithm: null,
+  };
+  const privateKey = root.children[2];
+  if (!isUniversal(privateKey, UNIVERSAL.OCTET_STRING)) {
+    return unchanged;
+  }
+  const key = readMlDsaPrivateKey(facts.oid, content(der, privateKey));
+  if (!key.ok) {
+    return unchanged;
+  }
+  const algorithm = encodeOid(facts.oid);
+  return {
+    facts: {
+      ...facts,
+      spki: spki(algorithm, key.publicKey),
+      publicKeyBits: key.publicKey,
+    },
+    derived: facts.publicKeyBits === null,
+    pkcs8: null,
+    algorithm: null,
+    mlDsa: { kind: "ml-dsa", oid: facts.oid, secretKey: key.secretKey },
+  };
+}
+
 /** Derives what is missing and builds the PKCS#8 for the import. */
 export function prepareKey(
   der: Uint8Array,
@@ -214,6 +255,8 @@ export function prepareKey(
         return format === "pkcs8"
           ? prepareEd25519(der, root, facts)
           : unchanged;
+      case "ml-dsa":
+        return format === "pkcs8" ? prepareMlDsa(der, root, facts) : unchanged;
       default:
         return unchanged;
     }

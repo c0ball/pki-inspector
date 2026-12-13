@@ -7,6 +7,7 @@
  * public key is left to S3. Nothing here hashes or copies secret bytes; the
  * result describes the public half only.
  */
+import { mlDsaParameters } from "../crypto/mldsa.ts";
 import type { KeyAlgorithm } from "../model/objects.ts";
 import {
   type DerNode,
@@ -157,6 +158,21 @@ function pkcs8Facts(der: Uint8Array, root: DerNode): KeyFacts {
     }
   } catch {
     return unknownFacts(oid);
+  }
+  if (mlDsaParameters(oid) !== undefined) {
+    // The public key, if any, sits in OneAsymmetricKey v2 [1]; otherwise
+    // prepareKey computes it from the seed or the expanded key (S-10-3).
+    const publicKey = rest.find((node) => isContext(node, 1));
+    const bitString =
+      publicKey === undefined ? null : encodeDer(0x03, content(der, publicKey));
+    return {
+      algorithm: "ml-dsa",
+      oid,
+      params: {},
+      spki: bitString === null ? null : spkiFrom(encodeOid(oid), bitString),
+      publicKeyBits:
+        publicKey === undefined ? null : content(der, publicKey).subarray(1),
+    };
   }
   if (oid === OID.ed25519 || oid === OID.ed448) {
     // OneAsymmetricKey v2: publicKey [1] IMPLICIT BIT STRING
