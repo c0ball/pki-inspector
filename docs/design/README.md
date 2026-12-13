@@ -1,6 +1,6 @@
 # Gestaltung
 
-Stand: 08.12.2026 · Richtung C „Präzisionswerkzeug“, festgelegt in Sprint 1b
+Stand: 13.12.2026 · Richtung C „Präzisionswerkzeug“, festgelegt in Sprint 1b
 ([Planungsdokument](../sprints/sprint-01b-gestaltung.md), Architektur E18)
 
 Dieses Dokument ist die Gestaltungsreferenz für alle Ansichten. Wer eine
@@ -331,6 +331,30 @@ dem Ausweg, Sprachwahl).
 
 Screenshot-Tests: `app-framed-*.png` in hell und dunkel; die App läuft dafür
 ohne Sicherheits-Header im Frame einer anderen Seite.
+
+### Stand nach Sprint 9
+
+Kein eigenes Mockup (S-09-11). Neu sind zwei Bausteine in
+`apps/web/src/components`, beide auf der Galerie-Seite „Controls“:
+
+| Teil | Stand S9 |
+| --- | --- |
+| `Switch` | React Aria `SwitchField` mit `SwitchButton`; Spur 26 × 16 px, an in Akzentfarbe, die Beschriftung wird an dunkler und kräftiger, damit der Zustand nicht nur an der Farbe hängt; im dunklen Theme ein heller Knopf |
+| `InfoPopover` | Info-Symbol wie die Icon-Buttons; Popover auf Fläche mit Trennlinie und Schatten, Überschrift, kurze Absätze in Fußnotengröße; Escape oder ein Klick daneben schließt es |
+| Kopf der Befundliste | links Titel und Zählung, rechts Schalter „Precautionary checks“ mit Info-Symbol, dann der Filter |
+| Statusmarken am Key | in den Details unter „Algorithm“ bzw. „Signature“ eine eigene Zeile mit Symbol und Kurztext, etwa „Chrome distrust from 15 Mar 2027“; ein Klick öffnet den Befund |
+| Chain | am Knoten nach der Zeile mit Rolle und Algorithmus ein Symbol je Schweregrad (nur Fehler und Warnungen); sein Name nennt alle Gründe |
+| „Extract CSR“ | Abschnitt „About the key“ mit den Befunden des Keys, dem Satz zum Fortschreiben und, ohne geladenen Key, dem Befehl für einen neuen Key auf P-384 |
+
+Abweichung vom Plan: Der Info-Button heißt „Explain precautionary checks“
+statt „About …“, damit er sich vom Button „About“ der Kopfleiste
+unterscheidet, für Screenreader wie für Tests.
+
+Screenshot-Tests: `app-precautionary-*.png`,
+`app-precautionary-popover-*.png`, `app-details-algorithm-*.png` und
+`app-csr-algorithm-*.png` in hell und dunkel; im Popover-Bild ist die Prüfzeit
+maskiert. Alle übrigen App-Bilder sind neu aufgenommen, weil der Kopf der
+Befundliste den Schalter trägt.
 
 ## Galerie und Screenshot-Tests
 

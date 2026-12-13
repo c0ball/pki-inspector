@@ -1,6 +1,6 @@
 # Testkorpus
 
-Stand: 07.12.2026 · Entwurf zur Abstimmung
+Stand: 13.12.2026 · abgestimmt; Nachträge bis Sprint 9
 
 Der Korpus ist die gemeinsame Grundlage für Unit-, Korpus- und E2E-Tests. Er
 enthält echte Ausgaben der Referenzquellen und absichtlich fehlerhafte Fälle.
@@ -84,6 +84,8 @@ Jeder Fall ist ein Ordner mit den Eingabedateien und einer `case.json`:
   `response.json:data.ca_chain[0]` (JSON-Pfad), `response.json:data.certificate#1`
   (zweiter Block in einem JSON-String), `chain.p7b/p7[0]` (erstes Zertifikat im
   PKCS#7), `leaf.der` (ganze Datei).
+- `precautionary` (seit Sprint 9, optional) schaltet die vorsorgliche Prüfung
+  ein (S-09-3); ohne das Feld ist sie aus.
 - Erwartet werden Codes und Zählungen, keine übersetzten Texte.
 
 ## 3. Inhalte je Ordner
@@ -200,6 +202,16 @@ Unter `tools/corpus-gen/`:
   `openssl verify` mit genau diesem Aussteller auf. So ist belegt, dass ein
   Fehler wirklich im Zertifikat steckt und nicht im eigenen Parser.
 
+- **Algorithmus-Befunde an Zertifikaten** (Sprint 9,
+  `src/algorithm-findings.ts`): `writeCase` leitet `ALG.CA_KEY_P256_DISTRUST`
+  und `ALG.RSA_KEY_TOO_SMALL` für jedes Zertifikat der Eingaben mit
+  `node:crypto` ab, also unabhängig vom Parser der Engine, und schreibt sie in
+  `expect.findings`. So behält ein späterer Lauf eines Generators sie. CSRs,
+  Keys und die vorsorglichen Befunde nennt der Fall selbst. Die neuen Fälle
+  `algorithms/sha1-signature`, `algorithms/precautionary` und
+  `algorithms/p256-ca-dates` stammen aus `src/analysis.ts`; SHA-1-Signaturen
+  erzeugt der Baukasten mit `signer(key, { hash: "sha1" })`.
+
 Die erzeugten Dateien werden committet. ECDSA-Signaturen sind zufällig, ein
 erneuter Lauf erzeugt also andere Bytes; die CI erzeugt den Korpus deshalb nicht
 neu, sondern testet gegen den committeten Stand. Der Generator bleibt jederzeit
@@ -219,6 +231,7 @@ seinen Prüfzeitpunkt.
 | Chain | `apps/web/src/features/chain` (Browser-Modus) | jeden Fall mit Pfaden: Rückgrat aus `chainView` = bevorzugter Pfad, Zweige = übrige Pfade je Start (seit Sprint 5). Die Eingaben lädt der Test über `import.meta.glob` mit der Abfrage `?bytes` (Plugin in `vitest.config.ts`), damit auch DER unverändert ankommt |
 | CSR aus Zertifikat | `packages/core/test/csr.test.ts` | Rundlauf für jedes Zertifikat mit passendem Key im selben Fall: der erzeugte CSR besteht die eigene Signaturprüfung, hat dasselbe Subject (Bytes) und gleicht das Zertifikat ohne Befund ab; `.cnf` für jedes Zertifikat (seit Sprint 7) |
 | Gegenprobe CSR | `tools/corpus-gen/src/csr-openssl.test.ts` | `openssl req -verify` für jeden im Kern signierten CSR; `openssl req -new -config` mit jeder erzeugten `.cnf` und einem Test-Key, Subject, SANs, Key Usage, Extended Key Usage und Basic Constraints wie im Zertifikat. Werte über OpenSSLs Obergrenzen (`names-long`) scheitern erwartet mit „string too long“. Läuft im Job `unit` mit dem OpenSSL des Runners |
+| Algorithmus-Befunde | `tools/corpus-gen/src/algorithm-findings.test.ts` | für jeden erzeugten Fall: was `node:crypto` an P-256-CAs und RSA unter 2048 Bit findet, ist genau das, was der Fall für Zertifikate erwartet (seit Sprint 9) |
 | Keine Key-Bytes | `packages/core/test/key-bytes.test.ts` | für jeden Fall mit lesbarem Private Key: der serialisierte Snapshot enthält weder das DER noch die geheimen Werte des Keys (Hex, Base64, Base64url); seit Sprint 6 (S-06-11). Ein E2E-Test prüft dasselbe für den DOM |
 | Lokaler Korpus | `packages/core/test` | Fälle in `corpus/local/` ohne `case.json` mit Mindesterwartung: kein `INPUT.UNREADABLE`, kein `INPUT.UNRECOGNIZED`, jedes Zertifikat liegt auf einem Pfad |
 | E2E | `apps/web/e2e` | einige Fälle durch die echte Oberfläche in Chromium, Firefox und WebKit; seit Sprint 4 jede MVP-Signatur, `rsa-sizes`, die Vault-Rotation und die Zeit für `perf/` bis zur Anzeige; seit Sprint 5 die Chain der Vault-Rotation und des Cross-Zertifikats und ihre Bedienung per Tastatur |

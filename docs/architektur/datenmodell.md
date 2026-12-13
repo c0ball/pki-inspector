@@ -1,6 +1,6 @@
 # Datenmodell
 
-Stand: 07.12.2026 · Entwurf zur Abstimmung
+Stand: 13.12.2026 · abgestimmt; Nachträge aus Sprint 9
 
 Das Modell hat vier Schichten; jede verweist nur auf die darunter.
 
@@ -152,7 +152,10 @@ interface CsrObject extends ObjectBase {
   signatureAlgorithm: AlgorithmInfo;
   requestedExtensions: ExtensionInfo[];       // aus dem Attribut extensionRequest
   attributes: { oid: string; value?: string; masked?: true }[];  // challengePassword nur „vorhanden“
-  summary: { subjectAltNames: GeneralName[]; keyUsage: string[] | null; extKeyUsage: string[] | null };
+  summary: {
+    isCA: boolean | null;                     // beantragtes Basic Constraints, seit Sprint 9
+    subjectAltNames: GeneralName[]; keyUsage: string[] | null; extKeyUsage: string[] | null;
+  };
 }
 ```
 
@@ -412,8 +415,14 @@ interface Finding {
 interface FindingDefinition {
   code: FindingCode;
   severity: 'error' | 'warning' | 'info';
-  category: 'input' | 'signature' | 'chain' | 'validity' | 'match';
-  source?: { kind: 'rfc' | 'cabf' | 'implementation'; document: string; section?: string };
+  category: 'input' | 'signature' | 'chain' | 'validity' | 'match' | 'algorithm';
+  sources?: {                                // mehrere seit Sprint 9 (S-09-5)
+    kind: 'rfc' | 'cabf' | 'implementation' | 'guidance';
+    document: string;
+    section?: string;
+    url?: string;                            // fest im Katalog, nie aus Eingaben
+  }[];
+  precautionary?: true;                      // nur mit vorsorglicher Prüfung (S-09-3)
   text: Record<'de' | 'en', { title: string; what: string; why: string; fix: string }>;
 }
 ```
@@ -421,8 +430,9 @@ interface FindingDefinition {
 - Regeln liefern nur Code und Parameter; die Texte stehen im Katalog.
 - Der Schweregrad ist fest je Code. Braucht ein Fall einen anderen Schweregrad,
   bekommt er einen eigenen Code. Das hält Tests und Berichte eindeutig.
-- `source.kind` trennt RFC-Vorgaben, CA/B-Forum-Regeln und das Verhalten
-  einzelner Implementierungen (siehe W8).
+- `kind` einer Quelle trennt RFC-Vorgaben, CA/B-Forum-Regeln, das Verhalten
+  einzelner Implementierungen (siehe W8) und Richtlinien von Behörden wie NIST
+  oder NSA (`guidance`, seit Sprint 9).
 - Positive Ergebnisse (Signatur gültig, Key passt) sind Status in Graph und
   Abgleich, keine Befunde.
 
@@ -434,6 +444,7 @@ Die Liste der Codes steht im [Befundkatalog](befundkatalog.md).
 interface Snapshot {
   revision: number;
   validationTime: string;                    // Prüfzeitpunkt, ISO 8601
+  precautionary: boolean;                    // vorsorgliche Prüfung an (S-09-7)
   inputs: InputInfo[];
   fragments: Fragment[];
   objects: InventoryObject[];                // Private Keys ohne geheime Bytes; bis S3 auch ungelesene
@@ -448,6 +459,7 @@ interface Snapshot {
 | Oberfläche → Worker | `addInputs` | Dateien oder Paste hinzufügen |
 | Oberfläche → Worker | `removeInput`, `clear` | Bestand verkleinern oder leeren; Key-Tresor wird mit geleert |
 | Oberfläche → Worker | `setValidationTime` | Prüfzeitpunkt ändern |
+| Oberfläche → Worker | `setPrecautionary` | vorsorgliche Prüfung an oder aus (S-09-7) |
 | Worker → Oberfläche | `snapshot` | neuer Stand |
 | Worker → Oberfläche | `progress`, `fatal` | Fortschritt, nicht behebbarer Fehler |
 

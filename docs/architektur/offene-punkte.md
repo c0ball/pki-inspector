@@ -1,6 +1,6 @@
 # Offene Punkte zu den Anforderungen
 
-Stand: 08.12.2026 · erste Entscheidungen eingetragen
+Stand: 13.12.2026 · erste Entscheidungen eingetragen
 
 Punkte, die in den [Anforderungen](../PKI-Inspector-Anforderungen.md) unklar
 oder widersprüchlich sind, jeweils mit Vorschlag. **W** = Widerspruch,
@@ -15,7 +15,7 @@ sinnvollen Zeitpunkt.
 | W4 | CSP nur per nginx, aber Betrieb auf jedem Webserver | Sprint 1 | entschieden |
 | W5 | Keys nie anzeigen, aber exportieren und speichern | vor v1 | offen |
 | W6 | „Zustand nur im Speicher“ gegen Einstellungen | Sprint 1 | entschieden |
-| W7 | ML-DSA: nächste Ausbaustufe oder v2? | vor v1 | offen |
+| W7 | ML-DSA: nächste Ausbaustufe oder v2? | vor v1 | entschieden |
 | W8 | EKU-Verkettung und Laufzeit-Verschachtelung sind kein RFC 5280 | vor v1 | offen |
 | W9 | elkjs gegen das 2-MB-Budget | Sprint-Schnitt | entschieden |
 | W10 | Chain-Graph aller Objekte gegen das Rückgrat der Mockups | Sprint-Planung Chain | entschieden |
@@ -121,6 +121,9 @@ gelten Browsersprache und `prefers-color-scheme`.
 
 **Entscheidung (07.12.2026, Planung Sprint 1, S-01-11):** wie vorgeschlagen.
 
+**Nachtrag (13.12.2026, Sprint 9, S-09-7):** Außer Sprache und Theme speichert
+die App, ob die vorsorgliche Prüfung an ist. Weiterhin nie PKI-Daten.
+
 ### W7 · ML-DSA: nächste Ausbaustufe oder v2?
 
 Der Abschnitt „Algorithmen“ nennt ML-DSA die „nächste Ausbaustufe“, die Roadmap
@@ -128,6 +131,11 @@ legt es in v2.
 
 **Vorschlag:** v2 wie in der Roadmap. Das Prüfer-Verzeichnis (E10) hält den
 Einbau klein.
+
+**Entscheidung (13.12.2026, Planung Sprint 9, S-09-1):** vorgezogen als Sprint
+S10 direkt nach S9. Vault Enterprise stellt seit 2.2.0 ML-DSA-Zertifikate aus,
+und die Lage um elliptische Kurven drängt zum Umstieg (Recherche
+[Kryptolage Dezember 2026](../recherche/kryptolage-2026-12.md)).
 
 ### W8 · EKU-Verkettung und Laufzeit-Verschachtelung sind kein RFC 5280
 

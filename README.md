@@ -6,9 +6,10 @@ the browser: a strict Content Security Policy blocks network access for scripts,
 and nothing is stored except your language and theme.
 
 Use it online at <https://c0ball.github.io/pki-inspector/> or run the container
-yourself. Version 0.2.1 publishes every release on GitHub Pages; 0.2.0 added
-links to the sources of findings and “Extract CSR” to the MVP, which was
-accepted with 0.2.1 and never released as a version of its own.
+yourself. Version 0.3.0 assesses key and signature algorithms; 0.2.1 publishes
+every release on GitHub Pages; 0.2.0 added links to the sources of findings and
+“Extract CSR” to the MVP, which was accepted with 0.2.1 and never released as a
+version of its own.
 
 ## What it does
 
@@ -32,6 +33,13 @@ accepted with 0.2.1 and never released as a version of its own.
   how to fix it, in English and German, and links its source (an RFC section
   or X.690) to look it up in a new tab. The catalogue is in
   `packages/core/src/findings/`.
+- **Assesses algorithms:** warns at CA certificates with a P-256 key, which
+  Chrome and Microsoft stop trusting in 2027, and reports RSA keys below 2048
+  bits and SHA-1 or MD5 signatures. The precautionary checks, a switch above
+  the findings, also report keys on curves the NSA asks to replace now and
+  certificates valid beyond the NIST deadlines for classical keys. This
+  guidance is dated (the About dialog shows the date); a newer release updates
+  it.
 - **Extracts a CSR from a certificate:** with the same subject, SANs, key
   usage, extended key usage and basic constraints. If the matching private key
   is loaded, the worker signs the CSR and only the CSR leaves it; otherwise the
@@ -48,8 +56,8 @@ accepted with 0.2.1 and never released as a version of its own.
   public keys: they stay in the worker, are never shown, stored or exported,
   and no snapshot sent to the interface contains their bytes (tested for every
   key in the test corpus).
-- Only your language and theme are kept, in `localStorage`. Reloading the page
-  empties the inventory.
+- Only your language, theme and the precautionary-checks switch are kept, in
+  `localStorage`. Reloading the page empties the inventory.
 - The server that delivers the page sees your IP address, like any web server,
   but never your inputs. For the online version that server is GitHub's; see
   the
@@ -72,12 +80,12 @@ the tool inside your own network, run the container.
 ## Run it yourself
 
 ```sh
-docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.2.1
+docker run --rm --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 ghcr.io/c0ball/pki-inspector:0.3.0
 ```
 
 Then open <http://localhost:8080>.
 
-- **Image tags:** `0.2.1` and `0.2` for this release, `latest` for the newest
+- **Image tags:** `0.3.0` and `0.3` for this release, `latest` for the newest
   release, `main` and `sha-<commit>` for the current development state. The
   image is based on `nginxinc/nginx-unprivileged`, runs as an unprivileged
   user on port 8080, works with a read-only root file system and has a health
@@ -129,11 +137,14 @@ Then open <http://localhost:8080>.
   certificate will be deployed.
 - **Language and theme:** German or English, light, dark or as the system.
 
-## Limits of 0.2.1
+## Limits of 0.3.0
 
 - No path validation after RFC 5280 yet (basic constraints, path length, name
   constraints, key usage of CAs); the chain shows signatures, names and key IDs.
-- No trust store: a self-signed CA certificate counts as a root.
+- No trust store: a self-signed CA certificate counts as a root, and the P-256
+  warning cannot tell whether a root is publicly trusted.
+- The algorithm guidance is built in and cannot update itself: the app sends
+  nothing, so it fetches nothing either.
 - No PKCS#12, no CRLs, no encrypted private keys (they are recognised and
   reported), no ML-DSA.
 - No export of keys, and no new key pairs: a CSR comes from a loaded key or
