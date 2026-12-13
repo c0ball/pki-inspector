@@ -28,6 +28,22 @@ function opensslAvailable(): boolean {
   }
 }
 
+/**
+ * ML-DSA needs OpenSSL 3.5 or newer; the CI runner has 3.0 (S-10-5). There
+ * the ML-DSA CSRs skip `openssl req -verify`; locally OpenSSL 4.1 checks them.
+ */
+function opensslKnowsMlDsa(): boolean {
+  try {
+    return execFileSync("openssl", ["list", "-signature-algorithms"], {
+      stdio: "pipe",
+      encoding: "utf8",
+    }).includes("ML-DSA");
+  } catch {
+    return false;
+  }
+}
+const mlDsaChecked = opensslKnowsMlDsa();
+
 const work = mkdtempSync(join(tmpdir(), "pki-inspector-csr-"));
 afterAll(() => {
   rmSync(work, { recursive: true, force: true });
@@ -112,7 +128,10 @@ describe.skipIf(!opensslAvailable())("Extract CSR against OpenSSL", () => {
       for (const certificate of certificatesOf(snapshot)) {
         const result = await engine.extractCsr(certificate.id);
         const file = join(work, certificate.id.slice(7, 23));
-        if (result.kind === "csr") {
+        if (
+          result.kind === "csr" &&
+          (certificate.publicKey.algorithm !== "ml-dsa" || mlDsaChecked)
+        ) {
           writeFileSync(`${file}.csr`, result.pem);
           // Throws unless the self-signature verifies.
           run(["req", "-verify", "-noout", "-in", `${file}.csr`]);

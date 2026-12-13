@@ -6,8 +6,9 @@
  * rollover, a cross-signed intermediate, RSA keys of 1024 and 8192 bits, a
  * leaf with four paths, a chain beyond the depth limit, the comparisons of
  * CSR, certificate and key (sprint 6), names for the OpenSSL configuration
- * of "Extract CSR" (sprint 7), the performance bundle and the algorithm
- * findings of sprint 9.
+ * of "Extract CSR" (sprint 7), the performance bundle, the algorithm
+ * findings of sprint 9 and the ML-DSA cases of sprint 10 (OpenSSL 3.5 or
+ * newer writes their key formats).
  *
  *   pnpm --filter @pki-inspector/corpus-gen analysis                 # all cases
  *   pnpm --filter @pki-inspector/corpus-gen analysis <case path> ... # only these
@@ -17,6 +18,7 @@
  * write one, generated for the test and protecting nothing. Run
  * `crosscheck` afterwards for the OpenSSL values and the verdict per link.
  */
+import { execFileSync } from "node:child_process";
 import { generateKeyPairSync, type KeyObject } from "node:crypto";
 import {
   type CaseSpec,
@@ -1114,6 +1116,227 @@ function p256CaDates(): CaseSpec {
   };
 }
 
+type MlDsaSet = "ml-dsa-44" | "ml-dsa-65" | "ml-dsa-87";
+
+/** An ML-DSA key from node:crypto, independent of the engine's library. */
+const mlDsaKey = (set: MlDsaSet): KeyObject =>
+  generateKeyPairSync(set).privateKey;
+
+/**
+ * A key in the three PKCS#8 forms of RFC 9881 (S-10-3): node:crypto writes
+ * the seed only, OpenSSL rewrites it with the expanded key or both.
+ */
+function mlDsaKeyForms(key: KeyObject): {
+  seed: string;
+  expanded: string;
+  both: string;
+} {
+  const seed = keyPem(key);
+  const rewrite = (format: string): string =>
+    execFileSync(
+      "openssl",
+      ["pkey", "-provparam", `ml-dsa.output_formats=${format}`],
+      { input: seed, encoding: "utf8" },
+    );
+  return { seed, expanded: rewrite("priv-only"), both: rewrite("seed-priv") };
+}
+
+/**
+ * One parameter set of ML-DSA (S-10-5): root, intermediate and leaf, a CSR
+ * that asks for what the leaf has, and the leaf key in all three forms.
+ */
+function mlDsa(set: MlDsaSet): CaseSpec {
+  const label = set.toUpperCase();
+  const root = issue("root", `${label} Root`, null, true, {
+    key: mlDsaKey(set),
+  });
+  const intermediate = issue(
+    "intermediate",
+    `${label} Intermediate`,
+    root,
+    true,
+    {
+      key: mlDsaKey(set),
+    },
+  );
+  const leafKey = mlDsaKey(set);
+  const leaf = issue(
+    "leaf",
+    `${set}.algorithms.example.test`,
+    intermediate,
+    false,
+    {
+      key: leafKey,
+    },
+  );
+  const request = csr({
+    subject: simpleName(
+      [ATTR.O, "PKI Inspector Tests"],
+      [ATTR.CN, `${set}.algorithms.example.test`],
+    ),
+    spki: spkiOf(leafKey),
+    extensions: leafBasics(),
+    signer: signer(leafKey),
+  });
+  const forms = mlDsaKeyForms(leafKey);
+  return {
+    ...base(
+      `algorithms/${set}`,
+      `${label} (RFC 9881): root, intermediate and leaf, a CSR, the leaf key with seed, expanded key and both`,
+      {
+        "chain.pem": bundle(leaf, intermediate, root),
+        "leaf.csr": pem("CERTIFICATE REQUEST", request),
+        "key-seed.pem": forms.seed,
+        "key-expanded.pem": forms.expanded,
+        "key-both.pem": forms.both,
+      },
+    ),
+    objects: { certificate: 3, csr: 1, privateKey: 1 },
+    fragments: [
+      ...certFragments("chain.pem", 3),
+      ...pemFragments("leaf.csr", "csr"),
+      ...pemFragments("key-seed.pem", "private-key"),
+      ...pemFragments("key-expanded.pem", "private-key"),
+      ...pemFragments("key-both.pem", "private-key"),
+    ],
+    aliases: { ...aliasesOf(root, intermediate, leaf), csr: objectId(request) },
+    paths: [["leaf", "intermediate", "root"]],
+    findings: [
+      { code: "INPUT.PRIVATE_KEY", ref: "key-seed.pem" },
+      { code: "INPUT.PRIVATE_KEY", ref: "key-expanded.pem" },
+      { code: "INPUT.PRIVATE_KEY", ref: "key-both.pem" },
+    ],
+  };
+}
+
+/**
+ * Mixed chains (S-10-5): an ML-DSA-65 leaf under an ECDSA P-384 root, and an
+ * ECDSA P-384 leaf under an ML-DSA-87 root.
+ */
+function mlDsaMixed(): CaseSpec {
+  const ecdsaRoot = issue("root-ecdsa", "Mixed ECDSA Root", null, true, {
+    key: p384Key(),
+  });
+  const mlDsaLeaf = issue(
+    "leaf-ml-dsa",
+    "ml-dsa.mixed.example.test",
+    ecdsaRoot,
+    false,
+    { key: mlDsaKey("ml-dsa-65") },
+  );
+  const mlDsaRoot = issue("root-ml-dsa", "Mixed ML-DSA Root", null, true, {
+    key: mlDsaKey("ml-dsa-87"),
+  });
+  const ecdsaLeaf = issue(
+    "leaf-ecdsa",
+    "ecdsa.mixed.example.test",
+    mlDsaRoot,
+    false,
+    { key: p384Key() },
+  );
+  return {
+    ...base(
+      "algorithms/ml-dsa-mixed",
+      "Mixed chains: an ML-DSA-65 leaf under an ECDSA P-384 root, an ECDSA P-384 leaf under an ML-DSA-87 root",
+      {
+        "chain-a.pem": bundle(mlDsaLeaf, ecdsaRoot),
+        "chain-b.pem": bundle(ecdsaLeaf, mlDsaRoot),
+      },
+    ),
+    objects: { certificate: 4 },
+    fragments: [
+      ...certFragments("chain-a.pem", 2),
+      ...certFragments("chain-b.pem", 2),
+    ],
+    aliases: aliasesOf(ecdsaRoot, mlDsaLeaf, mlDsaRoot, ecdsaLeaf),
+    paths: [
+      ["leaf-ml-dsa", "root-ecdsa"],
+      ["leaf-ecdsa", "root-ml-dsa"],
+    ],
+  };
+}
+
+/** An ML-DSA-65 leaf whose signature is broken in its last byte (S-10-5). */
+function mlDsaSignatureInvalid(): CaseSpec {
+  const root = issue("root", "ML-DSA Broken Root", null, true, {
+    key: mlDsaKey("ml-dsa-65"),
+  });
+  const intermediate = issue(
+    "intermediate",
+    "ML-DSA Broken Intermediate",
+    root,
+    true,
+    {
+      key: mlDsaKey("ml-dsa-65"),
+    },
+  );
+  const leaf = corrupt(
+    issue("leaf", "ml-dsa-broken.example.test", intermediate, false, {
+      key: mlDsaKey("ml-dsa-65"),
+    }),
+  );
+  return {
+    ...base(
+      "broken/ml-dsa-signature-invalid",
+      "An ML-DSA-65 chain whose leaf signature is broken in its last byte",
+      // As broken/signature-invalid: the leaf in a file of its own, so the
+      // bundle holds no certificate unrelated to its leaf.
+      { "leaf.pem": bundle(leaf), "chain.pem": bundle(intermediate, root) },
+    ),
+    objects: { certificate: 3 },
+    fragments: [
+      ...certFragments("leaf.pem", 1),
+      ...certFragments("chain.pem", 2),
+    ],
+    aliases: aliasesOf(root, intermediate, leaf),
+    // As broken/signature-invalid: the leaf has no accepted issuer.
+    paths: [
+      ["leaf", "missing"],
+      ["intermediate", "root"],
+    ],
+    edges: [["leaf", "intermediate"]],
+    findings: [{ code: "SIG.INVALID", ref: "leaf->intermediate" }],
+  };
+}
+
+/**
+ * An ML-DSA-44 key "both" whose seed belongs to another key than its
+ * expanded key (S-10-3): reported as unreadable and not used.
+ */
+function mlDsaKeyInconsistent(): CaseSpec {
+  const both = (key: KeyObject): Uint8Array =>
+    new Uint8Array(
+      execFileSync(
+        "openssl",
+        [
+          "pkey",
+          "-outform",
+          "DER",
+          "-provparam",
+          "ml-dsa.output_formats=seed-priv",
+        ],
+        { input: keyPem(key) },
+      ),
+    );
+  const a = both(mlDsaKey("ml-dsa-44"));
+  const b = both(mlDsaKey("ml-dsa-44"));
+  // PKCS#8 of "both": the 32-byte seed sits at the same offset in each key;
+  // copying it from key a into key b breaks the pair.
+  const seedOffset = b.length - 2560 - 4 - 32;
+  const mixed = b.slice();
+  mixed.set(a.subarray(seedOffset, seedOffset + 32), seedOffset);
+  return {
+    ...base(
+      "broken/ml-dsa-key-inconsistent",
+      "An ML-DSA-44 private key whose seed and expanded key belong to different keys",
+      { "key.pem": pem("PRIVATE KEY", mixed) },
+    ),
+    objects: {},
+    fragments: pemFragments("key.pem", "private-key"),
+    findings: [{ code: "INPUT.UNREADABLE", ref: "key.pem:pem[0]" }],
+  };
+}
+
 for (const spec of [
   signatureInvalid(),
   selfSignatureInvalid(),
@@ -1138,6 +1361,12 @@ for (const spec of [
   sha1Signature(),
   precautionary(),
   p256CaDates(),
+  mlDsa("ml-dsa-44"),
+  mlDsa("ml-dsa-65"),
+  mlDsa("ml-dsa-87"),
+  mlDsaMixed(),
+  mlDsaSignatureInvalid(),
+  mlDsaKeyInconsistent(),
 ]) {
   const only = process.argv.slice(2);
   if (only.length === 0 || only.includes(spec.path)) {

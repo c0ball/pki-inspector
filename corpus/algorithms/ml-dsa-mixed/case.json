@@ -1,0 +1,109 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "Mixed chains: an ML-DSA-65 leaf under an ECDSA P-384 root, an ECDSA P-384 leaf under an ML-DSA-87 root",
+  "inputs": [
+    "chain-a.pem",
+    "chain-b.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root-ecdsa": "sha256:98f74ee560f2080adbc4e6b685f1a0dd4ff4e003346074217d86e85306c1e969",
+    "leaf-ml-dsa": "sha256:98322d2a70e4f85127816a85246c7f5fc894a43d35931325efd3999a5aaa5cdf",
+    "root-ml-dsa": "sha256:beff7cca138de3efc18cdf0b65aea1676d18342b29eeb2a35c26ecf60ba90a62",
+    "leaf-ecdsa": "sha256:6f24b54c984c861b11d38a6f8c7e86d4af04750975cd9a7e6b698aa6212b191b"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 4
+    },
+    "fragments": [
+      {
+        "ref": "chain-a.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain-a.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain-b.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain-b.pem:pem[1]",
+        "type": "certificate"
+      }
+    ],
+    "paths": [
+      [
+        "leaf-ml-dsa",
+        "root-ecdsa"
+      ],
+      [
+        "leaf-ecdsa",
+        "root-ml-dsa"
+      ]
+    ],
+    "findings": [],
+    "certificates": [
+      {
+        "sha256": "6f24b54c984c861b11d38a6f8c7e86d4af04750975cd9a7e6b698aa6212b191b",
+        "sha1": "0321f639778c1f048fe7cedbd1358eca9ef41ce7",
+        "serial": "0191",
+        "subject": "CN=ecdsa.mixed.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Mixed ML-DSA Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "98322d2a70e4f85127816a85246c7f5fc894a43d35931325efd3999a5aaa5cdf",
+        "sha1": "5b098edf610ffd8a4d126e5940f56ea8bf55f6bf",
+        "serial": "018F",
+        "subject": "CN=ml-dsa.mixed.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=Mixed ECDSA Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      },
+      {
+        "sha256": "98f74ee560f2080adbc4e6b685f1a0dd4ff4e003346074217d86e85306c1e969",
+        "sha1": "9f9f161083332e9783cd19da511a610712122831",
+        "serial": "018E",
+        "subject": "CN=Mixed ECDSA Root,O=PKI Inspector Tests",
+        "issuer": "CN=Mixed ECDSA Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "beff7cca138de3efc18cdf0b65aea1676d18342b29eeb2a35c26ecf60ba90a62",
+        "sha1": "fb953ce4622c3376ad3afc03e21e0a46fe85fa07",
+        "serial": "0190",
+        "subject": "CN=Mixed ML-DSA Root,O=PKI Inspector Tests",
+        "issuer": "CN=Mixed ML-DSA Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf-ml-dsa",
+        "issuer": "root-ecdsa",
+        "openssl": "ok"
+      },
+      {
+        "child": "leaf-ecdsa",
+        "issuer": "root-ml-dsa",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

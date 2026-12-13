@@ -4,6 +4,7 @@
  * algorithm. What WebCrypto cannot import or does not know is "unsupported",
  * never "invalid".
  */
+import { mlDsaParameters, verifyMlDsa } from "../crypto/mldsa.ts";
 import type {
   CryptoBackend,
   HashName,
@@ -127,6 +128,20 @@ const unknown: SignatureResult = {
 };
 const invalid: SignatureResult = { status: "invalid" };
 
+/** The subjectPublicKey bits of an SPKI, or null when malformed. */
+function spkiPublicKey(spki: Uint8Array): Uint8Array | null {
+  try {
+    const bits = readNode(spki).children[1];
+    if (bits === undefined || !isUniversal(bits, UNIVERSAL.BIT_STRING)) {
+      return null;
+    }
+    const value = content(spki, bits);
+    return value[0] === 0 ? value.subarray(1) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Picks the verifier for the signature algorithm and the signing key. */
 function plan(object: SignedObject, key: SigningKey): PlanResult {
   const algorithm = object.signatureAlgorithm;
@@ -207,6 +222,26 @@ export async function verifySignature(
   object: SignedObject,
   key: SigningKey,
 ): Promise<SignatureResult> {
+  // ML-DSA in the core, not through WebCrypto (S-10-2, S-10-8).
+  const oid = object.signatureAlgorithm.oid;
+  if (mlDsaParameters(oid) !== undefined) {
+    if (key.info.algorithm !== "ml-dsa" || key.info.oid !== oid) {
+      return invalid;
+    }
+    const publicKey = spkiPublicKey(key.spki);
+    return {
+      status:
+        publicKey !== null &&
+        verifyMlDsa(
+          oid,
+          publicKey,
+          slice(object.der, object.signed.signature),
+          slice(object.der, object.signed.tbs),
+        )
+          ? "valid"
+          : "invalid",
+    };
+  }
   const chosen = plan(object, key);
   if ("status" in chosen) {
     return chosen;

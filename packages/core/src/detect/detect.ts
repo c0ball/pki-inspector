@@ -6,6 +6,7 @@
  * turns them into fragments, objects and findings. Everything here is
  * synchronous and bounded by the limits of S-02-7.
  */
+import { readMlDsaPrivateKey } from "../crypto/mldsa.ts";
 import type {
   ContainerKind,
   Fragment,
@@ -16,7 +17,7 @@ import type {
 } from "../model/inputs.ts";
 import type { FragmentId } from "../model/ids.ts";
 import { decodeBase64, isBase64Text } from "./base64.ts";
-import { DerError, type DerLimits } from "./der.ts";
+import { DerError, type DerLimits, content } from "./der.ts";
 import { formatPath, walkJson, type PathSegment } from "./json.ts";
 import { keyFacts, type KeyFacts } from "./keys.ts";
 import { scanPem, type PemBlock, type RepairKind } from "./pem.ts";
@@ -284,6 +285,32 @@ function detectDer(
       return;
     case "private-key": {
       const readable = type.format !== "pkcs8-encrypted";
+      const facts =
+        type.format === "pkcs8-encrypted"
+          ? null
+          : keyFacts(der, root, type.format);
+      // An ML-DSA key whose seed and expanded key disagree is not used (S-10-3).
+      if (facts?.algorithm === "ml-dsa") {
+        const privateKey = root.children[2];
+        const key =
+          privateKey === undefined
+            ? null
+            : readMlDsaPrivateKey(facts.oid, content(der, privateKey));
+        if (key !== null && !key.ok && key.reason === "inconsistent") {
+          push(context, {
+            ...base,
+            ...extra,
+            detectedType: "private-key",
+            outcome: {
+              kind: "unreadable",
+              reason: "key-inconsistent",
+              firstBytes: hexPrefix(bytes),
+              type: code,
+            },
+          });
+          return;
+        }
+      }
       push(context, {
         ...base,
         ...extra,
@@ -292,10 +319,7 @@ function detectDer(
           kind: "key",
           format: type.format,
           der: readable ? der : null,
-          facts:
-            type.format === "pkcs8-encrypted"
-              ? null
-              : keyFacts(der, root, type.format),
+          facts,
         },
       });
       return;

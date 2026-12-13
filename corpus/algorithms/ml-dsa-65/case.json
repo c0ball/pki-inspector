@@ -1,0 +1,130 @@
+{
+  "$schema": "../../case.schema.json",
+  "description": "ML-DSA-65 (RFC 9881): root, intermediate and leaf, a CSR, the leaf key with seed, expanded key and both",
+  "inputs": [
+    "chain.pem",
+    "leaf.csr",
+    "key-seed.pem",
+    "key-expanded.pem",
+    "key-both.pem"
+  ],
+  "validationTime": "2027-06-01T00:00:00Z",
+  "generator": "tools/corpus-gen/src/analysis.ts",
+  "aliases": {
+    "root": "sha256:74e0eb31900ca7f969356de1afca7226568e98d736b81d845a9b50ee422cbd32",
+    "intermediate": "sha256:30ac678f04447e8fd5e4e3e217196fbd7a844d78d59e51a8a987b23a87a1004b",
+    "leaf": "sha256:b9828f9d8d837da74c53cd162de5632404643a4bfecdaee47e3deb8bb6e392db",
+    "csr": "sha256:4a123c09d228e2e902f3788363e91da5327037f5f06b294c098c5c98aee6b52a",
+    "key": "key:5923d6dfa7b301112bca381d98c952875fabe5d36467d6091468495b6151577f"
+  },
+  "expect": {
+    "containers": [
+      "pem",
+      "pem",
+      "pem",
+      "pem",
+      "pem"
+    ],
+    "objects": {
+      "certificate": 3,
+      "csr": 1,
+      "privateKey": 1
+    },
+    "fragments": [
+      {
+        "ref": "chain.pem:pem[0]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[1]",
+        "type": "certificate"
+      },
+      {
+        "ref": "chain.pem:pem[2]",
+        "type": "certificate"
+      },
+      {
+        "ref": "leaf.csr:pem[0]",
+        "type": "csr"
+      },
+      {
+        "ref": "key-seed.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "key-expanded.pem:pem[0]",
+        "type": "private-key"
+      },
+      {
+        "ref": "key-both.pem:pem[0]",
+        "type": "private-key"
+      }
+    ],
+    "paths": [
+      [
+        "leaf",
+        "intermediate",
+        "root"
+      ]
+    ],
+    "findings": [
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-seed.pem"
+      },
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-expanded.pem"
+      },
+      {
+        "code": "INPUT.PRIVATE_KEY",
+        "ref": "key-both.pem"
+      }
+    ],
+    "certificates": [
+      {
+        "sha256": "30ac678f04447e8fd5e4e3e217196fbd7a844d78d59e51a8a987b23a87a1004b",
+        "sha1": "43fbee72643876ffe5fcfb286efc3814c69f358e",
+        "serial": "0189",
+        "subject": "CN=ML-DSA-65 Intermediate,O=PKI Inspector Tests",
+        "issuer": "CN=ML-DSA-65 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "74e0eb31900ca7f969356de1afca7226568e98d736b81d845a9b50ee422cbd32",
+        "sha1": "b2f4d9c8f019ad98f84cabe59328e71388e16556",
+        "serial": "0188",
+        "subject": "CN=ML-DSA-65 Root,O=PKI Inspector Tests",
+        "issuer": "CN=ML-DSA-65 Root,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2036-01-01T00:00:00Z"
+      },
+      {
+        "sha256": "b9828f9d8d837da74c53cd162de5632404643a4bfecdaee47e3deb8bb6e392db",
+        "sha1": "460e9c14f2fe34cef8e759f981e28876c726002c",
+        "serial": "018A",
+        "subject": "CN=ml-dsa-65.algorithms.example.test,O=PKI Inspector Tests",
+        "issuer": "CN=ML-DSA-65 Intermediate,O=PKI Inspector Tests",
+        "sans": [],
+        "notBefore": "2026-01-01T00:00:00Z",
+        "notAfter": "2028-06-01T00:00:00Z"
+      }
+    ],
+    "edges": [
+      {
+        "child": "leaf",
+        "issuer": "intermediate",
+        "openssl": "ok"
+      },
+      {
+        "child": "intermediate",
+        "issuer": "root",
+        "openssl": "ok"
+      }
+    ]
+  },
+  "openssl": "OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)"
+}

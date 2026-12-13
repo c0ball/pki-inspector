@@ -183,7 +183,7 @@ export function createEngine(options: EngineOptions): Engine {
             ? prepareKey(outcome.der, outcome.format, outcome.facts)
             : null;
         const facts = prepared?.facts ?? outcome.facts;
-        let vaultKey: KeyHandle | null | undefined;
+        let vaultKey: KeyHandle | null | undefined = prepared?.mlDsa;
         if (prepared?.pkcs8 != null && prepared.algorithm !== null) {
           try {
             vaultKey = await subtle.importKey(

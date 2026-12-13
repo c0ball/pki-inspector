@@ -4,6 +4,7 @@
  * S-07-7): subject and the requestable extensions copied byte for byte,
  * signed in the worker with the matching private key. Only the CSR leaves.
  */
+import { isMlDsaVaultKey, signMlDsa } from "../crypto/mldsa.ts";
 import type { CryptoBackend, HashName, KeyHandle } from "../crypto/types.ts";
 import { encodeDer, encodeOid } from "../detect/der.ts";
 import type { CertificateObject, ExtensionInfo } from "../model/objects.ts";
@@ -22,7 +23,9 @@ const EXTENSION_REQUEST = "1.2.840.113549.1.9.14";
 export type CsrSigner =
   | { readonly kind: "rsa" }
   | { readonly kind: "ecdsa"; readonly curve: "P-256" | "P-384" | "P-521" }
-  | { readonly kind: "ed25519" };
+  | { readonly kind: "ed25519" }
+  /** Pure ML-DSA with an empty context, signed in the core (S-10-4). */
+  | { readonly kind: "ml-dsa"; readonly oid: string };
 
 const ecdsa: Readonly<
   Record<
@@ -137,6 +140,14 @@ export async function buildCsr(
       signature = new Uint8Array(
         await crypto.subtle.sign({ name: "Ed25519" }, key, own(info)),
       );
+      break;
+    case "ml-dsa":
+      if (!isMlDsaVaultKey(key) || key.oid !== signer.oid) {
+        throw new Error("The key is no ML-DSA key of this parameter set");
+      }
+      // RFC 9881: the AlgorithmIdentifier has no parameters.
+      algorithm = seq(encodeOid(signer.oid));
+      signature = signMlDsa(key, info);
       break;
   }
   return seq(info, algorithm, encodeDer(0x03, Uint8Array.of(0), signature));
