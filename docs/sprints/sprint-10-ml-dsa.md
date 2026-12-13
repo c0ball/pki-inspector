@@ -1,6 +1,6 @@
 # Sprint 10: ML-DSA
 
-Stand: 13.12.2026 · umgesetzt, Endabnahme und Tag `v0.4.0` stehen aus
+Stand: 13.12.2026 · abgeschlossen, veröffentlicht als `0.4.0`
 
 ## Ziel
 
@@ -122,17 +122,20 @@ nutzen die vorhandenen Bausteine.
 
 ## Abnahme
 
-- [ ] ML-DSA-44, -65 und -87: Zertifikate und CSRs zeigen „Signature valid“ in Chromium, Firefox und WebKit; eine kaputte Signatur zeigt `SIG.INVALID`.
-- [ ] Private Keys in allen drei Formaten werden gelesen und abgeglichen; ein unpassender Key „beides“ meldet `INPUT.UNREADABLE` mit `key-inconsistent`.
-- [ ] Gemischte Chains (ML-DSA unter ECDSA und umgekehrt) werden geprüft.
-- [ ] „Extract CSR“ signiert mit einem ML-DSA-Key; der CSR besteht die eigene Prüfung und `openssl req -verify` (lokal, OpenSSL 4.1.1).
-- [ ] Kein Snapshot und keine Ansicht enthält Bytes eines ML-DSA-Keys.
-- [ ] Details zeigen Sicherheitskategorie und Größen; keine CSP-Verstöße, axe ohne Verstöße.
-- [ ] Version `0.4.0`; Endabnahme durch den Projektinhaber; Image und Pages nach dem Tag.
+- [x] ML-DSA-44, -65 und -87: Zertifikate und CSRs zeigen „Signature valid“ in Chromium, Firefox und WebKit; eine kaputte Signatur zeigt `SIG.INVALID`.
+- [x] Private Keys in allen drei Formaten werden gelesen und abgeglichen; ein unpassender Key „beides“ meldet `INPUT.UNREADABLE` mit `key-inconsistent`.
+- [x] Gemischte Chains (ML-DSA unter ECDSA und umgekehrt) werden geprüft.
+- [x] „Extract CSR“ signiert mit einem ML-DSA-Key; der CSR besteht die eigene Prüfung und `openssl req -verify` (lokal, OpenSSL 4.1.1).
+- [x] Kein Snapshot und keine Ansicht enthält Bytes eines ML-DSA-Keys.
+- [x] Details zeigen Sicherheitskategorie und Größen; keine CSP-Verstöße, axe ohne Verstöße.
+- [x] Version `0.4.0`; Endabnahme durch den Projektinhaber am 13.12.2026; Tag `v0.4.0` auf `dc2f5d5` nach ausdrücklicher Freigabe, CI-Lauf 49137893018 mit allen Jobs grün. Image-Tags `0.4.0`, `0.4`, `latest`, `sha-dc2f5d5`, Digest `sha256:452cf143d7d5eed0914789a4e224eaf4b006376b837bb0a9e27e4af748dc1591`, amd64 und arm64 mit Version und Commit in den Labels. Auf Pages in Chromium, Firefox und WebKit geprüft: ML-DSA-65-Chain mit „Signature valid“, Kategorie und Größen in den Details, Key ohne `MATCH`-Befund, About mit `0.4.0` und Commit, keine CSP-Verstöße, Seite und Worker ohne Anfrage.
 
 ## Ergebnis
 
-Umgesetzt am 13.12.2026 auf `sprint/10-ml-dsa`, PR #26. Lokal grün: Lint,
+Umgesetzt am 13.12.2026 auf `sprint/10-ml-dsa`, PR #26. Endabnahme am
+13.12.2026 bestanden; PR #26 ist gemergt (`dc2f5d5`), der Tag `v0.4.0`
+veröffentlicht Image und Pages. In der CI lief die OpenSSL-Gegenprobe mit
+OpenSSL 3.0 durch und hat ML-DSA wie geplant übersprungen. Lokal grün: Lint,
 Typen, Lint-Probe, 357 Kern- und Korpustests (Abdeckung `packages/core`
 94,3 % der Zeilen), 286 Web- und Komponententests, 210 Tests in
 `tools/corpus-gen` (die CSR-Gegenprobe mit OpenSSL 4.1.1 auch für ML-DSA), E2E
@@ -174,8 +177,6 @@ Korpus hat 103 Fälle, 6 davon neu. Größen unkomprimiert (gzip): Haupt-Bundle
 
 ### Offen
 
-- Zeile S10 in der Statustabelle nach dem Merge von #25.
-- Endabnahme, dann Tag `v0.4.0` nach ausdrücklicher Freigabe.
 - R5: auf WebCrypto umsteigen, sobald Firefox und Safari ML-DSA können.
 - Optional: echte Ausgaben von Vault Enterprise mit ML-DSA in `corpus/local/`.
 - Aus S8: Impressum und Datenschutzerklärung klärt der Projektinhaber.
