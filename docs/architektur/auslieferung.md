@@ -158,13 +158,14 @@ Adresse: <https://c0ball.github.io/pki-inspector/>.
   vergleicht sie Byte für Byte mit der hochgeladenen, bis zu 3 Minuten lang.
 - **Zurückholen:** Ein manueller Lauf von `pages.yml` mit einer Version (`x.y.z`)
   veröffentlicht die Dateien des Images `ghcr.io/c0ball/pki-inspector:<version>`.
-- **Wenn der Deploy scheitert:** nicht den Job `pages` im Tag-Lauf neu
-  starten. Er lädt das Artefakt `github-pages` dann ein zweites Mal hoch, und
-  `deploy-pages` bricht wegen zweier Artefakte gleichen Namens ab. Stattdessen
-  `pages.yml` manuell mit der Version starten, wie beim Zurückholen. Bei
-  0.4.1 hing der erste Deploy fünf Minuten in GitHubs Warteschlange
-  („Deployment failed, try again later“); der manuelle Lauf gelang einige
-  Minuten später.
+- **Wenn der Deploy scheitert:** den Job `pages` im Tag-Lauf neu starten.
+  Das Artefakt heißt je Versuch `github-pages-<Versuch>`; ein Neustart lädt
+  es neu hoch, ohne mit dem des vorigen Versuchs zu kollidieren. Bis 0.4.1
+  hieß es immer `github-pages`, und `deploy-pages` brach beim Neustart wegen
+  zweier Artefakte gleichen Namens ab. Bei 0.4.1 hing der erste Deploy fünf
+  Minuten in GitHubs Warteschlange („Deployment failed, try again later“);
+  veröffentlicht hat ihn ein manueller Lauf von `pages.yml`. Der Tag-Lauf von
+  0.4.1 bleibt rot.
 - **Rechte:** Nur der Job `deploy` bekommt `pages: write` und `id-token: write`.
   Die Umgebung `github-pages` erlaubt Deployments nur von `main` (manueller
   Lauf) und von Tags `v*.*.*`.
