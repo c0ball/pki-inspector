@@ -6,7 +6,7 @@
 # pinned by digest; Dependabot proposes updates.
 
 # --- Stage 1: build ---------------------------------------------------------
-FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS build
 
 # Node 26 no longer ships Corepack, so pnpm is installed explicitly.
 ARG PNPM_VERSION=12.26.0
