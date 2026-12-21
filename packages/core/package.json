@@ -14,14 +14,14 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "ajv": "8.20.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@noble/curves": "2.5.0",
+    "@noble/curves": "2.5.1",
     "@noble/post-quantum": "0.8.0"
   }
 }
